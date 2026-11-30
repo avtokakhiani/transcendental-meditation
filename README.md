@@ -138,6 +138,10 @@ or write permission. Deployment must be introduced through a separately approved
 protected release process. Do not push SQL Server migrations into Vercel/Neon.
 Prisma configuration rejects non-SQL Server URLs and Vercel execution; Next also
 rejects Vercel builds. These guards do not alter the retained remote deployment.
+The root and `apps/web/vercel.json` files explicitly disable automatic Vercel
+deployments for `reconcile/azure-sql-blob`, covering either Vercel project root.
+Other branches retain their existing behavior; do not merge this branch into main
+without a separately reviewed release plan.
 
 Production configuration, supplied securely through App Service/Key Vault:
 
