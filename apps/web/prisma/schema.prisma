@@ -1,28 +1,29 @@
-// PostgreSQL (Neon via the Vercel Marketplace) — see docker-compose.yml for the local equivalent.
+// Azure SQL Database (SQL Server) — see docker-compose.yml for the local equivalent.
 //
-// Statuses are VARCHAR mirroring @tm/shared rather than native enums, so adding a status never
-// needs a migration. CHECK constraints and the revision-immutability trigger live in the init
-// migration, since Prisma cannot express them here.
+// Two provider constraints shape this file:
+//   1. No native enums, so statuses are NVARCHAR mirroring @tm/shared.
+//   2. SQL Server rejects multiple cascade paths to the same table, so child rows cascade from
+//      exactly one parent and every other relation uses NoAction.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
 /// All instants are UTC; editors enter dates in Asia/Tbilisi. Drafts are private.
 model IntroductoryMeeting {
-  id                   String   @id @default(uuid()) @db.Uuid
-  startsAt             DateTime
-  format               String   @db.VarChar(20)
-  location             String?  @db.VarChar(500)
-  joiningInstructions  String?  @db.VarChar(2000)
-  status               String   @default("draft") @db.VarChar(20)
+  id                   String   @id @default(uuid()) @db.UniqueIdentifier
+  startsAt             DateTime @db.DateTime2
+  format               String   @db.NVarChar(20)
+  location             String?  @db.NVarChar(500)
+  joiningInstructions  String?  @db.NVarChar(2000)
+  status               String   @default("draft") @db.NVarChar(20)
   capacity             Int?
-  registrationClosesAt DateTime?
+  registrationClosesAt DateTime? @db.DateTime2
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   registrations        MeetingRegistration[]
@@ -33,21 +34,21 @@ model IntroductoryMeeting {
 
 /// Never included in public meeting responses. Notification timestamps form a retryable outbox.
 model MeetingRegistration {
-  id                     String   @id @default(uuid()) @db.Uuid
-  meetingId              String   @db.Uuid
-  firstName              String   @db.VarChar(100)
-  lastName               String   @db.VarChar(100)
-  email                  String   @db.VarChar(254)
-  phone                  String   @db.VarChar(40)
+  id                     String   @id @default(uuid()) @db.UniqueIdentifier
+  meetingId              String   @db.UniqueIdentifier
+  firstName              String   @db.NVarChar(100)
+  lastName               String   @db.NVarChar(100)
+  email                  String   @db.NVarChar(254)
+  phone                  String   @db.NVarChar(40)
   createdAt              DateTime @default(now())
   adminNotifiedAt        DateTime?
   participantNotifiedAt  DateTime?
-  adminEmailId           String?  @db.VarChar(100)
-  participantEmailId     String?  @db.VarChar(100)
-  retentionExpiresAt     DateTime @default(dbgenerated("((now() AT TIME ZONE 'UTC') + '12 mons'::interval)"))
+  adminEmailId           String?  @db.NVarChar(100)
+  participantEmailId     String?  @db.NVarChar(100)
+  retentionExpiresAt     DateTime @default(dbgenerated("dateadd(month,(12),sysutcdatetime())")) @db.DateTime2
   processingRestrictedAt DateTime?
   holdUntil              DateTime?
-  holdReason             String?  @db.VarChar(40)
+  holdReason             String?  @db.NVarChar(40)
   meeting                IntroductoryMeeting @relation(fields: [meetingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([meetingId, email])
@@ -57,33 +58,33 @@ model MeetingRegistration {
 
 /// Corporate correspondence is stored privately; email notifications contain no enquiry content.
 model CorporateInquiry {
-  id                     String   @id @default(uuid()) @db.Uuid
+  id                     String   @id @default(uuid()) @db.UniqueIdentifier
   deduplicationKey       String   @unique @db.VarChar(64)
-  name                   String   @db.VarChar(150)
-  organization           String   @db.VarChar(200)
-  email                  String   @db.VarChar(254)
-  phone                  String   @db.VarChar(40)
-  contactMethod          String   @db.VarChar(40)
-  message                String   @db.Text
+  name                   String   @db.NVarChar(150)
+  organization           String   @db.NVarChar(200)
+  email                  String   @db.NVarChar(254)
+  phone                  String   @db.NVarChar(40)
+  contactMethod          String   @db.NVarChar(40)
+  message                String   @db.NVarChar(Max)
   createdAt              DateTime @default(now())
-  lastBusinessContactAt  DateTime
-  retentionExpiresAt     DateTime
+  lastBusinessContactAt  DateTime @db.DateTime2
+  retentionExpiresAt     DateTime @db.DateTime2
   processingRestrictedAt DateTime?
   holdUntil              DateTime?
-  holdReason             String?  @db.VarChar(40)
+  holdReason             String?  @db.NVarChar(40)
   adminNotifiedAt        DateTime?
-  adminEmailId           String?  @db.VarChar(100)
+  adminEmailId           String?  @db.NVarChar(100)
   @@index([retentionExpiresAt])
   @@map("corporate_inquiries")
 }
 
 /// No enquiry text, names, addresses, or IPs. Purged after 90 days.
 model PrivacyAudit {
-  id        String   @id @default(uuid()) @db.Uuid
-  actorId   String?  @db.Uuid
-  scope     String   @db.VarChar(30)
-  targetId  String?  @db.Uuid
-  action    String   @db.VarChar(40)
+  id        String   @id @default(uuid()) @db.UniqueIdentifier
+  actorId   String?  @db.UniqueIdentifier
+  scope     String   @db.NVarChar(30)
+  targetId  String?  @db.UniqueIdentifier
+  action    String   @db.NVarChar(40)
   createdAt DateTime @default(now())
   @@index([createdAt])
   @@map("privacy_audit")
@@ -91,10 +92,10 @@ model PrivacyAudit {
 
 /// Minimal deletion ledger for restoring backups without resurrecting erased records.
 model PrivacyErasure {
-  id              String   @id @default(uuid()) @db.Uuid
-  scope           String   @db.VarChar(30)
-  targetId        String   @db.Uuid
-  externalEmailIds String?  @db.VarChar(500)
+  id              String   @id @default(uuid()) @db.UniqueIdentifier
+  scope           String   @db.NVarChar(30)
+  targetId        String   @db.UniqueIdentifier
+  externalEmailIds String?  @db.NVarChar(500)
   externalDoneAt  DateTime?
   createdAt       DateTime @default(now())
   @@index([createdAt])
@@ -103,13 +104,13 @@ model PrivacyErasure {
 
 /// Staff who manage content. Readers never sign in.
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  username     String    @unique @db.VarChar(80)
-  email        String    @unique @db.VarChar(320)
-  passwordHash String    @db.VarChar(255)
-  firstName    String    @db.VarChar(100)
-  lastName     String    @db.VarChar(100)
-  role         String    @default("editor") @db.VarChar(20)
+  id           String    @id @default(uuid()) @db.UniqueIdentifier
+  username     String    @unique @db.NVarChar(80)
+  email        String    @unique @db.NVarChar(320)
+  passwordHash String    @db.NVarChar(255)
+  firstName    String    @db.NVarChar(100)
+  lastName     String    @db.NVarChar(100)
+  role         String    @default("editor") @db.NVarChar(20)
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
@@ -121,30 +122,30 @@ model User {
 }
 
 model Post {
-  id            String    @id @default(uuid()) @db.Uuid
+  id            String    @id @default(uuid()) @db.UniqueIdentifier
   /// Latin-only so shared links stay readable; see slugify in @tm/shared.
-  slug          String    @unique @db.VarChar(120)
-  title         String    @db.VarChar(300)
+  slug          String    @unique @db.NVarChar(120)
+  title         String    @db.NVarChar(300)
   /// Shown on cards and in meta tags. Derived from content when empty.
-  excerpt       String?   @db.VarChar(500)
-  coverImageUrl String?   @db.VarChar(2048)
+  excerpt       String?   @db.NVarChar(500)
+  coverImageUrl String?   @db.NVarChar(2048)
   /// Markdown (legacy) or editor HTML, per contentFormat. HTML is sanitized on save and on render.
-  content       String    @db.Text
-  contentFormat String    @default("markdown") @db.VarChar(10)
-  status        String    @default("draft") @db.VarChar(20)
+  content       String    @db.NVarChar(Max)
+  contentFormat String    @default("markdown") @db.NVarChar(10)
+  status        String    @default("draft") @db.NVarChar(20)
   /// Set on first publish and kept on unpublish/republish so the post keeps its place in the feed.
   publishedAt   DateTime?
-  authorId      String?   @db.Uuid
+  authorId      String?   @db.UniqueIdentifier
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   /// Additive foundation only: legacy columns above remain authoritative until public cutover.
-  kind                String  @default("article") @db.VarChar(20)
+  kind                String  @default("article") @db.NVarChar(20)
   version             Int     @default(0)
-  draftRevisionId     String? @db.Uuid
-  draftRevisionPostId String? @db.Uuid
-  publishedRevisionId String? @db.Uuid
-  publishedRevisionPostId String? @db.Uuid
+  draftRevisionId     String? @db.UniqueIdentifier
+  draftRevisionPostId String? @db.UniqueIdentifier
+  publishedRevisionId String? @db.UniqueIdentifier
+  publishedRevisionPostId String? @db.UniqueIdentifier
 
   author User? @relation(fields: [authorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   revisions PostRevision[] @relation("PostRevisions")
@@ -160,35 +161,35 @@ model Post {
 /// Append-only editorial snapshots. Legacy HTML/Markdown are retained byte-for-byte.
 /// SQL Server JSON is validated text, never a Prisma Json field.
 model PostRevision {
-  id                 String   @id @default(uuid()) @db.Uuid
-  postId             String   @db.Uuid
+  id                 String   @id @default(uuid()) @db.UniqueIdentifier
+  postId             String   @db.UniqueIdentifier
   number             Int
   sourceHash         String   @db.VarChar(64)
-  sourceUpdatedAt    DateTime
-  title              String   @db.VarChar(300)
-  displayHeading     String?  @db.VarChar(300)
-  cardTitle          String?  @db.VarChar(300)
-  excerpt            String?  @db.VarChar(500)
-  cardExcerpt        String?  @db.VarChar(500)
-  editorialByline    String?  @db.VarChar(300)
-  category           String?  @db.VarChar(150)
-  coverImageUrl      String?  @db.VarChar(2048)
-  coverImageAlt      String?  @db.VarChar(1000)
-  seoTitle           String?  @db.VarChar(300)
-  seoDescription     String?  @db.VarChar(2000)
-  socialImageUrl     String?  @db.VarChar(2048)
-  layoutKey          String   @default("standard-v1") @db.VarChar(80)
+  sourceUpdatedAt    DateTime @db.DateTime2
+  title              String   @db.NVarChar(300)
+  displayHeading     String?  @db.NVarChar(300)
+  cardTitle          String?  @db.NVarChar(300)
+  excerpt            String?  @db.NVarChar(500)
+  cardExcerpt        String?  @db.NVarChar(500)
+  editorialByline    String?  @db.NVarChar(300)
+  category           String?  @db.NVarChar(150)
+  coverImageUrl      String?  @db.NVarChar(2048)
+  coverImageAlt      String?  @db.NVarChar(1000)
+  seoTitle           String?  @db.NVarChar(300)
+  seoDescription     String?  @db.NVarChar(2000)
+  socialImageUrl     String?  @db.NVarChar(2048)
+  layoutKey          String   @default("standard-v1") @db.NVarChar(80)
   /// Legacy representation remains separate from a future structured document.
-  content            String   @db.Text
-  contentFormat      String   @db.VarChar(10)
-  document           String?  @db.Text
+  content            String   @db.NVarChar(Max)
+  contentFormat      String   @db.NVarChar(10)
+  document           String?  @db.NVarChar(Max)
   documentVersion    Int?
   /// Approved presentation details, not arbitrary CSS or executable code.
-  presentation       String?  @db.Text
-  plainText          String?  @db.Text
+  presentation       String?  @db.NVarChar(Max)
+  plainText          String?  @db.NVarChar(Max)
   readingMinutes     Int?
-  createdById        String?  @db.Uuid
-  createdAt          DateTime @default(now())
+  createdById        String?  @db.UniqueIdentifier
+  createdAt          DateTime @default(now()) @db.DateTime2
 
   post Post @relation("PostRevisions", fields: [postId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   draftFor Post[] @relation("DraftRevision")
@@ -204,9 +205,9 @@ model PostRevision {
 
 /// Future redirect source. Current public routes do not consume aliases yet.
 model PostSlugAlias {
-  slug      String @id @db.VarChar(120)
-  postId    String @db.Uuid
-  createdAt DateTime @default(now())
+  slug      String @id @db.NVarChar(120)
+  postId    String @db.UniqueIdentifier
+  createdAt DateTime @default(now()) @db.DateTime2
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([postId])
@@ -215,8 +216,8 @@ model PostSlugAlias {
 
 /// A media object may be referenced by many revisions; deleting referenced media is restricted.
 model PostRevisionMedia {
-  revisionId String @db.Uuid
-  mediaId    String @db.Uuid
+  revisionId String @db.UniqueIdentifier
+  mediaId    String @db.UniqueIdentifier
   revision PostRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   media Media @relation(fields: [mediaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -226,13 +227,13 @@ model PostRevisionMedia {
 }
 
 model Book {
-  id            String    @id @default(uuid()) @db.Uuid
-  slug          String    @unique @db.VarChar(120)
-  title         String    @db.VarChar(300)
-  author        String?   @db.VarChar(200)
-  description   String?   @db.VarChar(4000)
-  coverImageUrl String?   @db.VarChar(2048)
-  status        String    @default("draft") @db.VarChar(20)
+  id            String    @id @default(uuid()) @db.UniqueIdentifier
+  slug          String    @unique @db.NVarChar(120)
+  title         String    @db.NVarChar(300)
+  author        String?   @db.NVarChar(200)
+  description   String?   @db.NVarChar(4000)
+  coverImageUrl String?   @db.NVarChar(2048)
+  status        String    @default("draft") @db.NVarChar(20)
   publishedAt   DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -246,15 +247,15 @@ model Book {
 
 /// One screen of reading. Numbers are contiguous from 1 and form the reader URL (/books/x/3).
 model BookPage {
-  id        String   @id @default(uuid()) @db.Uuid
-  bookId    String   @db.Uuid
+  id        String   @id @default(uuid()) @db.UniqueIdentifier
+  bookId    String   @db.UniqueIdentifier
   number    Int
   /// Optional chapter heading; titled pages make up the book's table of contents.
-  title     String?  @db.VarChar(300)
+  title     String?  @db.NVarChar(300)
   /// Same formats and renderer as posts.
-  content       String   @db.Text
-  contentFormat String   @default("markdown") @db.VarChar(10)
-  status        String   @default("published") @db.VarChar(20)
+  content       String   @db.NVarChar(Max)
+  contentFormat String   @default("markdown") @db.NVarChar(10)
+  status        String   @default("published") @db.NVarChar(20)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -267,7 +268,7 @@ model BookPage {
 /// Singleton homepage preferences; featured content never follows publication order.
 model HomepageSettings {
   id             Int     @id @default(1)
-  featuredBookId String? @db.Uuid
+  featuredBookId String? @db.UniqueIdentifier
   featuredBook   Book?   @relation(fields: [featuredBookId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@map("homepage_settings")
@@ -275,13 +276,13 @@ model HomepageSettings {
 
 /// Images uploaded by editors, served publicly through /api/media/[id].
 model Media {
-  id           String   @id @default(uuid()) @db.Uuid
+  id           String   @id @default(uuid()) @db.UniqueIdentifier
   /// Blob name within the media container; never a full URL so the storage account can move.
-  blobName     String   @unique @db.VarChar(400)
-  contentType  String   @db.VarChar(100)
+  blobName     String   @unique @db.NVarChar(400)
+  contentType  String   @db.NVarChar(100)
   byteSize     Int
-  originalName String   @db.VarChar(260)
-  uploadedById String?  @db.Uuid
+  originalName String   @db.NVarChar(260)
+  uploadedById String?  @db.UniqueIdentifier
   createdAt    DateTime @default(now())
   revisionReferences PostRevisionMedia[]
 

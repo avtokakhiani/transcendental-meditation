@@ -2,6 +2,7 @@ import { getCurrentUser } from '@/server/auth';
 import { prisma } from '@/server/db';
 import { recordMedia } from '@/server/services/media';
 import { MAX_IMAGE_BYTES, buildBlobName, isAllowedImageType, uploadBlob } from '@/server/storage';
+import { boundedUploadForm, UploadRejected } from '@/server/bounded-upload';
 
 /** Magic bytes, so a renamed non-image cannot be served under an image content type. */
 function sniffImageType(data: Buffer): string | null {
@@ -16,7 +17,12 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (user === null) return Response.json({ error: 'ავტორიზაცია საჭიროა' }, { status: 401 });
 
-  const form = await request.formData();
+  let form: FormData;
+  try { form = await boundedUploadForm(request, MAX_IMAGE_BYTES + 64 * 1024); }
+  catch (error) {
+    if (error instanceof UploadRejected) return Response.json({ error: 'Upload request rejected' }, { status: error.status });
+    throw error;
+  }
   const file = form.get('file');
   if (!(file instanceof File)) return Response.json({ error: 'ფაილი არ არის არჩეული' }, { status: 400 });
   if (file.size > MAX_IMAGE_BYTES) {

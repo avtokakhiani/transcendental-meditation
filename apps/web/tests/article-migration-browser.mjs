@@ -65,7 +65,7 @@ try {
     await page.goto(`${base}/admin/posts/${post.id}`,{waitUntil:'networkidle'});
     const sections=JSON.parse(post.publishedRevision.document).blocks;
     assert.equal(await page.locator('[data-preserved-section]').count(),sections.length);
-    if(run.startsWith('phase6'))for(const detail of await page.locator('[data-preserved-section] details').all()){await detail.locator('summary').click();await detail.locator('[data-component-preview] figure').waitFor({timeout:120000});}
+    for(const detail of await page.locator('[data-preserved-section] details').all()){await detail.locator('summary').click();await detail.locator('[data-component-preview] figure').waitFor({timeout:120000});}
     const field=page.locator('[data-preserved-field]').filter({visible:true}).first();
     const originalValue=await field.inputValue();
     // Choose a visible text field rather than an image or URL.
@@ -85,6 +85,6 @@ try {
   assert.deepEqual(errors,[]);await writeFile(`${directory}/report.json`,JSON.stringify({passed:true,results,errors,editedAndRestored:4,unauthorizedRedirect:true},null,2));
   console.log('12 exact content/geometry and raster preview comparisons passed; all 4 migrated bodies edited and restored through admin.');
 } finally {
-  await db.$transaction(async tx=>{for(const post of originalPosts){const {id,...data}=post;await tx.post.update({where:{id},data});}await tx.postRevision.deleteMany({where:{postId:{in:originalPosts.map(row=>row.id)},id:{notIn:originalRevisions}}});},{timeout:60000});
+  await db.$transaction(async tx=>{for(const post of originalPosts){const {id,...data}=post;await tx.post.update({where:{id},data});}await tx.postRevision.deleteMany({where:{postId:{in:originalPosts.map(row=>row.id)},id:{notIn:originalRevisions}}});},{maxWait:30000,timeout:60000});
   await browser.close();await db.$disconnect();
 }

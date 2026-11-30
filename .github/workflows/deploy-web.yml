@@ -1,29 +1,25 @@
-name: Deploy to Vercel
+name: Verify Azure release (no deployment)
 
-# Every push to main is deployed to production (https://www.learntm.ge).
-# Required repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
 on:
   push:
+    branches: [main, 'reconcile/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
-# Never run two deploys at once, and never cancel one halfway through a migration.
 concurrency:
-  group: deploy-production
+  group: deploy-web
   cancel-in-progress: false
+
+permissions:
+  contents: read
 
 env:
   NODE_VERSION: "22.x"
-  VERCEL_CLI: vercel@68.0.0
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://www.learntm.ge
     steps:
       - uses: actions/checkout@v4
 
@@ -38,21 +34,55 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Test shared package
-        run: pnpm --filter @tm/shared test
+      - name: Generate verification client without database access
+        env:
+          DATABASE_URL: sqlserver://127.0.0.1:1;database=verification;user=synthetic;password=synthetic
+        run: pnpm --filter @tm/web prisma:generate
 
-      - name: Pull Vercel production settings
-        run: pnpm dlx ${{ env.VERCEL_CLI }} pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - run: pnpm typecheck
+      - run: pnpm --filter @tm/shared test
+      - run: pnpm lint
 
-      # Migrations run before the new code goes live, against Neon's direct (unpooled) URL.
-      - name: Apply database migrations
-        working-directory: apps/web
+      - name: Run safe application regressions without working data
+        run: pnpm --filter @tm/web exec tsx --test tests/article-document.test.ts tests/article-renderer.test.ts tests/corporate-inquiries.test.ts tests/privacy-launch-gate.test.ts tests/meeting-registration-disabled.test.ts tests/privacy-packaging.test.ts tests/privacy-recovery.test.ts tests/privacy-provision-azure.test.ts
+
+      - name: Prepare isolated build inputs
         run: |
-          DATABASE_URL=$(grep '^DATABASE_URL_UNPOOLED=' ../../.vercel/.env.production.local | cut -d= -f2- | tr -d '"')
-          if [ -z "$DATABASE_URL" ]; then echo "DATABASE_URL_UNPOOLED missing from Vercel production env" >&2; exit 1; fi
-          echo "::add-mask::$DATABASE_URL"
-          DATABASE_URL="$DATABASE_URL" pnpm exec prisma migrate deploy
+          node --test scripts/release/artifact-security.test.mjs
+          node --test scripts/release/package-azure.test.mjs
+          node scripts/release/prepare-build.mjs "$RUNNER_TEMP/learntm-source"
+          cd "$RUNNER_TEMP/learntm-source"
+          pnpm install --offline --frozen-lockfile --ignore-scripts
 
-      # Vercel builds from source (root directory apps/web); .vercelignore keeps env files out.
-      - name: Deploy to production
-        run: pnpm dlx ${{ env.VERCEL_CLI }} deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Generate Prisma client
+        working-directory: ${{ runner.temp }}/learntm-source/apps/web
+        env:
+          DATABASE_URL: sqlserver://placeholder;database=build;user=build;password=build
+        run: pnpm exec prisma generate
+
+      - name: Build
+        working-directory: ${{ runner.temp }}/learntm-source/apps/web
+        # Build-time values only; the real ones come from App Service settings.
+        env:
+          DATABASE_URL: sqlserver://placeholder;database=build;user=build;password=build
+          AUTH_SECRET: build-time-placeholder-value-at-least-32-chars
+          AZURE_STORAGE_ACCOUNT: placeholder
+        run: pnpm exec next build --webpack
+
+      - name: Assemble standalone bundle
+        run: |
+          node scripts/release/assemble-artifact.mjs "$RUNNER_TEMP/learntm-source/apps/web" "$RUNNER_TEMP/deploy"
+          node scripts/release/verify-artifact.mjs --directory "$RUNNER_TEMP/deploy"
+          node scripts/release/verify-native-runtime.mjs "$RUNNER_TEMP/deploy"
+          tar --format=ustar -czf "$RUNNER_TEMP/web-release.tar.gz" -C "$RUNNER_TEMP/deploy" .
+          node scripts/release/verify-artifact.mjs --archive "$RUNNER_TEMP/web-release.tar.gz" --report "$RUNNER_TEMP/artifact-verification.json"
+          node scripts/release/package-azure.mjs --directory "$RUNNER_TEMP/deploy" --output "$RUNNER_TEMP/web-release.zip" --report "$RUNNER_TEMP/azure-package-verification.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: |
+            ${{ runner.temp }}/web-release.tar.gz
+            ${{ runner.temp }}/web-release.zip
+          if-no-files-found: error
+          retention-days: 7

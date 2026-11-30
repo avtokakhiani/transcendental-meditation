@@ -17,6 +17,9 @@ const serif = Noto_Serif_Georgian({
 });
 
 export const metadata: Metadata = {
+  // Resolve existing relative canonical/social URLs through the configured origin.
+  ...(process.env.SITE_URL || process.env.NODE_ENV === 'production'
+    ? { metadataBase: new URL(process.env.SITE_URL || 'https://www.learntm.ge') } : {}),
   title: {
     default: 'ტრანსცენდენტული მედიტაცია',
     template: '%s · ტრანსცენდენტული მედიტაცია',

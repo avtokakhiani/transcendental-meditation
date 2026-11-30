@@ -2,6 +2,10 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
+Latest update: **30 November 2026**. Local Azure reconciliation and verification
+are complete; section 8 records current results, retained exceptions, exact
+proposed resources and the next provisioning sequence. Production remains NO-GO.
+
 ## 1. Current assessment
 
 **NO-GO in the present state.** The website and article system work locally, but production security, packaging, privacy operations, infrastructure and collection workflows have open gates. Compilation and a locally functioning page do not close those gates.
@@ -264,3 +268,319 @@ These items may follow launch once the mandatory gates above are satisfied.
 | Product/content extensions | Owner-approved Ayurveda scope, additional real books/teacher content, further accessibility refinements; no automatic editorial rewrite |
 
 No Calendar automation or SEO rewriting was begun. The preserved-corporate/manual scope is approved and its local F08 tasks are complete. Next, obtain the unchecked production/owner/qualified-review evidence; no external configuration or deployment is authorized by this local completion.
+
+## 8. Azure architecture reconciliation — 30 November 2026
+
+**Local reconciliation and verification are complete; stop for owner review.**
+This update supersedes the earlier local-scope stop points for the work explicitly
+authorized on `reconcile/azure-sql-blob`. It does not authorize provisioning,
+deployment, merge, DNS changes or opening collection. **Public launch remains
+NO-GO pending the production evidence below.** The existing Vercel deployment,
+Neon database and Vercel Blob objects must be retained.
+
+The branch starts at GitHub `50007db`; the preserved original SQL/Azure source is
+`e736c46`. The incomplete PostgreSQL port is replaced by the original SQL Server
+schema and seven migrations. Useful migration work retained includes the shared
+cloud privacy-backend boundary, hourly cloud maintenance and serialized release
+verification. Azure managed identity, an independent Blob erasure manifest,
+production admin identity checks, bounded uploads and login throttling are local
+adaptations. The workflow verifies releases only; Next and Prisma refuse Vercel
+execution. There is no automatic SQL migration or deployment job.
+Fresh CI explicitly generates a synthetic verification Prisma client before
+checking both TypeScript projects and the database-free suites; it does not rely
+on an old local generated client or permit working-database access. GitHub Actions
+has not been triggered by this local task; its reviewed run belongs to the later
+approved branch publication/release process.
+
+Verified encrypted source/configuration, SQL, media and ledger backups and the
+encrypted Git bundle are retained at
+`%LOCALAPPDATA%/learnTM/prelaunch/azure-reconcile-1796029922942/`.
+Native SQL restore, CHECKSUM/VERIFYONLY, DBCC CHECKDB and exact all-table record
+comparisons were exercised on an isolated restore. Backup-key readback was
+verified through a separate CurrentUser DPAPI-protected key file. Assign offline
+owner/deputy key custody before production; this local Windows custody is not a
+cross-machine recovery solution. Review these evidence copies by 30 December
+2026; do not discard them before the approved recovery/retention decision.
+
+### Local verification and exceptions
+
+Completed before the final release checks: lint (all 139 original errors resolved
+through explicit test-environment globals), both TypeScript projects, shared tests
+(12), current application/Azure regressions (61), original artifact-security tests
+(10), F08/F11 recovery harnesses and privacy/meeting storage suites. The dependency
+audit reports zero known advisories. Browser publishing covers actual uploads,
+private previews, drafts, revisions, publication, aliases, unpublication and
+anonymous denial. All four original articles pass 12 exact content/geometry and
+raster preview comparisons and admin edit/restore; visual-action authentication,
+CSRF, Enter-to-save draft behavior and ordinary book editing pass on disposable
+data. No real email or Calendar operation is part of this evidence.
+
+The initial wider historical run had 62 tests: 61 passed and one failed in
+`tests/article-migration.test.ts` while opening
+`article_foundation_restore_1795516921088`, which no longer exists. That Phase 4
+test hard-codes its old backup manifest/database and migration-stage publication
+contract. Its failure occurred before its actor lookup and does not demonstrate
+a current content regression. The historical test is preserved unchanged from
+the original SQL checkout. It was not redirected to the working database or
+silently marked passing. Current publication/revision and real browser tests use
+the fresh verified disposable restore instead. See `unit-integration.log` and
+`current-regressions.log` in the evidence directory.
+
+The historical Phase 6 raster comparison retains the original thresholds:
+10/255 channel tolerance and at most 50 outlier pixels. Of 93 comparable images,
+91 pass; `peace-768.png` has 97 outliers (maximum delta 42) and
+`relationships-768.png` has 62 (maximum delta 31). Image dimensions, text, image
+geometry and visible SVG geometry match. The sole top-level DOM inventory
+difference is Next's internal `next-size-adjust` metadata entry; public title,
+description and canonical values were not rewritten. The six meeting/registration
+frames are separately excluded only because they predate the explicitly approved
+F04 unavailable-registration mode. The two raster failures remain recorded;
+neither thresholds nor historical images were replaced. Sparse rasterization
+variation is a hypothesis, not a proven root cause or a blanket waiver. The fresh
+`e736c46` preservation baseline is an additional comparison, not a replacement
+for this historical evidence.
+
+Pixel localization and enlarged diagnostic crops place all 62 relationship
+outliers inside the unchanged workplace-chart SVG image. Peace has 66 in the
+Middle East chart, 11 in the US quality-of-life chart and 20 outside those image
+boxes, including the gold decorative edge shown by its maximum-delta crop.
+The crops show edge/glyph raster differences rather than displaced content.
+`historical-raster-diagnostics.json`, `historical-raster-localization.json` and
+the two `*-historical-crop.png` files retain this evidence. The original and
+current lockfiles resolve the same Next/React versions; a framework upgrade was
+not established as the cause. Next's local renderer confirms that
+`next-size-adjust` is an internal font-size-adjustment marker.
+
+Whole-site verification covers all 28 routes at 1440/768/390px: 84 successful
+responses, no overflow or broken images, and 99 page/interaction screenshots.
+The strict first comparison reports 97/99 raster passes and 83/84 exact DOM
+inventories. Its two raster exceptions are exactly the historical tablet
+differences above; the DOM exception is the continuous book reader's transient
+page indicator/URL during the automated smooth-scroll sequence. Its screenshot
+still matches. These first results are retained without threshold changes.
+
+A controlled follow-up served both original `e736c46` and reconciled source on
+the same isolated origin, using the same dependencies/browser/settings. All
+three affected cases match **exactly**, including pixels and full DOM/content/
+metadata/geometry. The reader follow-up uses instant test-only scrolling and
+waits for the settled page indicator. Both source versions also match the older
+approved tablet images exactly (zero pixel delta), and both reproduce the same
+97/62 outliers against the fresh preservation images. Thus those raster
+exceptions reproduce on original source and are not introduced by the
+reconciliation; the old browser/painting root cause remains unproven. See
+`source-twin-comparison.json` and its immutable original/reconciled captures.
+Do not describe the first full-site comparison as an unconditional 99/99 pass.
+
+The Linux production build, its TypeScript stage, 33 static pages, tracing,
+standalone dependency closure, directory gate, native Prisma engine load and
+exact tar gate passed. The runtime contains **6,095 files / 354,578,847 bytes**.
+The private host verifier scanned the actual tar and ZIP source against the real
+local secret set without printing values. The App Service ZIP additionally
+passed exact membership, CRC/SHA-256 and disk-readback checks. Its Linux smoke
+test validates/extracts those ZIP bytes into a fresh disposable volume, rather
+than executing source or the Windows dependencies.
+
+The packaged smoke passes all 28 public routes, 404 behavior, production-origin
+canonicals and staging noindex headers, native SQL access, real image optimization
+(Sharp), positive/negative synthetic admin identity/session boundaries,
+corporate POST 503, meeting POST 403, restart and external private-state marker
+preservation. Content counts stay 4 articles / 8 revisions. The observed server
+peak RSS was 214,296 KiB in this brief sequential smoke; **this is not a B1 load
+or Azure SQL Basic qualification**. The long build timing includes a deliberate
+pause and is not a performance measurement. The first packaged attempt stopped
+on the harness's mistaken `response.status()` call; that reporting typo was
+corrected, its failed log retained, and only the unfinished smoke was rerun on
+the same immutable artifact with fresh disposable volumes.
+
+The original 10 artifact-security tests, 2 new ZIP security tests and the new
+operator pre-authentication guard test pass. Full lint and both TypeScript
+projects pass after the final tooling additions; a full unfiltered dependency
+audit again reports no advisories and no muted findings. Successful existing
+61-regression, 12-shared-test and storage/recovery evidence is reused rather than
+unnecessarily rerun.
+
+Evidence includes `native-release.log`, `native-build-input-integrity.json`
+(all 373 allowlisted inputs match), `linux-output/directory-report.json`,
+`host-archive-secret-verification.json`, `azure-zip-verification.json`,
+`linux-runtime-qualified/runtime-report.json` and the separate failed-attempt
+log. The tar SHA-256 is
+`6327fd67e987dabdd723150c645612703dfc37383f3a99218cd37be8442ec901`;
+the ZIP SHA-256 is
+`ba9c305b3db141d52aad868c79e95447d416f8563d15aa82398b79e8246b19ce`.
+
+The packaged restart fixture uses an external filesystem marker; it does **not**
+certify Azure Blob persistence. Blob manifest concurrency/integrity, private
+access and actual SQL erasure/receipt recovery are independently exercised with
+local Azurite and disposable SQL. Actual managed-identity tokens, RBAC, Key Vault
+references, Easy Auth/MFA/header stripping, Azure retention/freshness/durability,
+real Resend delivery, target transfer/recovery and Basic/B1 performance still
+require the Azure qualification sequence below. No production privacy
+attestation is inferred from local tests.
+
+Final preservation verification after restoring the normal preview confirms all
+working SQL tables are exactly unchanged, including **four posts, eight revisions,
+one book, seven book pages, one featured-book setting and 23 privacy-audit rows**.
+All 64 public assets, 266 protected original application files and seven original
+migrations retain their pre-reconciliation bytes. The ignored working `.env`,
+filesystem erasure ledger and complete local Blob object inventory are unchanged.
+Local SQL media rows and Blob objects were both zero before and after; this says
+nothing about remote Neon/Vercel Blob content. F01/F04/F08/F11 supporting documents
+remain unchanged; this action plan and README are the authorized report updates.
+
+The normal **host `next dev`** server is running at
+`http://localhost:31997`, with SQL Server/Azurite healthy in Docker. Browser
+verification checks current homepage/blog/article responses and actual automatic
+CSS update **and restoration**, with no client exceptions; a temporary nonvisual
+property was removed and the original CSS bytes verified. The initial reload
+probe assumed the old WebSocket endpoint; this version uses `/_next/hmr`.
+
+Cleanup removed only the named disposable restore, the task's separate media
+container, two owned validation containers and 12 owned test volumes. The normal
+SQL/media services, working database and all encrypted backups, source/visual
+evidence, exact release archives and reports are retained. The old restore
+manifest is evidence of a disposed test database, not a ready-to-run fixture;
+future database tests require a fresh guarded restore/manifest.
+See `final-preservation.json`, `owned-resource-cleanup.json` and
+`normal-dev-verification.json`. GitHub main was rechecked as `50007db`; local main
+remains `e736c46`. No push, merge, production deployment, Azure provisioning,
+Vercel/Neon deletion, DNS change or real mail delivery occurred.
+
+### Exact proposed resources after approval
+
+Use subscription **learnTM Production**, region **Germany West Central**
+(`germanywestcentral`) only after availability, processor/data-location review and
+the subscription's current tax/currency-inclusive calculator estimate are checked.
+Choose a six-character lowercase alphanumeric suffix `<id>` after global name
+availability checks; resource names below are proposed, not existing resources.
+Keep the $30 monthly budget and its 80%/100% alerts; a budget is an alert, not a
+spending cap. Evaluate normal recurring cost without promotional credit.
+
+| Resource | Proposed configuration |
+| --- | --- |
+| Application resource group | `rg-learntm-prod-gwc`; owner/environment/cost-centre tags |
+| Independent state group | `rg-learntm-privacy-gwc`; separate lifecycle and operator access |
+| App Service plan | `asp-learntm-prod-b1`, Linux **B1**, one instance, Always On enabled; no autoscale or deployment-slot assumption. [Configuration](https://learn.microsoft.com/en-us/azure/app-service/configure-common) |
+| Web application | `app-learntm-prod-<id>`, built-in Node **22 LTS** after runtime-availability check, startup `node apps/web/server.js`, `HOSTNAME=0.0.0.0`, platform-provided `PORT`, HTTPS-only, TLS >=1.2, HTTP/2, FTP/basic publishing and remote debugging disabled; no public custom domain yet |
+| SQL logical server | `sql-learntm-prod-<id>`, TLS >=1.2, Entra administrator/operator MFA; application uses a separate contained least-privilege runtime user with its connection secret in Key Vault; distinct migration/recovery identity |
+| SQL database | `learntm`, **Basic / 5 DTU / 2 GB maximum**, source collation `SQL_Latin1_General_CP1_CI_AS`, TDE on, explicit **Geo** backup redundancy, 7-day PITR and no LTR initially; approve the paired backup region in the provider/data-location review. Qualify transfer/recovery and actual workload. **S0 / 10 DTU** is the approved fallback, subject to revised recurring cost. [Limits](https://learn.microsoft.com/en-us/azure/azure-sql/database/resource-limits-dtu-single-databases?view=azuresql), [backups](https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview?view=azuresql) |
+| Media account | `ltmmedia<id>`, StorageV2, Standard_LRS, Hot, HTTPS/TLS >=1.2, anonymous Blob access and account-key authorization disabled; pre-create private `media` container |
+| Privacy-state account | `ltmprivacy<id>` in the independent state group, StorageV2/Standard_LRS/Hot, same transport/anonymous/key restrictions; private `privacy-state` container; management delete lock and independent checkpoint/recovery custody |
+| Key Vault | `kv-learntm-<id>`, Standard, Azure RBAC, purge protection and **7-day retention selected at creation**; `AUTH_SECRET`, SQL connection, Resend secret and separately approved recovery keys; no secrets in Git/release/CLI argument history. [Retention rules](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview) |
+| Identity/RBAC | Web app system-assigned identity; Blob Data Contributor on the two required containers and Key Vault Secrets User on the required vault. Owner/operator provisioning rights remain separate |
+| Private filesystem | Explicit durable `/home/learntm-private` outside `/home/site/wwwroot`; local Docker backup helper disabled; independent erasure truth stays in Blob rather than this release or SQL backup |
+| Mail and operations | Resend verified sender/domain and monitored corporate/administrator inboxes after separate DNS approval; bounded platform logs/SQL auditing, health/error/SQL/storage/cost alerts, named owner and deputy |
+
+LRS and one application instance are the approved economical starting point;
+they do not provide zone/region disaster protection or zero-downtime promotion.
+Do not add chargeable private endpoints, NAT, higher tiers, long-term retention,
+paid monitoring or an always-on second environment without a cost decision.
+
+### Provisioning and qualification sequence — not executed
+
+1. Reconfirm tenant/subscription, resource/SKU availability and final recurring
+   estimate. Review Azure/Resend/Maps processor terms and data locations. Record
+   RPO/RTO, owner/deputy, canonical origin, launch mode and monitoring coverage.
+   Securely inventory **Neon and Vercel Blob**, with read-only exports and object
+   hashes/references, plus any remote deletion receipts/history. Public 404s and
+   zero local media rows do not establish that remote stores are empty. Resolve
+   remote-only data and holds before final transfer or any destructive operation.
+2. Create the two groups, vault, storage accounts/containers, SQL server/Basic
+   database and one B1 web app. Initially restrict the web/SCM endpoints to
+   operators, retain noindex, keep mail disabled and every privacy attestation
+   false. Protect durable resources from management deletion. Do not configure
+   public DNS or attach the existing Vercel domain.
+3. Enable the app identity and grant container-scoped Blob roles and vault secret
+   access. Configure account privacy, TLS and key restrictions. Allow SQL access
+   only from the app's full current/possible outbound IP set and a temporary
+   migration-operator address; keep **Allow Azure services** disabled. Restrict
+   other provider endpoints where the chosen networking configuration supports
+   it, and test access after restrictions. Plan an allowlist review after scale
+   or outbound-IP changes; do not assume one fixed outbound address.
+   [App Service outbound IP rules](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips).
+4. Configure Key Vault references and the README's runtime settings, including
+   validated encrypted SQL transport (`encrypt=true`, no trusted-certificate
+   bypass), an initial SQL `connectionLimit=5`, appropriate measured timeouts,
+   `SITE_URL` for the temporary test origin **at both build and runtime**, separate media/privacy accounts,
+   store identity/current independent minimum-generation checkpoint,
+   `PRIVACY_LOCAL_BACKUPS=false` and the durable private directory. Never set
+   verification flags merely to make startup or collection pass.
+5. Rehearse an **Azure SQL-compatible schema/data transfer** into an isolated
+   target. Native SQL Server `.bak` files cannot be restored directly to Azure
+   SQL Database. Validate all seven migrations, source collation/defaults,
+   constraints, IDs, publication/draft pointers, four articles/eight revisions,
+   one book/seven pages, users and media references; compare full protected
+   records/hashes. No reset, seed, destructive PostgreSQL-to-SQL assumption or
+   blind migration-history marking. Use a separately privileged transfer tool,
+   check its compatibility report, and prove an idempotent reconciliation recipe.
+6. Import the **complete reconciled current** erasure history through the
+   operator-only provisioner. Empty initialization requires the explicit
+   prior-history-review argument. Run it outside the release from the approved
+   operator checkout, with explicit `--azure-cli-operator` authentication to the
+   correct tenant/subscription and a scoped data role, or from an authorized
+   managed-identity runner. Runtime clients never fall back to CLI credentials.
+   Use `--verify-only` to retain ID/generation/
+   hash/count evidence outside SQL/media/release backups. Test missing, corrupt,
+   stale-checkpoint, RBAC-denied and accidentally public-container cases.
+   Configure short independent recovery versions/copies (initially 7 days),
+   expire all backup versions within the approved <=30-day backup limit, and
+   test actual per-version deletion/expiry. Active journal/log retention remains
+   90 days; versions are restricted recovery copies, not an extension of active
+   processing. Do not enable broad account restore that silently rolls back the
+   current ledger alongside old SQL/media. Qualified retention review is required.
+7. Introduce a separately approved protected deployment process for the verified
+   **[ZIP](https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package)**, with cloud build automation disabled
+   (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`, `ENABLE_ORYX_BUILD=false`). Initially
+   use extracted ZIP deployment with `WEBSITE_RUN_FROM_PACKAGE` unset so Next's
+   image/cache path is writable. Keep private state outside the release. A future
+   read-only package mount needs a separately tested writable-cache adaptation.
+   B1 promotion uses an operator-controlled maintenance/restart window and
+   retains the prior verified artifact; it does not assume staging slots.
+   The locally qualified ZIP uses the existing production origin
+   `https://www.learntm.ge`. Create a separately verified temporary-origin staging
+   artifact for the Azure test hostname: static canonical metadata is baked at
+   build time, while upload origin checks use runtime `SITE_URL`. Match both.
+   Qualify the final production-origin artifact again after any staging fixes;
+   do not assume an environment-only change rewrites static metadata.
+8. Configure App Service Authentication for the approved single Entra tenant,
+   owner/deputy object allowlist and MFA. Preserve public anonymous reading while
+   the app gates every admin page/API/Server Action. Prove caller identity-header
+   stripping, direct-origin/SCM bypass denial, unapproved tenant/user denial,
+   application login, cookies and proxy/origin behavior before setting
+   `AZURE_ADMIN_AUTH_VERIFIED=true`. Local synthetic headers do not prove this.
+   Review imported application administrator accounts and rotate default or
+   historically exposed credentials through approved secure channels; preserve
+   editorial/audit identity references rather than deleting accounts blindly.
+9. Run the exact package on the temporary HTTPS origin: all public routes and
+   responsive/interactive states, real managed-identity media upload/download/
+   delete, image optimization, canonical/social metadata, public/private cache
+   rules, strict admin and upload abuse controls, blocked collection and restart.
+   Qualify Basic against a recorded initial envelope of 10 concurrent public
+   readers plus one editor for 30 minutes: zero failed/incorrect content or lost
+   writes, no sustained worker/session pressure or DTU saturation, and owner-
+   accepted latency. Monitor memory/CPU/storage/connection peaks. If it fails,
+   test S0 and reassess cost; neither local Docker timings nor a single successful
+   request qualify Basic. Confirm outbound TLS/identity/key-rotation behavior.
+10. Rehearse actual Azure PITR/transfer, matching media recovery, fresh-process
+    restart and **current independent ledger replay before serving recovered
+    records or sending mail**. Demonstrate erased/restricted data remains absent,
+    receipt tasks remain pending until provider deletion, operator/deputy key
+    retrieval and out-of-band stale-backup/failed-job alerts. Measure RPO/RTO.
+11. After separately approved mail/DNS configuration, verify Resend SPF/DKIM/DMARC,
+    monitored delivery/receipts/failure/manual retry and rights/incident handling
+    with synthetic records. Complete F01 historical-exposure review, F08/Maps/
+    qualified approvals and F11/F14 evidence. Keep meetings source-disabled.
+    Corporate collection remains blocked until all actual prerequisites and
+    explicit owner approval are recorded.
+12. Stop for owner review of the reconciled data, exact release, staging evidence,
+    costs, rollback and launch checklist. A later authorization is required for
+    production promotion, DNS/TLS cutover and indexing decisions. Retain the
+    existing Vercel/Neon resources and their recovery exports through that review.
+    This release intentionally builds public `noindex, nofollow` headers. Next's
+    configured headers are build-time configuration; an approved indexable
+    release requires a verified rebuild and served-header checks, not just a
+    runtime setting change. Production corporate privacy gates remain separate
+    mandatory evidence even if the later release is public-read-only.
+
+Provider documentation defines the referenced behavior; availability, price and
+the actual configured account still require verification. Nothing in this
+sequence has been provisioned.

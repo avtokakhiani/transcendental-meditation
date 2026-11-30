@@ -14,7 +14,7 @@ const statesOnly = process.argv.includes('--states-only');
 const faqOnly = process.argv.includes('--faq-only');
 const articlesOnly = process.argv.includes('--articles-only');
 const resume = process.argv.includes('--resume');
-assert.ok(!resume || mode === 'after', 'Only verified after captures can be resumed');
+assert.ok(!resume || ['before', 'after'].includes(mode), 'Only preservation captures can be resumed');
 const routeFilter = process.argv.find(value => value.startsWith('--route='))?.slice(8);
 const widthFilter = Number(process.argv.find(value => value.startsWith('--width='))?.slice(8)) || null;
 assert.ok(['before', 'after'].includes(mode), 'Use before or after');
@@ -47,6 +47,10 @@ async function settle(page, scroll = true) {
 
 async function screenshot(page, key, fullPage = true) {
   const file = `${key}.png`;
+  if (mode === 'before' && resume) {
+    try { await readFile(path.join(output, file)); return; }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
   // Only the Next.js development indicator is excluded, never application content.
   const bytes = await page.screenshot({ fullPage, animations: 'disabled', caret: 'hide', style: 'nextjs-portal { visibility: hidden !important; }' });
   await writeFile(path.join(output, file), bytes);
@@ -102,7 +106,7 @@ async function capture(page, route, width) {
 try {
   await mkdir(output, { recursive: true });
   let manifest;
-  if (mode === 'before' && !statesOnly && !faqOnly && !routeFilter) {
+  if (mode === 'before' && !statesOnly && !faqOnly && !routeFilter && !resume) {
     await assert.rejects(readFile(manifestPath), { code: 'ENOENT' }, 'Never overwrite the original baseline');
     const posts = await db.post.findMany({ where: { status: 'published', publishedAt: { lte: new Date() } }, select: { slug: true } });
     const books = await db.book.findMany({ where: { status: 'published', publishedAt: { lte: new Date() } }, include: { pages: { where: { status: 'published' }, orderBy: { number: 'asc' } } } });
@@ -111,6 +115,7 @@ try {
     manifest = { createdAt: new Date().toISOString(), base, widths, routes, catalog: articles.map(article => ({ ...article, cardCopy: getArticleCardCopy(article.slug) })), sources: await sourceInventory(), notes: ['Canonical tags are recorded as found; none are invented.', 'No standalone Ayurveda route exists in this checkout; all existing public routes and assets are covered.', 'Every published reader page URL is included.'] };
     await json(manifestPath, manifest);
   } else manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  assert.equal(manifest.base, base, 'Resume requires the same isolated baseline origin');
   if (routeFilter) assert.ok(manifest.routes.includes(routeFilter));
   for (const width of widths) {
     if (widthFilter && width !== widthFilter) continue;
@@ -118,6 +123,7 @@ try {
     // External services never receive test traffic. Local application requests remain real.
     await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
     const page = await context.newPage();
+    page.setDefaultNavigationTimeout(120000);
     page.on('pageerror', error => report.errors.push(`${width}: ${error.message}`));
     for (const route of statesOnly || faqOnly ? [] : routeFilter ? [routeFilter] : articlesOnly ? manifest.routes.filter(route=>route==='/'||route==='/blog'||route.startsWith('/blog/')) : manifest.routes) {
       if (resume) {

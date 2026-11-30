@@ -5,6 +5,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { env } from '@/env';
 import { prisma } from '@/server/db';
+import { productionAdminAllowed } from './admin-access';
 
 const SESSION_COOKIE = 'tm_session';
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -54,9 +55,10 @@ function decodeSession(token: string): SessionPayload | null {
 /**
  * Secure only when the request really arrived over HTTPS. Keying this off NODE_ENV broke login on
  * the local production container (plain http://localhost), where Safari drops Secure cookies.
- * Vercel terminates TLS and forwards the original scheme in x-forwarded-proto.
+ * Azure App Service terminates TLS and forwards the original scheme in x-forwarded-proto.
  */
 async function isHttpsRequest(): Promise<boolean> {
+  if (process.env.NODE_ENV === 'production') return true;
   const proto = (await headers()).get('x-forwarded-proto')?.split(',')[0]?.trim();
   return proto === 'https';
 }
@@ -83,6 +85,7 @@ export async function destroySession(): Promise<void> {
 }
 
 export async function getCurrentUser() {
+  if (!productionAdminAllowed(await headers())) return null;
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   const session = token === undefined ? null : decodeSession(token);

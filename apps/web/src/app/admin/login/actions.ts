@@ -4,6 +4,9 @@ import { compare } from 'bcryptjs';
 import { redirect } from 'next/navigation';
 import { createSession, destroySession } from '@/server/auth';
 import { prisma } from '@/server/db';
+import { headers } from 'next/headers';
+import { productionAdminAllowed } from '@/server/admin-access';
+import { reserveLoginAttempt } from '@/server/login-throttle';
 
 export async function logoutAction(): Promise<void> {
   await destroySession();
@@ -11,11 +14,13 @@ export async function logoutAction(): Promise<void> {
 }
 
 export async function loginAction(formData: FormData): Promise<void> {
+  if (!productionAdminAllowed(await headers())) redirect('/admin/login?error=invalid');
   const username = formData.get('username');
   const password = formData.get('password');
-  if (typeof username !== 'string' || typeof password !== 'string') {
+  if (typeof username !== 'string' || typeof password !== 'string' || username.length > 80 || password.length > 256) {
     redirect('/admin/login?error=invalid');
   }
+  if (!reserveLoginAttempt(username)) redirect('/admin/login?error=invalid');
 
   const user = await prisma.user.findUnique({
     where: { username: username.trim().toLowerCase() },

@@ -124,7 +124,7 @@ try {
     const row=await db.post.findUniqueOrThrow({where:{id:postId},include:{publishedRevision:true}}),r=row.publishedRevision;
     const response=await publicPage.goto(`${base}/blog/${slug}`,{waitUntil:'networkidle'});
     assert.equal(response.status(),live?200:404);
-    if(live){assert.equal(await publicPage.locator('h1').textContent(),r.displayHeading??r.title);assert.ok((await publicPage.title()).includes(r.seoTitle??r.title));assert.equal(await publicPage.locator('meta[name="description"]').getAttribute('content'),r.seoDescription??r.excerpt);assert.equal(await publicPage.locator('meta[property="og:title"]').getAttribute('content'),r.seoTitle??r.title);assert.equal(await publicPage.locator('figcaption').count()>0,true);assert.ok(await publicPage.locator('button[aria-pressed]').count());}
+    if(live){assert.equal(await publicPage.locator('h1').textContent(),r.displayHeading??r.title);assert.ok((await publicPage.title()).includes(r.seoTitle??r.title));assert.equal(await publicPage.locator('meta[name="description"]').getAttribute('content'),r.seoDescription??r.excerpt);assert.equal(await publicPage.locator('meta[property="og:title"]').getAttribute('content'),r.seoTitle??r.title);assert.equal(await publicPage.locator('figcaption').count()>0,true);await publicPage.locator('button[aria-pressed]').first().waitFor({timeout:120000});assert.ok(await publicPage.locator('button[aria-pressed]').count());}
     if(forbidden)assert.ok(!(await response.text()).includes(forbidden),'Draft must not leak into HTML/RSC or metadata');
     for(const route of ['/blog','/','/blog/meditatsia-uketesi-dzilistvis']){
       const result=await publicPage.goto(base+route,{waitUntil:'networkidle'});

@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
 };
 
 export default function config(phase: string): NextConfig {
+  if (process.env.VERCEL) throw new Error('This release targets Azure; Vercel deployment is disabled');
   if (phase === PHASE_PRODUCTION_BUILD) assertSafeBuildInputs(import.meta.dirname);
   return nextConfig;
 }
