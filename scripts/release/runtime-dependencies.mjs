@@ -9,14 +9,14 @@ async function packageDirectory(name, from) {
   try { return path.dirname(require.resolve(`${name}/package.json`)); }
   catch (error) {
     if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
-    let current = path.dirname(require.resolve(name));
-    for (;;) {
-      try { if (JSON.parse(await readFile(path.join(current, 'package.json'), 'utf8')).name) return current; }
-      catch (failure) { if (failure.code !== 'ENOENT') throw failure; }
-      const parent = path.dirname(current);
-      assert(parent !== current, 'Runtime dependency package metadata missing');
-      current = parent;
+    // Native data packages such as libvips export subpaths but no JS entry point.
+    // Find their metadata through Node's lookup paths; callers still enforce root containment.
+    for (const lookup of require.resolve.paths(name) || []) {
+      const candidate = path.join(lookup, name);
+      try { if (JSON.parse(await readFile(path.join(candidate, 'package.json'), 'utf8')).name === name) return candidate; }
+      catch (failure) { if (!['ENOENT', 'ENOTDIR'].includes(failure.code)) throw failure; }
     }
+    throw error;
   }
 }
 

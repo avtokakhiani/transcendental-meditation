@@ -113,12 +113,15 @@ test('build preparation copies only declared inputs and refuses contaminated des
 });
 test('materializes nested runtime dependencies, including packages that hide package.json exports', async t => {
   const root = await fixture(t), release = await fixture(t), modules = path.join(root, 'node_modules'), output = path.join(release, 'node_modules/alpha');
-  const alpha = { name: 'alpha', version: '1.0.0', dependencies: { beta: '1.0.0' }, optionalDependencies: { absent: '1.0.0' } };
+  const alpha = { name: 'alpha', version: '1.0.0', dependencies: { beta: '1.0.0', 'native-data': '1.0.0' }, optionalDependencies: { absent: '1.0.0' } };
   await put(root, 'node_modules/alpha/package.json', JSON.stringify(alpha));
   await put(root, 'node_modules/beta/package.json', JSON.stringify({ name: 'beta', version: '1.0.0', main: 'index.js', dependencies: { gamma: '1.0.0' } }));
   await put(root, 'node_modules/beta/index.js', 'module.exports = require("gamma")');
   await put(root, 'node_modules/gamma/package.json', JSON.stringify({ name: 'gamma', version: '1.0.0', exports: './index.js' }));
   await put(root, 'node_modules/gamma/index.js', 'module.exports = 42');
+  await put(root, 'node_modules/native-data/package.json', JSON.stringify({ name: 'native-data', version: '1.0.0', exports: { './lib': './lib/index.js' } }));
+  await put(root, 'node_modules/native-data/lib/index.js', 'module.exports = "native library directory"');
+  await put(root, 'node_modules/native-data/lib/library.bin', 'synthetic native library bytes');
   // An incompletely packaged module must not borrow its builder's ancestor tree.
   const leaky = path.join(root, 'untrusted-release/node_modules/alpha');
   await mkdir(leaky, { recursive: true }); await writeFile(path.join(leaky, 'package.json'), JSON.stringify(alpha));
@@ -127,6 +130,7 @@ test('materializes nested runtime dependencies, including packages that hide pac
   await materializeDependencies(path.join(modules, 'alpha'), output, modules);
   await validateDependencyClosure(output, release);
   assert.equal(createRequire(path.join(output, 'package.json'))('beta'), 42);
+  assert.equal(await readFile(path.join(output, 'node_modules/native-data/lib/library.bin'), 'utf8'), 'synthetic native library bytes');
   await put(root, 'node_modules/alpha/package.json', JSON.stringify({ ...alpha, dependencies: { constructor: '1.0.0' } }));
   await assert.rejects(materializeDependencies(path.join(modules, 'alpha'), output, modules));
 });

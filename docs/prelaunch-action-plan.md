@@ -576,16 +576,174 @@ do not prevent data-plane deletion; inherited locks may block scoped RBAC or
 diagnostic-setting removal. Plan temporary-access cleanup and controlled unlock/
 relock. Disposable resources must remain outside locked production parent scopes.
 
-#### Next workstream - Node.js 24 LTS qualification
+#### Local Node 24 qualification - 1 December 2026
 
-Azure's Linux catalog verifies Node 24 LTS availability. Current app, CI and
-retained release are Node 22; Node 24 application/CI compatibility is unqualified.
-The next workstream must qualify repository runtime/version pins; Docker build
-and runtime images; GitHub CI; Next.js, Prisma, Sharp and native Linux/OpenSSL
-dependencies; full build, lint, type checks and regressions; Linux standalone
-artifact and packaged startup; artifact integrity and reproducibility. Use isolated
-build inputs outside the checkout and preserve exact provenance. This documentation
-reconciliation does not implement the upgrade or authorize an Azure runtime switch.
+The separate documentation-only checkpoint is local commit `9558ff2`, after
+reviewing all six intended documents and passing whitespace/security checks.
+Git's original 301 additions/94 deletions and the interface's 825/618 were
+reconciled: the latter counts were reproduced by comparing raw CRLF action-plan
+lines while normalizing the other documents. The interface implementation itself
+was not inspected. The reviewed commit includes restored cost/S0 constraints and
+a repaired Markdown table; its final statistics are 307 additions/94 deletions.
+No push occurred. Runtime changes described below remain uncommitted.
+
+Baseline: Windows Node 22.23.3/npm 10.9.9, pnpm 10.15.0, engine `>=22`, unpinned
+`node:22-bookworm-slim` build/runner images and CI `22.x`, without a runtime pin
+file. The previous Node 22 release and encrypted recovery evidence remain intact.
+The original host installation and development server were preserved.
+
+Local target: official portable Windows **Node 24.23.0/npm 11.21.3**, pnpm
+**10.15.0**, and Linux x64 Debian Bookworm Node **24.23.0**, pinned to image digest
+`sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f`.
+The portable Windows archive matched its official SHA-256. `.node-version`, the
+root engine (`>=24.23.0 <25`), Docker base/runner, CI and build-input provenance
+now agree. CI still has read-only repository permissions and no deployment or
+migration job; it has not been run remotely for this uncommitted patch.
+
+| Changed files | Purpose |
+| --- | --- |
+| `.node-version`, `package.json`, `Dockerfile`, `.github/workflows/deploy-web.yml` | Exact Node target, bounded engine, digest-pinned build/runner and verification-only CI |
+| `pnpm-lock.yaml` (with root override) | Only resolved version change: cross-spawn security patch |
+| `scripts/release/prepare-build.mjs`, `start-dev.ps1` | Preserve the runtime pin in build inputs; align the missing-pnpm help text without replacing host tools |
+| `scripts/release/assemble-artifact.mjs`, `runtime-dependencies.mjs`, `verify-native-runtime.mjs` | Complete Sharp/native-data dependency closure and enforce offline native verification |
+| `scripts/release/artifact-security.test.mjs` | Strengthen the existing dependency-closure regression with a subpath-only native-data package |
+| `README.md`, this action plan | Requirements, qualification evidence, remaining gates and rollback |
+
+Compatibility review used current primary documentation:
+
+| Dependency | Review and qualification boundary |
+| --- | --- |
+| Next 16.4.6 | [Minimum Node 20.9](https://nextjs.org/docs/app/getting-started/installation); webpack production build retained |
+| Prisma/client 6.19.3 | [v6 requirements](https://www.prisma.io/docs/orm/v6/reference/system-requirements) do not explicitly certify this exact release on Node 24; native default-target Windows and Debian OpenSSL 3 tests provide empirical evidence, not a vendor certification |
+| Sharp 0.35.5 | [Node-API/native prerequisites](https://sharp.pixelplumbing.com/install/) permit Node 24 and Bookworm x64; verify the actual packaged native binary and resized image |
+| Azure identity 4.14.1 / Blob 12.34.0 | Installed engines require Node >=22; [Azure support policy](https://github.com/Azure/azure-sdk-for-js/blob/main/SUPPORT.md) covers supported LTS runtimes; local fixtures cannot prove Azure managed identity or RBAC |
+| bcryptjs 3.0.3 / google-auth-library 11.3.4 | bcrypt is pure JS; Google auth engine >=22 and [active/maintenance Node support](https://github.com/googleapis/google-auth-library-nodejs#supported-nodejs-versions) admit 24; no real Google/mail calls made |
+| pnpm 10.15 / TS 5.9.3 / ESLint 9.39.5 / tsx 4.23.15 / Vitest 4.1.12 / Playwright 1.65.1 | Existing versions retained; installation, checks and browser harnesses exercised under Node 24 |
+
+The only resolved dependency version change is `cross-spawn` **7.0.6 -> 7.1.0**
+through a narrow override. The [maintainer advisory](https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-ghv9-86vm-4v8m)
+describes Windows batch-argument injection in the development toolchain. The
+final lockfile audit reports zero advisories. No framework, Prisma, SDK, schema,
+application source or content was changed. Existing test thresholds were preserved.
+
+A stricter offline Sharp probe exposed a pre-existing standalone packaging gap:
+the traced native files existed, but packaged module/library resolution was
+incomplete. The retained Node 22 artifact has the identical Sharp inventory and
+reproduced both missing-module and libvips loading failures under Linux Node
+22.23.3. This supersedes any inference that its prior HTTP-only image smoke check
+proved native Sharp loading. Assembly now materializes Sharp's complete dependency
+closure, including native data packages with subpath-only exports. The first fix
+correctly failed on the libvips package's missing root export; the resolver now
+locates metadata through Node lookup paths while preserving root-containment
+checks. The existing nested-dependency test gained assertions for that case and
+all 12 packaging/security tests passed. The native release gate now actually
+loads Sharp, resizes a synthetic JPEG offline and verifies dimensions and format,
+in addition to the existing isolated Prisma check.
+
+| Node 24 check | Result |
+| --- | --- |
+| Frozen lockfile installation, Prisma generation, both-project TypeScript, lint | Passed |
+| Current application/unit regressions | 59/59 passed |
+| Disposable SQL article revisions/public delivery/Azure privacy recovery | 3/3 passed |
+| Shared tests / artifact-security and ZIP tests | 12/12 + 12/12 passed; total **86/86**, zero final failures |
+| Seed, meeting storage, privacy storage, F08, F11 SQL harnesses | All five passed against disposable fixtures |
+| Publishing, visual preview, book compatibility, disabled meetings browser harnesses | All four passed; publishing used baseline webpack mode |
+| Default Turbopack HMR | Passed; isolated CSS restored, no client exceptions |
+| Disabled meetings browser scope | 84 views/28 public routes, 12 endpoint cases, no-JavaScript fallback and admin boundaries passed |
+
+Initial setup failures were retained and investigated: the recovery test correctly
+rejected identical source/restore fixture names; seed lacked `tsx` in the isolated
+harness PATH; F08/F11 paths were escaped twice; a task-only diagnostic file caused
+a later lint failure. Corrected external harness/configuration reruns passed.
+The initial HMR probe edited before client hydration; waiting for the connection
+passed without extending its timeout. One publishing attempt failed local SQL
+initialization under Docker load; SQL stayed healthy without restart/OOM.
+Turbopack publishing also timed out on link/figure rendering. **Node 22.23.3
+reproduced the exact post-upload figure timeout at test line 91 on the same
+fixture**, so this is an existing development-mode limitation, not evidence of
+a newly introduced Node 24 failure. The complete unchanged suite passed with
+Node 24/webpack. No timeout, assertion or acceptance threshold was weakened.
+The historical `article-migration.test.ts` still references a retired phase-4
+fixture; its existing baseline exception was retained rather than using working
+data to rerun it.
+
+Evidence is outside Git at
+`%LOCALAPPDATA%/learnTM/prelaunch/node24-1796130250049`: baseline,
+`runtime-provenance.json` (374 allowlisted input hashes),
+`qualification-summary.json`, raw attempt logs and corrected rerun reports.
+The isolated database was restored from the retained encrypted backup with
+CHECKSUM/DBCC and exact all-table equality. Tests used separate SQL databases,
+an isolated Azurite container and private directories, with mail disabled and
+false launch attestations. Preservation comparison confirms original SQL rows,
+blob bytes, ledger/backups and `.env` unchanged; original localhost:31997 still
+returns 200 under Node 22.23.3.
+
+Fresh Linux x64 standalone qualification **passed** on Node 24.23.0, glibc 2.36,
+system OpenSSL 3.0.22 (Node's bundled OpenSSL 3.5.9), Sharp 0.35.5/libvips 8.18.7
+and Prisma 6.19.3's Debian OpenSSL 3 native engine. The fresh Node 24 webpack
+build was reused from its verified cache for the packaging-only fix, never from
+the Node 22 release. Provenance matches all 373 copied build inputs plus the
+packaging controls; the 374th recorded input is `.node-version`, independently
+enforced through the exact Docker base rather than copied into that image.
+
+The release contains **6,244 files / 431,721,297 uncompressed bytes**. Directory,
+USTAR and ZIP scanning passed with no private paths, known local secrets,
+symlinks or sensitive-content findings. Tar and directory inventories agree;
+the ZIP's UTF-8 paths, exact bytes, CRCs and SHA-256 were checked again before
+extracting it into a new runtime volume. Repacking the same immutable release
+produced an identical ZIP. This establishes deterministic archive packaging,
+not an independently byte-identical Next rebuild: Next build IDs and floating
+apt package repositories remain reproducibility limits. Preserve this exact
+artifact and its evidence; requalify a newly rebuilt artifact.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `artifacts/web-release.zip` | 216299091 | `31d802b3548370f5799f0ed0b097e2957ad61a60dcdc78662a50edd90f4a6814` |
+| `artifacts/web-release.tar.gz` | 211834919 | `4e992ad6f0aa0df37d872ede30865d2b6bdd0617a0b6781b734e8788ef154eb5` |
+
+`node apps/web/server.js` from the exact ZIP passed: all **28 public routes**,
+canonical origin, public noindex headers, 404 behavior, anonymous admin denial,
+synthetic authenticated admin access and missing-identity denial, a decoded
+**640 px JPEG** through Next image optimization, corporate POST 503, disabled
+meeting POST 403, SQL connectivity to the disposable restore, preserved four
+posts/eight revisions and fresh-process restart with the external state marker
+intact. Three existing privacy filesystem tests also passed in Linux production
+mode with no network, including journal retries, corruption rejection and
+symlink/private-path checks. Those are additional platform executions of existing
+tests, not three extra unique tests in the 86 count. The observed server RSS is
+diagnostic only and does not qualify B1 or Basic under load.
+
+Node 24 media/Azurite and Azure privacy-store/recovery regressions passed against
+isolated local fixtures. The Linux production smoke uses the filesystem privacy
+adapter; it does not bypass the production managed-identity requirement to use an
+emulator connection string. Actual Azure Blob/ledger managed identity, RBAC,
+network and fail-closed recovery behavior remain cloud qualification gates.
+The task-only SQL restore, Azurite container, labeled runtime/state volumes and
+temporary credential-bearing fixture configuration were removed; final
+preservation comparison passed again. Previous Node 22 ZIP
+and tar hashes still match their recorded values.
+
+Recommendation: the exact local Node 24 combination is qualified for review;
+**do not switch Azure yet**. Prisma v6's explicit vendor-matrix gap requires an
+accepted support decision, and Azure's actual Node patch/native environment,
+SQL grants/credentials, identity/RBAC, network, privacy-state recovery,
+authentication ingress, Basic load envelope and launch gates remain open. The
+artifact uses `https://www.learntm.ge`; a temporary origin requires a separate
+build, matching runtime `SITE_URL` and verification. It is a qualification
+artifact, not a final deployment-approved release. No Azure runtime/resources,
+Vercel/Neon, DNS or production data were changed; no deployment, push or merge.
+
+Rollback: keep the original Node 22 host and retained Node 22 artifacts, including
+their newly identified Sharp limitation. To revert the runtime target, review
+the diff against `9558ff2`, restore the former engine/Docker/CI pins and startup
+message, remove the new `.node-version` and its build-input reference, and use an
+isolated Node 22 workspace. Retain the `cross-spawn` security fix and Sharp
+packaging/native-gate fixes; generate and verify that combination's frozen
+lockfile/artifact before deploying it. Do not promote the old artifact with its
+known native-resolution gap. No SQL or storage rollback is needed for these
+configuration changes. Do not reset the branch, discard unrelated work or remove
+the documentation checkpoint. Azure remains on Node 22, so there is no cloud
+runtime change to reverse.
 
 LRS and one application instance remain the economical starting point, without
 zone/region disaster protection or deployment-slot assumptions. S0 is a fallback
@@ -602,8 +760,8 @@ always-on second environment without an explicit cost decision.
    hashes/references, plus any remote deletion receipts/history. Public 404s and
    zero local media rows do not establish that remote stores are empty. Resolve
    remote-only data and holds before final transfer or any destructive operation.
-2. Reuse existing resources; do not repeat provisioning. Complete Node 24
-   qualification before selecting the next release. Retain operator-only web/SCM
+2. Reuse existing resources; do not repeat provisioning. Review the local Node 24
+   qualification and uncommitted patch before selecting the next release. Retain operator-only web/SCM
    ingress, noindex, disabled mail and false privacy attestations. Apply scoped
    locks only after prerequisites and separate approval; do not attach public DNS.
 3. Preserve verified identity, scoped RBAC, subnet ACLs and service endpoints.

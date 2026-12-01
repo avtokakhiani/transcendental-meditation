@@ -6,7 +6,7 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
     [Environment]::GetEnvironmentVariable('Path', 'User')
 
 if (-not (Get-Command pnpm.cmd -ErrorAction SilentlyContinue)) {
-    throw 'Install Node.js 22+ and enable pnpm with: corepack enable'
+    throw 'Use the Node.js version in .node-version and enable pnpm with: corepack enable'
 }
 if (-not (Test-Path -LiteralPath 'apps/web/.env')) {
     throw 'Create apps/web/.env using .env.example before starting.'

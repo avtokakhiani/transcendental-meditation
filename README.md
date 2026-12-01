@@ -54,7 +54,9 @@ content from backup; running the seed cannot restore it.
 
 ### Run the development server on the host
 
-Requires Node 22+, pnpm 10, Docker Desktop (with Rosetta enabled on Apple Silicon).
+Requires Node **24.23.0** (see `.node-version`), pnpm **10.15.0**, and Docker Desktop
+(with Rosetta enabled on Apple Silicon). Select Node in your own shell before
+installing dependencies; the startup script does not replace a host installation.
 
 On Windows, after installing dependencies and configuring `apps/web/.env`, run:
 
@@ -144,11 +146,13 @@ unintended deployment was found within GitHub's visibility; complete Vercel/Neon
 state remains unverified. The retained Node 22 artifact matches its recorded build
 inputs, but is not a qualified Node 24 deployment artifact.
 
-Next workstream: **Node.js 24 LTS qualification**, available in Azure's Linux
-catalog but unqualified for this application/CI. It must cover runtime pins,
-Docker build/runtime images, CI, Next/Prisma/Sharp/native dependencies, full
-checks, Linux standalone startup, artifact integrity and reproducibility.
-This documentation update does not change Node versions or authorize deployment.
+The local runtime worktree now targets **Node.js 24.23.0**, with pnpm 10.15.0,
+an exact Docker base digest and verification-only CI reading `.node-version`.
+The documentation checkpoint is local commit `9558ff2`; runtime changes remain
+uncommitted. Azure and the user's original host development server remain on
+Node 22. See the [Node 24 qualification record](docs/prelaunch-action-plan.md#local-node-24-qualification---1-december-2026)
+for evidence, compatibility limits, test results and rollback. This local work
+does not authorize deployment or an Azure runtime switch.
 
 Current decisions: retain SQL LRS backups (7-day PITR); reconsider GRS during
 migration/recovery planning without unapproved tier changes or database recreation.

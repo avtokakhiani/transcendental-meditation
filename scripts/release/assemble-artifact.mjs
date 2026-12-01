@@ -32,6 +32,13 @@ for (const dependency of Object.keys(nextManifest.dependencies || {})) {
   await cp(source, path.join(output, 'apps/web/node_modules', dependency), { recursive: true, dereference: true });
   await materializeDependencies(source, path.join(output, 'apps/web/node_modules', dependency), moduleRoot);
 }
+// Sharp is an optional Next dependency, but required by our image optimizer.
+// File tracing alone can omit its native libvips shared library and JS dependencies.
+const sharpSource = await realpath(path.join(nextDirectory, '../sharp'));
+const sharpTarget = path.join(output, 'apps/web/node_modules/sharp');
+await cp(sharpSource, sharpTarget, { recursive: true, dereference: true });
+await materializeDependencies(sharpSource, sharpTarget, moduleRoot);
+await validateDependencyClosure(sharpTarget, output);
 const prismaClient = await realpath(path.join(web, 'node_modules/@prisma/client'));
 const prismaTarget = path.join(output, 'apps/web/.next/node_modules');
 await mkdir(path.join(prismaTarget, '@prisma'), { recursive: true });

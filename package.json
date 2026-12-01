@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.15.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.23.0 <25"
   },
   "scripts": {
     "dev": "pnpm --filter @tm/web dev",
@@ -24,6 +24,7 @@
   },
   "pnpm": {
     "overrides": {
+      "cross-spawn@<7.1.0": "7.1.0",
       "fast-xml-parser@<5.12.0": "5.12.0",
       "effect@<3.22.1": "3.22.1",
       "deepmerge-ts@<8.0.0": "8.0.0",

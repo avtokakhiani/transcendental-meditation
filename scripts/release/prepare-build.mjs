@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const buildInputs = [
-  'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json',
+  'package.json', '.node-version', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json',
   'apps/web/package.json', 'apps/web/tsconfig.json', 'apps/web/next.config.ts',
   'apps/web/postcss.config.mjs', 'apps/web/prisma.config.ts',
   'apps/web/build-inputs.mjs',
