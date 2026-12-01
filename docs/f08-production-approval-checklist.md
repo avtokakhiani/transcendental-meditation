@@ -2,6 +2,13 @@
 
 **All items below remain launch-blocking and unverified.** Local implementation and synthetic tests do not complete these items. Corporate inquiries are in scope; public meetings remain source-disabled. No production collection, deployment, external configuration, credential rotation or legal attestation is authorized by this checklist.
 
+1 December 2026 reconciliation: initial Azure provisioning and configuration
+inspection are complete; the [current action-plan checkpoint](prelaunch-action-plan.md#verified-azure-checkpoint-and-decisions---1-december-2026)
+records France Central workloads and verified network/identity/RBAC settings.
+The composite qualification items below remain unchecked: configured resources
+are not proof of runtime access, recovery or processor/privacy approval.
+Next is Node 24 qualification, not implementation within this documentation task.
+
 For each item record privately: environment/account, accountable owner and deputy, implementation date, verifier, result, evidence reference, exceptions/review date and approval. Do not paste credentials, personal records or raw provider exports into Git or chat.
 
 ## Owner and qualified review
@@ -19,7 +26,7 @@ Local F11 capabilities/evidence are recorded separately in [the F11 report](prel
 - [ ] Production-compatible private staging and production host, HTTPS/canonical origin, network isolation, secret store, least-privilege runtime/migration identities, administrative access/MFA and account ownership verified. No development service ports exposed.
 - [ ] Durable private storage outside source/release/public paths configured with restricted access. Independent erasure ledger survives restart, release replacement and SQL restore; it is not overwritten from a database backup.
 - [ ] SQL, uploaded media, required configuration and keys recoverable. Encrypt/protect backups; separate recoverable key custody; approve recovery objectives. Complete a provider-specific full restore and ledger replay before enabling any requests/mail. Local synthetic SQL recovery is not production media/key recovery evidence.
-- [ ] Backup/snapshot/version retention at most 30 days and all platform/access/security/diagnostic/provider/mailbox logs at most 90 days, with reviewed documented exceptions. Assign expiry checks, alerts and owners; app pruning alone does not configure providers.
+- [ ] Approve bounded effective backup/snapshot/version and platform/access/security/diagnostic/provider/mailbox log retention, with expiry evidence, alerts, owners and reviewed exceptions. Candidate 30-day backup/90-day log periods are not final production-policy approvals; account for soft delete, asynchronous execution and version-creation clocks. No lifecycle policies (including disabled review policies) or disposable Storage accounts now. Defer media/ledger-version and log expiry until recovery, independent checkpoint custody and application pruning are qualified. App pruning alone does not configure providers; bounded historical retention remains required before collection.
 - [ ] Corporate Resend account/key, verified sender domain, applicable SPF/DKIM/DMARC and monitored recipient configured securely. Confirm real synthetic-test inbox receipt, failures/bounces, manual retry and reconciliation. `MEETINGS_FROM_EMAIL` is not needed while meetings remain disabled; do not enable meetings to satisfy mail configuration.
 - [ ] Hosting/processor/mailbox retention and deletion behavior demonstrated, including copies not removed by SQL deletion. Store receipt IDs and provider evidence privately.
 

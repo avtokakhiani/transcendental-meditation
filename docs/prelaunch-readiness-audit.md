@@ -8,6 +8,14 @@ Implementation note, 25 November 2026: this document preserves the diagnostic ba
 
 ## Scope, evidence and limits
 
+Historical baseline notice (1 December 2026): findings below describe the
+25 November diagnostic snapshot, including then-current storage authentication,
+workflow and infrastructure limitations. Do not use them as current provisioning
+instructions. Initial Azure provisioning, configuration audits and subsequent
+decisions are recorded in the [current action plan](prelaunch-action-plan.md#verified-azure-checkpoint-and-decisions---1-december-2026).
+Production runtime integration, recovery and privacy qualification remain open;
+the baseline evidence and its original findings are preserved.
+
 This audit reviewed application source, public routes, APIs, authentication, content delivery, Prisma schema and migrations, privacy operations, storage, deployment automation, package manifests/lockfile, existing local evidence and current local behavior. Only the requested reports were added to the working repository. No application, dependency, environment, content or database fixes were made; no migration, seed, retention cleanup, backup creation, deployment, email or Google Calendar operation was requested by this audit.
 
 Evidence labels used below:

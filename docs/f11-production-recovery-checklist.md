@@ -1,6 +1,6 @@
 # F11 production backup and recovery checklist
 
-**Status: every production item below is unverified and launch-blocking.** Local SQL/media rehearsals are capabilities, not proof of configured production recovery. F14 implementation, deployment, account changes and purchases are outside this task. Meetings remain disabled and all production privacy attestations remain unapproved.
+**Status: production recovery qualification remains OPEN / launch-blocking.** Initial Azure provisioning and configuration inspection are complete; see the [1 December checkpoint](prelaunch-action-plan.md#verified-azure-checkpoint-and-decisions---1-december-2026). SQL Basic has Local backups, seven-day PITR retention and no LTR. Both Blob accounts have versioning and seven-day Blob/container soft delete. These verified settings do not complete any restore/replay rehearsal or prove runtime access. All qualification items below remain unchecked. Meetings remain disabled and production privacy attestations remain unapproved. This checklist does not authorize provider changes or deployment.
 
 Minimum recommendation: use the already approved host/provider's native SQL and media recovery facilities where they meet the approved retention and recovery objectives. Begin with one controlled application instance and genuinely durable private storage outside the release. Do not add a new backup service or custom cloud backup engine by default. A second instance requires demonstrated shared ledger consistency/serialization first.
 
@@ -14,19 +14,20 @@ For each item record privately: target environment/account, owner/deputy, date, 
 
 ## 2. Private storage and independent ledger
 
-- [ ] Provision absolute `PRIVACY_STORAGE_DIR` outside release/public/build paths, on a durable private mount; keep `erasures/` independent of restored SQL and immutable releases. Verify correct volume/store identity before starting the application. Never copy an old ledger over the current one during database recovery.
-- [ ] First initialization: only after owner-confirmed review of prior collection/deletions may an empty private `erasures/` directory be provisioned. Otherwise migrate/reconcile the current ledger securely, preserving dates, IDs and receipt IDs. Missing production `erasures/` now fails startup; do not bypass that guard by blindly creating an empty replacement.
+- [ ] Use the independent Azure manifest `stlearntmstate/privacy-state/erasures/ledger-v1.json` for production erasure truth. Configure store ID and independently current minimum-generation checkpoint; retain durable absolute `PRIVACY_STORAGE_DIR` outside release/public/build paths for any remaining private files. Verify actual store/mount identity before startup. Never restore an old ledger alongside SQL/media or release files.
+- [ ] Reconcile/import complete prior erasures and receipt IDs through the operator-only provisioner. Empty initialization requires explicit prior-history review, not a missing-ledger workaround. Missing/corrupt/wrong-store/stale-checkpoint Azure state fails startup; checksum validity alone cannot prove freshness. Local filesystem `erasures/` remains a separate backend, not the Azure production requirement.
 - [ ] Prove survival of host restart, release replacement, selected failure scenarios and recovery. Protect the current acknowledged-erasure history in a separate failure domain/checkpoint appropriate to the approved loss objective. A database backup is not an independent ledger backup.
 - [ ] Verify ledger completeness/last known checkpoint against protected independent evidence. A present but empty/stale/wrong volume can still pass a directory-existence check. If completeness cannot be established, keep requests/mail stopped and escalate; do not serve potentially resurrected records.
-- [ ] Verify real filesystem semantics, permissions and serialization. Local code flushes journal files before successful return and directory entries on non-Windows platforms; this does not prove cloud storage/power-loss durability. Node does not provide that directory-flush operation on Windows. Rehearse the actual target.
+- [ ] Verify Azure ETag compare-and-swap, concurrency, corruption/missing/stale-state rejection and acknowledged-write durability on the actual target. For remaining filesystem state, test mount semantics and persistence; local file/directory flush behavior does not prove cloud durability. An hourly maintenance failure after successful startup is logged, not proof that an already-running app stops serving.
 
 ## 3. Scheduling and retention
 
 - [ ] Enable and inspect actual provider SQL backups/recovery points and media recovery. Choose a schedule meeting the approved RPO; daily local-helper behavior is not a production schedule. Recovery must work when the web process is down.
-- [ ] Preserve the approved maximum 30-day backup cycle across SQL snapshots/exports/replicas, Blob versions/deleted-object retention and separate ledger recovery copies, subject only to reviewed documented exceptions. The current minimal operational ledger itself remains on its existing 90-day cycle. Restoring an older SQL point requires a complete current ledger covering that point.
+- [ ] Qualify and obtain production approval for bounded retention across SQL recovery, exports, Blob versions/snapshots/deleted objects and independent ledger copies. Candidate 30-day backup and 90-day log periods are not final approvals. Current code's 90-day journal pruning is distinct from historical cloud retention. Account for seven-day soft delete, asynchronous expiry, version creation age and independent freshness custody. Every permitted SQL restore point must be covered by complete current erasure truth.
 - [ ] Demonstrate actual expiry; inventory orphaned exports and historical evidence separately under F12. Managed local filename pruning does not cover external F01/F08/F11 archives, historical article evidence or provider snapshots. Assign an owner/review-or-removal date; no historical material was deleted in this task.
-- [ ] Keep operational/backup-provider logs within the approved 90-day cycle or a reviewed exception. Confirm logs contain no submitted content, credentials, connection strings or plaintext backups.
+- [ ] Approve and demonstrate effective operational/backup-provider log retention, using 90 days as a candidate rather than an implemented cloud-policy assertion. Qualify filename/date-based application pruning versus Azure creation-time/version rules and physical deletion delays. Confirm logs contain no submitted content, credentials, connection strings or plaintext backups.
 - [ ] Keep `PRIVACY_LOCAL_BACKUPS` disabled for remote managed SQL. The existing helper deliberately refuses remote SQL and depends on local Docker; do not weaken its guard or ship Docker/SQL recovery tools into the web release. Use approved provider tools from a restricted recovery workstation/job.
+- [ ] Retain SQL LRS now; reconsider GRS in migration/recovery planning. No tier upgrade or database recreation solely for redundancy without explicit approval. Qualify independent encrypted recovery and key custody. No lifecycle policies (including disabled review policies) or disposable Storage accounts at this stage; defer media/ledger versions and logs until their recovery/retention gates close. No Blob backup rule until an actual independent implementation exists. Keep Hot/versioning/seven-day soft delete and no access tracking.
 
 ## 4. Encryption, keys and access
 
@@ -34,6 +35,7 @@ For each item record privately: target environment/account, owner/deputy, date, 
 - [ ] Store recoverable encryption keys separately from the encrypted archives; record key version/backup association and restricted custody without recording key values. Test recovery through the actual authorized key-retrieval path, including a deputy. The local test uses a synthetic key and does not prove production key custody.
 - [ ] Plan key rotation without destroying recovery: retain access to keys needed by retained backups until approved expiry. Do not rotate or remove actual keys without authorization. Provider-managed recovery/key facilities and custom `LTMB1` exports have different recovery requirements.
 - [ ] Restrict SQL restore/export privileges, backup access, media recovery and ledger modification. The normal runtime must not have broad restore/delete-backup authority. Verify account ownership, MFA, least privilege, network restrictions and private access. No backup/key may be publicly downloadable or included in the deployment package.
+- [ ] Follow the action plan's resource-level CanNotDelete timing: media after scoped RBAC cleanup; state after cleanup and before ledger transfer; vault after secret-boundary/RBAC decisions and before secret creation. No locks are yet created. ARM locks do not protect data-plane contents and may obstruct inherited role/diagnostic deletion. Defer other locks; no blanket RG/subscription or unjustified redundant SQL locks.
 
 ## 5. Monitoring and operator coverage
 
@@ -54,4 +56,6 @@ For each item record privately: target environment/account, owner/deputy, date, 
 
 - [ ] Review all evidence above plus [F08 production privacy requirements](f08-production-approval-checklist.md), F01 historical exposure/private storage, and remaining launch gates. Only then may the owner attest `PRIVACY_BACKUPS_VERIFIED`; no positive flag was changed here. Global launch approval is last and deployment needs separate authorization.
 
-**Any unmet item keeps F11 OPEN / NO-GO.** General hosting/runtime/network implementation remains F14; this task stops before it.
+**Any unmet item keeps F11 OPEN / NO-GO.** Initial hosting/network provisioning is
+inspected; F14 runtime integration and qualification remain open. Documentation
+reconciliation stops before Node 24 implementation or any provider changes.

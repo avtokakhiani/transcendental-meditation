@@ -2,9 +2,12 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest update: **30 November 2026**. Local Azure reconciliation and verification
-are complete; section 8 records current results, retained exceptions, exact
-proposed resources and the next provisioning sequence. Production remains NO-GO.
+Latest update: **1 December 2026**, Asia/Tbilisi. Initial Azure provisioning,
+CLI setup, infrastructure inspection, lifecycle planning and lock planning are
+complete. Section 8 records the verified checkpoint, current decisions and
+remaining integration sequence. Configuration inspection does not establish
+runtime connectivity. Production remains **NO-GO**. The next workstream is
+Node.js 24 LTS qualification; this documentation update does not implement it.
 
 ## 1. Current assessment
 
@@ -14,7 +17,7 @@ Original audit baseline: both TypeScript projects passed; 60 safe unit tests pas
 
 No launch date was provided. The owner must supply the predetermined date and timezone, staffing coverage and fallback decision. Work below is ordered by dependency, not assigned fictional calendar dates. If mandatory verification cannot finish before that date, move the launch or adopt an explicitly approved reduced scope that satisfies the same safety gates.
 
-The audit originally authorized documentation only. Subsequent requests authorize local F01 remediation and assessment/remediation of the next independent P0, with verified backups/testing and a stop after each blocker. The latest request requires owner approval before visible functionality changes and a stop when an essential owner decision is reached. Deployment, purchases, external configuration changes, unrelated content rewriting and working-data cleanup remain unauthorized.
+The original audit and subsequent local remediation steps had separate authorization boundaries. Manual Azure provisioning and later read-only audits have since been completed. The current task authorizes technical documentation reconciliation only, with changes left uncommitted for review. It does not authorize runtime upgrades, deployment, purchases, external configuration changes, unrelated content rewriting or working-data cleanup.
 
 The owner subsequently **explicitly approved Option A for F04**, including the existing no-meetings notice and server-side submission disablement while preserving administration, integration groundwork and corporate inquiries. That local implementation and its verification are recorded below. No further P0 work is authorized within this implementation step.
 
@@ -141,7 +144,7 @@ Owner + technical lead confirm launch date, canonical host (`learntm.ge` versus 
 
 ### Gate C — Restore trustworthy delivery checks (F02, F03, F20, F24)
 
-Fix the 139 lint errors through scoped environment declarations and the unused import. Replace the obsolete corporate harness with isolated persistence/notification/request-context verification and correct its operational guide. Patch/review dependency advisories, including test tooling; confirm supported Node/Next/tool versions and pin a tested runtime/image. Do not use blanket rule disabling or untested major overrides.
+The original 139-error lint remediation, isolated corporate harness and dependency checks were completed locally as recorded in section 8. Preserve those controls and requalify the exact Node 24 release: confirm supported Node/Next/tool versions and tested runtime/images, dependency audit, fixtures and operational instructions. Do not use blanket rule disabling or untested major overrides.
 
 Run TypeScript, shared and safe web unit tests, full lint, an isolated SQL integration suite and a clean production build. DB suites must use a newly provisioned disposable database and media namespace; never a working `.env` database. Explicitly include web tests in the release procedure, since root `test` does not cover them all.
 
@@ -149,11 +152,11 @@ Run TypeScript, shared and safe web unit tests, full lint, an isolated SQL integ
 
 ### Gate D — Prepare private staging and runtime operations (F11, F14, F15)
 
-**Local F11 status:** targeted backup-tool fixes and synthetic media recovery verified; reuse full SQL/replay evidence as recorded in the F11 report. The [F11 production checklist](f11-production-recovery-checklist.md) remains wholly unverified. This local work does not complete Gate D or authorize F14/external configuration.
+**Local F11 status:** targeted backup-tool fixes and synthetic media recovery verified; reuse full SQL/replay evidence as recorded in the F11 report. Azure backup/storage configuration is now inspected, but the [F11 production recovery qualification](f11-production-recovery-checklist.md) remains unchecked. Initial provisioning does not complete Gate D or authorize further F14/external changes.
 
-Provision only after explicit authorization and owner account/budget decisions. Use a production-compatible long-running Node environment, migrated SQL Server/Azure SQL, private Blob Storage, a durable external ledger directory and a secret store. Separate staging/production data and credentials. Runtime SQL privileges must differ from migration privileges; use real certificate verification, not local trust overrides.
+Initial Azure resources are provisioned; do not repeat provisioning. Follow the current section 8 checkpoint and separately authorize remaining integration. Use the independent Blob privacy ledger plus durable private filesystem storage outside the release for remaining private files. Separate staging/production data and credentials. Runtime SQL privileges must differ from migration privileges; use real certificate verification, not local trust overrides.
 
-Storage currently requires a connection string; the comment promising managed identity is not an implemented integration. Choose secure configuration or separately implement identity. Verify Node/OpenSSL/Prisma runtime packaging, startup command, port binding, always-on behavior and private filesystem permissions.
+Production Blob clients implement managed identity; actual Azure token acquisition and data access remain untested. Current Prisma SQL access instead requires a contained SQL runtime user and a Key Vault-referenced connection secret; direct SQL managed identity is not implemented. Verify Node/OpenSSL/Prisma runtime packaging, startup command, port binding, always-on behavior and private filesystem permissions.
 
 Define health checks and alerts for startup/SQL/Blob errors, failed retention, pending notifications, backup failure, availability and unexpected error spikes. Configure platform/proxy/mail log retention. Back up SQL **and media**, protect keys separately and rehearse a full isolated restore with the current independent erasure ledger retained. Record RPO/RTO and runbooks.
 
@@ -445,37 +448,152 @@ See `final-preservation.json`, `owned-resource-cleanup.json` and
 remains `e736c46`. No push, merge, production deployment, Azure provisioning,
 Vercel/Neon deletion, DNS change or real mail delivery occurred.
 
-### Exact proposed resources after approval
+### Verified Azure checkpoint and decisions - 1 December 2026
 
-Use subscription **learnTM Production**, region **Germany West Central**
-(`germanywestcentral`) only after availability, processor/data-location review and
-the subscription's current tax/currency-inclusive calculator estimate are checked.
-Choose a six-character lowercase alphanumeric suffix `<id>` after global name
-availability checks; resource names below are proposed, not existing resources.
-Keep the $30 monthly budget and its 80%/100% alerts; a budget is an alert, not a
-spending cap. Evaluate normal recurring cost without promotional credit.
+This checkpoint supersedes the earlier Germany West Central resource proposal
+and unexecuted provisioning instructions. Historical local evidence above remains
+unchanged. VERIFIED facts below come from the completed read-only audits; this
+documentation task did not repeat them. Owner decisions are distinguished from
+implemented controls. Configuration verification is not runtime connectivity.
 
-| Resource | Proposed configuration |
+#### Git, CI and artifact provenance
+
+- **VERIFIED:** branch `reconcile/azure-sql-blob`; audited local HEAD and remote both
+  `ad56829ddb502630844745d8d2de7804bff2e48e`; working tree clean at audit. These
+  later documentation changes are intentionally uncommitted.
+- **VERIFIED:** verification-only [CI run 46492755642](https://github.com/avtokakhiani/transcendental-meditation/actions/runs/46492755642)
+  passed for that commit. No unintended deployment was found within GitHub's
+  visibility. Complete Vercel and Neon state remains unverified; retain their data.
+- **VERIFIED:** all 373 recorded build inputs of the retained Node 22 artifact
+  matched audited source, and its ZIP/tar hashes above were recomputed. Its report
+  identifies `7c8fe7c`; later changes were README/Vercel guards, not build inputs.
+  CI artifact metadata identifies audited HEAD; its archive bytes were not
+  independently downloaded/inspected. Do not reuse Node 22 artifacts blindly for
+  Node 24. Future releases need exact source/runtime/input/hash provenance.
+
+#### Actual infrastructure - VERIFIED configuration
+
+Subscription **learnTM Production**, ID `f7ff43d5-000b-4081-93bb-e9691743cb95`,
+AzureCloud, Enabled; CLI 2.93.0. Resource group **rg-learntm-prod** has Germany
+West Central metadata location; **all application workloads are France Central**.
+The separate privacy account shares this RG; the old separate-state-RG proposal
+is not implemented. Do not repeat completed provisioning.
+
+| Resource | Actual configuration |
 | --- | --- |
-| Application resource group | `rg-learntm-prod-gwc`; owner/environment/cost-centre tags |
-| Independent state group | `rg-learntm-privacy-gwc`; separate lifecycle and operator access |
-| App Service plan | `asp-learntm-prod-b1`, Linux **B1**, one instance, Always On enabled; no autoscale or deployment-slot assumption. [Configuration](https://learn.microsoft.com/en-us/azure/app-service/configure-common) |
-| Web application | `app-learntm-prod-<id>`, built-in Node **22 LTS** after runtime-availability check, startup `node apps/web/server.js`, `HOSTNAME=0.0.0.0`, platform-provided `PORT`, HTTPS-only, TLS >=1.2, HTTP/2, FTP/basic publishing and remote debugging disabled; no public custom domain yet |
-| SQL logical server | `sql-learntm-prod-<id>`, TLS >=1.2, Entra administrator/operator MFA; application uses a separate contained least-privilege runtime user with its connection secret in Key Vault; distinct migration/recovery identity |
-| SQL database | `learntm`, **Basic / 5 DTU / 2 GB maximum**, source collation `SQL_Latin1_General_CP1_CI_AS`, TDE on, explicit **Geo** backup redundancy, 7-day PITR and no LTR initially; approve the paired backup region in the provider/data-location review. Qualify transfer/recovery and actual workload. **S0 / 10 DTU** is the approved fallback, subject to revised recurring cost. [Limits](https://learn.microsoft.com/en-us/azure/azure-sql/database/resource-limits-dtu-single-databases?view=azuresql), [backups](https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview?view=azuresql) |
-| Media account | `ltmmedia<id>`, StorageV2, Standard_LRS, Hot, HTTPS/TLS >=1.2, anonymous Blob access and account-key authorization disabled; pre-create private `media` container |
-| Privacy-state account | `ltmprivacy<id>` in the independent state group, StorageV2/Standard_LRS/Hot, same transport/anonymous/key restrictions; private `privacy-state` container; management delete lock and independent checkpoint/recovery custody |
-| Key Vault | `kv-learntm-<id>`, Standard, Azure RBAC, purge protection and **7-day retention selected at creation**; `AUTH_SECRET`, SQL connection, Resend secret and separately approved recovery keys; no secrets in Git/release/CLI argument history. [Retention rules](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview) |
-| Identity/RBAC | Web app system-assigned identity; Blob Data Contributor on the two required containers and Key Vault Secrets User on the required vault. Owner/operator provisioning rights remain separate |
-| Private filesystem | Explicit durable `/home/learntm-private` outside `/home/site/wwwroot`; local Docker backup helper disabled; independent erasure truth stays in Blob rather than this release or SQL backup |
-| Mail and operations | Resend verified sender/domain and monitored corporate/administrator inboxes after separate DNS approval; bounded platform logs/SQL auditing, health/error/SQL/storage/cost alerts, named owner and deputy |
+| Plan / app | `ASP-rglearntmprod-a1de` / `app-learntm-prod`; Linux Basic B1, one instance, app Running; current runtime `NODE\|22-lts` |
+| Default hostname | `app-learntm-prod-c8dfhrbhhad6bpha.francecentral-01.azurewebsites.net`; no custom hostname returned |
+| SQL server | `sql-learntm-prod.database.windows.net`, Ready, TLS 1.2; Entra administrator configured; Entra-only authentication false |
+| SQL database | `learntm`, Online, Basic / 5 DTU / 2 GiB, `SQL_Latin1_General_CP1_CI_AS`, TDE enabled; Local backup redundancy, 7-day PITR retention, no LTR |
+| Media / state | `stlearntmmedia/media` and `stlearntmstate/privacy-state`; private containers |
+| Both storage accounts | StorageV2, Standard_LRS, Hot, versioning; Blob/container soft delete each 7 days; HTTPS/TLS 1.2; shared-key and anonymous access disabled; no lifecycle policies or access tracking |
+| Vault | `kv-learntm-prod`, Standard, RBAC, purge protection, 90-day soft-delete retention |
+| Network | `vnet-learntm-prod`, `10.0.0.0/16`; integrated `snet-learntm-app`, `10.0.1.0/26` |
 
-LRS and one application instance are the approved economical starting point;
-they do not provide zone/region disaster protection or zero-downtime promotion.
-Do not add chargeable private endpoints, NAT, higher tiers, long-term retention,
-paid monitoring or an always-on second environment without a cost decision.
+**VERIFIED network/security:** Microsoft.Web/serverFarms subnet delegation and
+Microsoft.Sql, Microsoft.Storage and Microsoft.KeyVault service endpoints. SQL
+subnet rule Ready plus one temporary operator IP; no `0.0.0.0` Allow Azure services
+rule. Storage/vault default-deny ACLs allow the subnet and temporary operator IP;
+trusted-service bypass None. Public endpoints are restricted, not private endpoints.
+No subnet NSG, route table or NAT attachment was returned. Subnet default outbound
+access false does not alone prove App Service egress failure.
 
-### Provisioning and qualification sequence — not executed
+App HTTPS-only, HTTP/2 and Always On enabled; main/SCM TLS minimum 1.2, minimum
+cipher `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`; affinity, remote debugging, FTP and
+FTP/SCM basic publishing authentication disabled. Main ingress allows the operator
+/32 then denies all. SCM inherits main restrictions; its separate Allow-all entry
+is not effective while inheritance is enabled. **Qualify independent SCM isolation
+before opening public main ingress.** Web configuration reports VNet application
+routing enabled; newer properties report applicationTraffic true, allTraffic and
+managedIdentity/content-share/image-pull/backup-restore traffic false. Application
+routing is not proof of all platform routing; DNS and egress require runtime tests.
+
+**VERIFIED identity/RBAC:** system-assigned principal
+`c3220656-6b74-41fd-b636-22a9259b28d9`; Storage Blob Data Contributor scoped to
+`stlearntmmedia/blobServices/default/containers/media` and
+`stlearntmstate/blobServices/default/containers/privacy-state`; Key Vault Secrets
+User scoped to `kv-learntm-prod`. No broader application assignments appeared.
+Operator: subscription Owner, vault Secrets Officer, Blob Data Contributor on
+both accounts. Group/PIM/MFA coverage was not exhaustively audited. Runtime token
+acquisition and application data access are untested.
+
+**BLOCKERS / audit-time limits:** app settings and startup command empty; Easy Auth
+disabled; health check unset; active-secret metadata list empty. SQL runtime and
+migration users/grants were reported not provisioned; no SQL connection verified
+them. Metadata-only lists returned no media, generated `logs/learntm-` or ledger-
+prefix objects; no private contents were read. No management/inherited locks found.
+Microsoft.Insights NotRegistered prevented diagnostic inspection; no RG metric/
+activity alerts or action groups returned. Monitoring/alert delivery remain open.
+
+#### Budget and SQL recovery decisions
+
+**VERIFIED:** subscription budget `learnTM-Monthly-Budget`, USD 30 monthly, enabled
+Actual-cost alerts at 75% (USD 22.50) and 100% (USD 30), GreaterThan comparison.
+Start `2026-12-01T00:00:00Z`; API expiration `2028-11-30T00:00:00Z`, not the end
+of that day. A budget is not a spending cap. Recipient addresses are omitted.
+Reported spend USD 0 was a billing snapshot, not an invoice or forecast.
+
+**DECISION:** retain SQL LRS now; reconsider GRS during migration/recovery planning.
+Do not upgrade SQL or recreate the database solely for redundancy without explicit
+approval. Independent encrypted recovery, key custody and actual restore tests
+remain mandatory. Verified vault retention is 90 days, replacing the old seven-day
+proposal; vault retention cannot be changed after creation as a routine setting.
+
+#### Blob lifecycle and retention decisions
+
+- Create or enable **no production lifecycle policies**, including disabled review
+  policies. No disposable Storage accounts are required/authorized at this stage.
+- No automatic deletion of current media or the active ledger
+  `privacy-state/erasures/ledger-v1.json`. SQL revisions reference media IDs/current
+  bytes, not Azure version IDs; lifecycle cannot evaluate those references.
+- Defer media-version expiry to recovery qualification, and ledger-version expiry
+  until independent recovery and freshness/checkpoint custody are established.
+- Defer log lifecycle rules until effective retention and application pruning are
+  qualified. Version age starts at creation, not becoming noncurrent; soft delete
+  and asynchronous execution extend physical retention.
+- Candidate **30-day backups and 90-day logs are not final production-policy
+  approvals**. Code implements 30-day local backups and 90-day journal/log pruning,
+  not complete cloud historical expiry. No Blob backup lifecycle rule until an
+  actual independent backup implementation/namespace exists.
+- Preserve versioning, seven-day Blob/container soft delete, Hot tier and disabled
+  access tracking. Bounded historical retention and demonstrated expiry remain
+  mandatory before collection; deferral does not approve indefinite history.
+
+#### Resource lock decision - no locks created
+
+Plan resource-level **CanNotDelete** only:
+
+| Resource | Planned lock | Timing |
+| --- | --- | --- |
+| `stlearntmmedia` | `protect-stlearntmmedia` | After initial scoped RBAC cleanup |
+| `stlearntmstate` | `protect-stlearntmstate` | After scoped RBAC cleanup, before production ledger transfer |
+| `kv-learntm-prod` | `protect-kv-learntm-prod` | After secret-access boundary/RBAC decisions, before production secret creation |
+
+Defer SQL server/database, App Service, plan and VNet locks until their migration,
+deployment and network workflows are stable. No blanket RG/subscription locks or
+redundant SQL server/database locks without operational justification. ARM locks
+do not prevent data-plane deletion; inherited locks may block scoped RBAC or
+diagnostic-setting removal. Plan temporary-access cleanup and controlled unlock/
+relock. Disposable resources must remain outside locked production parent scopes.
+
+#### Next workstream - Node.js 24 LTS qualification
+
+Azure's Linux catalog verifies Node 24 LTS availability. Current app, CI and
+retained release are Node 22; Node 24 application/CI compatibility is unqualified.
+The next workstream must qualify repository runtime/version pins; Docker build
+and runtime images; GitHub CI; Next.js, Prisma, Sharp and native Linux/OpenSSL
+dependencies; full build, lint, type checks and regressions; Linux standalone
+artifact and packaged startup; artifact integrity and reproducibility. Use isolated
+build inputs outside the checkout and preserve exact provenance. This documentation
+reconciliation does not implement the upgrade or authorize an Azure runtime switch.
+
+LRS and one application instance remain the economical starting point, without
+zone/region disaster protection or deployment-slot assumptions. S0 is a fallback
+only after Basic qualification and a revised cost decision. Do not add chargeable
+private endpoints, NAT, higher tiers, long-term retention, paid monitoring or an
+always-on second environment without an explicit cost decision.
+
+#### Remaining integration sequence - not yet executed
 
 1. Reconfirm tenant/subscription, resource/SKU availability and final recurring
    estimate. Review Azure/Resend/Maps processor terms and data locations. Record
@@ -484,20 +602,19 @@ paid monitoring or an always-on second environment without a cost decision.
    hashes/references, plus any remote deletion receipts/history. Public 404s and
    zero local media rows do not establish that remote stores are empty. Resolve
    remote-only data and holds before final transfer or any destructive operation.
-2. Create the two groups, vault, storage accounts/containers, SQL server/Basic
-   database and one B1 web app. Initially restrict the web/SCM endpoints to
-   operators, retain noindex, keep mail disabled and every privacy attestation
-   false. Protect durable resources from management deletion. Do not configure
-   public DNS or attach the existing Vercel domain.
-3. Enable the app identity and grant container-scoped Blob roles and vault secret
-   access. Configure account privacy, TLS and key restrictions. Allow SQL access
-   only from the app's full current/possible outbound IP set and a temporary
-   migration-operator address; keep **Allow Azure services** disabled. Restrict
-   other provider endpoints where the chosen networking configuration supports
-   it, and test access after restrictions. Plan an allowlist review after scale
-   or outbound-IP changes; do not assume one fixed outbound address.
-   [App Service outbound IP rules](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips).
-4. Configure Key Vault references and the README's runtime settings, including
+2. Reuse existing resources; do not repeat provisioning. Complete Node 24
+   qualification before selecting the next release. Retain operator-only web/SCM
+   ingress, noindex, disabled mail and false privacy attestations. Apply scoped
+   locks only after prerequisites and separate approval; do not attach public DNS.
+3. Preserve verified identity, scoped RBAC, subnet ACLs and service endpoints.
+   Qualify actual SQL, Blob, Key Vault, DNS and outbound access. Keep Allow Azure
+   services disabled; plan temporary operator cleanup and independent SCM isolation
+   before public ingress. Resolve migration-secret isolation: vault-wide app
+   Secrets User access must not expose migration credentials.
+4. Provision and qualify separate least-privilege contained SQL principals
+   `learntm_runtime` and `learntm_migrator` under separate approval. Keep migration
+   credentials inaccessible to the app and runtime free of migration/admin rights.
+   Configure Key Vault references and the README's runtime settings, including
    validated encrypted SQL transport (`encrypt=true`, no trusted-certificate
    bypass), an initial SQL `connectionLimit=5`, appropriate measured timeouts,
    `SITE_URL` for the temporary test origin **at both build and runtime**, separate media/privacy accounts,
@@ -521,12 +638,12 @@ paid monitoring or an always-on second environment without a cost decision.
    Use `--verify-only` to retain ID/generation/
    hash/count evidence outside SQL/media/release backups. Test missing, corrupt,
    stale-checkpoint, RBAC-denied and accidentally public-container cases.
-   Configure short independent recovery versions/copies (initially 7 days),
-   expire all backup versions within the approved <=30-day backup limit, and
-   test actual per-version deletion/expiry. Active journal/log retention remains
-   90 days; versions are restricted recovery copies, not an extension of active
-   processing. Do not enable broad account restore that silently rolls back the
-   current ledger alongside old SQL/media. Qualified retention review is required.
+   Establish independent encrypted recovery and freshness/checkpoint custody
+   before choosing historical expiry. No lifecycle policies, disabled review
+   policies or disposable Storage accounts now. Qualify candidate 30-day backup/
+   90-day log periods, soft-delete delays and actual expiry under a later approved
+   policy. Retain SQL LRS; reconsider GRS during migration/recovery planning.
+   Never restore an old ledger alongside SQL/media without current reconciliation.
 7. Introduce a separately approved protected deployment process for the verified
    **[ZIP](https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package)**, with cloud build automation disabled
    (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`, `ENABLE_ORYX_BUILD=false`). Initially
@@ -581,6 +698,7 @@ paid monitoring or an always-on second environment without a cost decision.
     runtime setting change. Production corporate privacy gates remain separate
     mandatory evidence even if the later release is public-read-only.
 
-Provider documentation defines the referenced behavior; availability, price and
-the actual configured account still require verification. Nothing in this
-sequence has been provisioned.
+Provider documentation defines the referenced behavior; later availability,
+prices and configuration changes require revalidation. Initial provisioning and
+configuration inspection are complete; remaining integration and runtime
+qualification above have not been completed.

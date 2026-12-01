@@ -126,10 +126,40 @@ Before any public launch, complete [the privacy implementation and launch checkl
 The local policy is pre-launch content; production form submissions are blocked until privacy
 practices and required settings are explicitly verified. Verification flags do not configure providers.
 
-The reconciliation branch targets Linux App Service B1, Azure SQL Basic (S0 only
-after qualification), private Azure Blob media and a separate private Blob state
-account. Germany West Central remains subject to availability and provider review.
-No Azure resources have been provisioned by the local reconciliation.
+Initial Azure provisioning and read-only configuration audits are complete as of
+1 December 2026. Subscription `learnTM Production`, resource group
+`rg-learntm-prod` (Germany West Central metadata), hosts all application workloads
+in **France Central**: `app-learntm-prod` on Linux B1 plan
+`ASP-rglearntmprod-a1de` (one instance, Node 22 LTS), SQL server
+`sql-learntm-prod` / Basic database `learntm`, private
+`stlearntmmedia/media` and `stlearntmstate/privacy-state`, `kv-learntm-prod`
+and `vnet-learntm-prod` / `snet-learntm-app`. The state account shares the
+application resource group. See the [current checkpoint and decisions](docs/prelaunch-action-plan.md#verified-azure-checkpoint-and-decisions---1-december-2026)
+for exact capacity, network restrictions, identity/RBAC, budget and open blockers.
+Configuration verification does not prove runtime connectivity or launch readiness.
+
+The audited branch `reconcile/azure-sql-blob` matched remote at
+`ad56829ddb502630844745d8d2de7804bff2e48e`; verification-only CI passed. No
+unintended deployment was found within GitHub's visibility; complete Vercel/Neon
+state remains unverified. The retained Node 22 artifact matches its recorded build
+inputs, but is not a qualified Node 24 deployment artifact.
+
+Next workstream: **Node.js 24 LTS qualification**, available in Azure's Linux
+catalog but unqualified for this application/CI. It must cover runtime pins,
+Docker build/runtime images, CI, Next/Prisma/Sharp/native dependencies, full
+checks, Linux standalone startup, artifact integrity and reproducibility.
+This documentation update does not change Node versions or authorize deployment.
+
+Current decisions: retain SQL LRS backups (7-day PITR); reconsider GRS during
+migration/recovery planning without unapproved tier changes or database recreation.
+Keep storage Hot, versioning and seven-day Blob/container soft delete enabled,
+access tracking disabled. Create no lifecycle policies, even disabled review
+policies, or disposable Storage accounts now. Defer media/ledger version expiry,
+log lifecycle and independent backup retention to recovery qualification. Candidate
+30-day backup/90-day log periods are not production-policy approvals; bounded
+historical retention remains a collection prerequisite. No locks exist; planned
+resource-level CanNotDelete locks and their RBAC/secret-boundary prerequisites
+are in the action plan. Do not use blanket RG/subscription locks.
 
 `.github/workflows/deploy-web.yml` is **verification only**. It builds allowlisted
 inputs, runs tests/lint, verifies the relocated native runtime and scans the exact
@@ -148,8 +178,13 @@ Production configuration, supplied securely through App Service/Key Vault:
 - `HOSTNAME=0.0.0.0`; use the platform-provided `PORT` and startup command
   `node apps/web/server.js` from the release root. Keep build automation disabled.
 
-- `DATABASE_URL`: contained runtime SQL user, `encrypt=true`, validated server
-  certificate; distinct migration/recovery privileges. App Service startup refuses
+- `DATABASE_URL`: contained SQL user `learntm_runtime`, `encrypt=true`, validated
+  server certificate; separate `learntm_migrator` and Entra administrator for
+  migration and administrative/recovery work. Current Prisma SQL access does not
+  implement managed identity. Supply the runtime URL through a Key Vault reference;
+  migration credentials must be inaccessible to the application identity, including
+  its current vault-wide Secrets User role. Users/grants are not yet qualified.
+  App Service startup refuses
   local SQL hosts and `trustServerCertificate=true`. Preserve the original seven
   migrations; never run `migrate reset`, `db push` or seed as a recovery operation.
 - `AUTH_SECRET`: unique secret. Existing content and accounts must be imported and
@@ -187,9 +222,11 @@ Production configuration, supplied securely through App Service/Key Vault:
 - The Azure ledger is one integrity-checked manifest with ETag conditional writes.
   Retries preserve original deletion dates and merge receipt IDs; corruption,
   missing state, identity/checkpoint mismatch and exhausted retries fail closed.
-  Hourly maintenance retains the existing 90-day journal/log policy. Configure
-  provider versions, deleted-object retention and independent recovery copies
-  within the approved policy; application pruning alone is not cloud expiry.
+  Hourly maintenance implements 90-day journal/log pruning. This is not approval
+  of production historical retention. Defer lifecycle deletion pending recovery,
+  independent checkpoint custody and effective retention qualification; application
+  pruning alone is not cloud expiry. Never automatically delete the active ledger
+  or current media, including media needed by historical application records.
   Store identity/checkpoint evidence separately: a checksum cannot prove that a
   valid old manifest is current. Never restore the ledger alongside old SQL/media.
 - `PRIVACY_STORAGE_DIR`: any remaining private filesystem state must be durable
@@ -209,6 +246,14 @@ Production configuration, supplied securely through App Service/Key Vault:
   off. Corporate collection remains production-blocked; F04 meetings remain
   source-disabled. Preserve Resend and monitored-mailbox verification, manual
   reconciliation, rights/incident procedures and the F08/F11 launch gates.
+
+Audit-time app settings/startup command and active-secret list were empty; Easy
+Auth was disabled and health check unset. They remain integration blockers, not
+completed setup. Preserve operator-only ingress and establish independent SCM
+isolation before public main-site ingress. Verify real SQL/Blob/Key Vault/DNS and
+outbound access, monitoring and recovery on the exact approved package. Deploy
+without remote rebuilding (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`,
+`ENABLE_ORYX_BUILD=false`); flags alone do not verify deployed bytes.
 
 Before migration, securely inventory Neon and Vercel Blob; public 404s do not prove
 they are empty. Reconcile all valuable remote-only records, uploaded objects,

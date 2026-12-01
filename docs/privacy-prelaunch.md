@@ -9,7 +9,17 @@ provides a direct-link fallback. The pre-launch label is outside the policy text
 **This implementation is not a declaration of legal compliance or production readiness.**
 Do not approve launch until the actual practices below have been configured and verified.
 
-Current implementation status (25 November 2026): [F01](prelaunch-packaging-remediation.md) requires production private storage outside the release, and [F04](prelaunch-registration-remediation.md) disables public meeting registration while preserving its administration/integration groundwork. The owner approved preserved corporate inquiries with manual management. [The local F08 report](prelaunch-privacy-remediation.md), [Georgian instructions](f08-owner-operations-ka.md) and [production approval checklist](f08-production-approval-checklist.md) distinguish local verification from outstanding production evidence; no production privacy attestation has been granted.
+Current technical checkpoint (1 December 2026): initial Azure provisioning and
+configuration inspection are complete, with France Central workloads and a
+separate Blob privacy-state account. See the [current action plan](prelaunch-action-plan.md#verified-azure-checkpoint-and-decisions---1-december-2026)
+for actual resources, network/identity/RBAC, budget, deferred retention/locks and
+Node 24 qualification. Runtime access, recovery and production privacy attestations
+remain unverified. [F01](prelaunch-packaging-remediation.md) still requires private
+state outside the release and historical-exposure review; [F04](prelaunch-registration-remediation.md)
+keeps public meetings source-disabled. Corporate manual operations and the
+[F08 checklist](f08-production-approval-checklist.md) remain subject to actual
+production evidence and owner/qualified approval. This technical update does not
+change the approved Georgian policy or authorize collection.
 
 ## Implemented locally
 
@@ -20,10 +30,14 @@ Current implementation status (25 November 2026): [F01](prelaunch-packaging-reme
 | Application privacy/access audit | 90 days | Deletes old audit rows; audit contains action, staff ID and record ID, not submitted text, names, email or IP |
 | Managed local technical log files | 90 days | Prunes only `private/logs/learntm-*.jsonl` |
 | Managed encrypted local SQL backups | 30 days | Daily encrypted copy, SQL checksum verification, expiry cleanup |
-| Independent erasure ledger | 90 days | Minimal scope/record-ID/date files and optional provider receipt IDs; reapplied before retention processing after startup/restore |
+| Independent erasure ledger | Code prunes entries after 90 days | Local files or Azure manifest with minimal scope/record ID/date/receipt IDs; replayed before retention processing; cloud historical-version retention remains unqualified |
 
-Startup maintenance runs before the application starts; it repeats every minute while
-the long-running Node server is running. Due records are deleted on the next maintenance
+Startup maintenance runs before the application starts; it repeats every minute
+for the filesystem backend and hourly for Azure Blob while the Node process runs.
+Subsequent timer failures are logged; this does not prove the running app stops
+serving. The 30/90-day code constants are not final cloud retention approvals;
+soft-deleted objects and versions require separately qualified bounded retention.
+Due records are deleted on the next maintenance
 pass. Requests that have a documented, future-dated legal/security hold are excluded;
 expired holds no longer prevent deletion. Do not invent a hold to extend retention.
 
@@ -56,7 +70,16 @@ This remains an unresolved launch review item. The ordinary external Maps link i
 
 ## Local maintenance and backup operation
 
-F11 local follow-up: [backup/recovery report](prelaunch-backup-recovery-remediation.md) reuses existing full SQL/replay evidence and verifies remaining helper/media gaps. [Actual production recovery](f11-production-recovery-checklist.md) is still launch-blocking. Production requires a provisioned regular `erasures/` directory; a missing ledger now fails startup. Never create an empty replacement to conceal lost history. Journal writes flush file data before return (directory flush also on non-Windows); actual target durability is unverified.
+F11 local follow-up: the [backup/recovery report](prelaunch-backup-recovery-remediation.md)
+retains local SQL/replay/helper evidence. [Actual production recovery](f11-production-recovery-checklist.md)
+remains launch-blocking. Azure production uses
+`stlearntmstate/privacy-state/erasures/ledger-v1.json`, conditional ETag writes,
+verified store identity and an independently current minimum-generation checkpoint.
+Missing, corrupt or stale-checkpoint state fails startup; never initialize an
+empty replacement to conceal lost history. Filesystem `erasures/` and file/directory
+flush behavior apply to that separate backend. Preserve durable private storage
+outside the release for remaining files; qualify actual Azure persistence and
+freshness rather than inferring them from local flushes or checksums.
 
 Run from `apps/web`:
 
@@ -125,20 +148,28 @@ Do not claim verified mail delivery or automatic remote erasure.
 
 ## Launch blockers and required owner/provider work
 
-1. Configure the real production host, SQL/storage region, TLS, least-privilege database account,
-   encryption at rest, network restrictions, secret storage, and monitoring. The local runtime
-   still uses development infrastructure and a privileged SQL account.
+1. Preserve the verified France Central resources, TLS, network restrictions and
+   scoped identity/RBAC; do not repeat provisioning. Qualify Node 24, separate SQL
+   runtime/migration principals, migration-secret isolation, Key Vault references,
+   Easy Auth, independent SCM isolation, real connectivity, monitoring and health
+   checks. Configuration inspection is not application integration. Local runtime
+   remains development infrastructure and must not supply production credentials.
 2. Configure the verified corporate sender, Resend credentials and administrator address; verify actual
    corporate admin delivery, provider logging/retention and mailbox retention/deletion.
    The policy contact `info@learntm.ge` must be a working monitored mailbox.
-3. Configure **all** hosting/platform/access/security/diagnostic logs for at most 90 days,
-   subject to documented lawful exceptions. This code controls application audit rows and
-   managed local files, not terminal scrollback, Azure logs, mail-provider logs or third-party logs.
-4. Configure production backup retention to at most 30 days across snapshots, replicas and
-   storage versions. Protect backups from normal access; verify a complete restore with the
-   independent deletion ledger. Azure automatic long-term retention is not configured by this helper.
+3. Qualify and approve effective hosting/platform/access/security/diagnostic/provider
+   log retention, using 90 days as a candidate, with documented exceptions and
+   actual expiry evidence. Code pruning is not a complete cloud retention control.
+4. Retain SQL LRS/seven-day PITR now; reconsider GRS during migration/recovery
+   planning without unapproved SQL upgrades or recreation. Qualify independent
+   encrypted recovery and key custody. Candidate 30-day backup retention is not
+   a final approval. Defer Blob version/log/backup lifecycle rules; create no
+   policies, disabled review policies or disposable Storage accounts now. Preserve
+   Hot/versioning/seven-day soft delete and disabled access tracking. Establish
+   bounded historical retention and complete current-ledger replay before collection.
 5. Verify processor agreements, actual processing countries, international-transfer arrangements,
-   and staff/teacher access procedures. No provider account or region was created/verified here.
+   and staff/teacher access procedures. Technical region verification does not
+   establish qualified approval of processor terms or international transfers.
 6. Establish and exercise identity verification, request handling and response deadlines,
    consent withdrawal, objections, preservation exceptions, incident handling, and required
    guardian/representative checks for minors. The admin interface supports record operations;
