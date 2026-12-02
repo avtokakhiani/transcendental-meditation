@@ -22,7 +22,7 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 10.15.0
+          version: 12.25.1
 
       - uses: actions/setup-node@v4
         with:
@@ -71,7 +71,9 @@ jobs:
           node scripts/release/assemble-artifact.mjs "$RUNNER_TEMP/learntm-source/apps/web" "$RUNNER_TEMP/deploy"
           node scripts/release/verify-artifact.mjs --directory "$RUNNER_TEMP/deploy"
           node scripts/release/verify-native-runtime.mjs "$RUNNER_TEMP/deploy"
-          tar --format=ustar -czf "$RUNNER_TEMP/web-release.tar.gz" -C "$RUNNER_TEMP/deploy" .
+          # pnpm peer-directory names can exceed USTAR's directory-entry limit.
+          # Archive regular files directly; extraction creates their parent directories.
+          find "$RUNNER_TEMP/deploy" -type f -printf '%P\0' | tar --format=ustar --null --verbatim-files-from --no-recursion -czf "$RUNNER_TEMP/web-release.tar.gz" -C "$RUNNER_TEMP/deploy" -T -
           node scripts/release/verify-artifact.mjs --archive "$RUNNER_TEMP/web-release.tar.gz" --report "$RUNNER_TEMP/artifact-verification.json"
           node scripts/release/package-azure.mjs --directory "$RUNNER_TEMP/deploy" --output "$RUNNER_TEMP/web-release.zip" --report "$RUNNER_TEMP/azure-package-verification.json"
 

@@ -1,9 +1,9 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 // Integration test uses its own throwaway database; it never schedules public meetings.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { listMeetings, MeetingUnavailable, registerForMeeting } from '../src/server/services/meetings';
 import { registrationSchema } from '../src/lib/meetings';
 
@@ -14,8 +14,8 @@ assert.ok(/database=[^;]+/i.test(sourceUrl), 'Expected SQL Server database param
 const database = `tm_meetings_test_${randomUUID().replaceAll('-', '')}`;
 assert.match(database, /^tm_meetings_test_[a-f0-9]{32}$/);
 const testUrl = sourceUrl.replace(/database=[^;]+/i, `database=${database}`);
-const admin = new PrismaClient({ datasourceUrl: sourceUrl });
-const db = new PrismaClient({ datasourceUrl: testUrl });
+const admin = createPrismaClient({ url: sourceUrl });
+const db = createPrismaClient({ url: testUrl });
 try {
   await admin.$executeRawUnsafe(`CREATE DATABASE [${database}]`);
   execFileSync(process.execPath, [path.resolve('node_modules/prisma/build/index.js'), 'migrate', 'deploy'], {

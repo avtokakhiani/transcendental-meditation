@@ -6,12 +6,13 @@
 //      exactly one parent and every other relation uses NoAction.
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  importFileExtension = "ts"
 }
 
 datasource db {
   provider = "sqlserver"
-  url      = env("DATABASE_URL")
 }
 
 /// All instants are UTC; editors enter dates in Asia/Tbilisi. Drafts are private.

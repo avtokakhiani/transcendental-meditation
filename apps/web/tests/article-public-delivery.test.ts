@@ -1,8 +1,8 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-import {PrismaClient} from '@prisma/client';
 import {publishedArticleMetadata} from '../src/server/article-metadata';
 import {articleInputSchema} from '../src/lib/articles/authoring';
 import {changeArticle,legacyToken,loadArticleEditor} from '../src/server/services/article-revisions';
@@ -12,7 +12,7 @@ test('isolated unified publication, replacement drafts, aliases, scheduling, mig
   process.loadEnvFile('.env');
   const backup=JSON.parse(await readFile(`private/article-foundation/${process.env.ARTICLE_BACKUP_RUN??'phase5-2026-11-24'}/backup.json`,'utf8'));
   assert.match(backup.restoredDatabase,/^article_foundation_restore_\d+$/);
-  const db=new PrismaClient({datasourceUrl:process.env.DATABASE_URL!.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
+  const db=createPrismaClient({url:process.env.DATABASE_URL!.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
   const originals=await db.post.findMany(),revisionIds=(await db.postRevision.findMany({select:{id:true}})).map(r=>r.id);
   assert.equal(originals.length,4,'Run database-mutating suites sequentially on a clean disposable restore');assert.equal(revisionIds.length,8);
   let id:string|undefined;

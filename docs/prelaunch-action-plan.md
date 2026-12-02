@@ -2,12 +2,13 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest update: **1 December 2026**, Asia/Tbilisi. Initial Azure provisioning,
+Latest update: **2 December 2026**, Asia/Tbilisi. Initial Azure provisioning,
 CLI setup, infrastructure inspection, lifecycle planning and lock planning are
 complete. Section 8 records the verified checkpoint, current decisions and
 remaining integration sequence. Configuration inspection does not establish
-runtime connectivity. Production remains **NO-GO**. The next workstream is
-Node.js 24 LTS qualification; this documentation update does not implement it.
+runtime connectivity. Production remains **NO-GO**. The approved Node 24 and
+Prisma 7 production stack upgrade is locally qualified, including the final
+browser and Debian revision blockers; the update below records its evidence.
 
 ## 1. Current assessment
 
@@ -751,6 +752,105 @@ only after Basic qualification and a revised cost decision. Do not add chargeabl
 private endpoints, NAT, higher tiers, long-term retention, paid monitoring or an
 always-on second environment without an explicit cost decision.
 
+#### Production stack qualification completed - 2 December 2026
+
+This supersedes the older Node 24 section's Prisma 6 support gap, retained tool
+versions and local browser/OS blockers. The approved implementation started from
+checkpoint `8bd4bdc`; all local qualification blockers are resolved. Production
+integration and launch approval remain **NO-GO**. The owner authorized final diff
+review, this action-plan reconciliation, and commit/push to the existing
+`reconcile/azure-sql-blob` branch only; no merge, deployment, data migration or
+Azure change is authorized by that step.
+
+Exact qualified versions: Node **24.23.0**, pnpm **12.25.1**, Prisma CLI/Client/
+`@prisma/adapter-mssql` **7.10.1**, mssql **12.8.3**, Tedious **20.4.4**, Sharp
+**0.35.6**, ESLint **10.16.0**, `@eslint/js` **10.0.1** and typescript-eslint
+**8.74.0**. The separately approved security overrides are minimatch **11.0.8**
+and fast-xml-parser **5.12.1**. Next **16.4.6**, React **19.3.1**, TypeScript
+**5.9.3**, Azure SDKs and all other qualified direct versions remain unchanged.
+The 24-hour release-age policy, restrictive dependency build approvals,
+cross-spawn protection and lint rules are preserved.
+
+Prisma uses an explicit ignored generated-client directory, compatible CLI
+configuration and a shared SQL Server adapter initializer. Contained SQL-user
+authentication remains the approved architecture; SQL managed identity is not
+enabled. The adapter explicitly enforces pool **max 5 / min 0**, 15-second
+connection/acquisition timeouts, 30-second request/idle timeouts, encryption and
+certificate validation (the existing self-signed exception is local-only).
+Runtime and migration credentials remain separate production prerequisites.
+All seven historical migrations and database models/defaults are unchanged;
+the disposable migration-chain verification produced an empty schema diff.
+The generator/configuration changes require no new DDL or original-data migration.
+
+Qualification evidence was reused rather than repeating successful checks:
+
+- Frozen installation/security checks, TypeScript, lint, 91 automated regressions
+  and five disposable SQL harnesses passed, including raw SQL, locking/isolation,
+  concurrency, rollback, timeout/error behavior and privacy/recovery gates.
+- The unchanged publishing and disabled-registration browser suites passed after
+  qualification-environment correction. Forced Webpack development exhausted the
+  same 1 GB V8 heap under which normal Next development completed both suites;
+  SQL probes and actual upload/media retrieval passed. No application regression
+  was identified; the exact internal Webpack defect was not separately diagnosed.
+  A guarded repository-source launcher on port 31998 avoids copied development
+  dependencies and competing preview/build memory use. No UI behavior, assertion,
+  timeout or acceptance threshold was weakened. Earlier successful visual/book
+  and responsive evidence remains applicable.
+- Fresh Linux standalone packaging/native Sharp and Prisma adapter resources,
+  archive gates, 28 public routes, admin denial/allow boundaries, blocked
+  collection, restart and persistence passed. All 376 app build inputs and all
+  13,665 packaged files are byte-identical to the qualified standalone bundle.
+- The patched Docker runtime passed actual default-command/non-root startup,
+  SQL-backed routes, Sharp optimization, payload integrity and export/load
+  verification. Its 91-package inventory changes only six packages: the four PAM
+  packages to **1.5.2-6+deb12u3**, libzstd1 to **1.5.4+dfsg2-5+deb12u1**, and
+  zlib1g to **1:1.2.13.dfsg-1+deb12u1**. Existing TLS package versions and the
+  Node image digest remain pinned. These close the requested revision gaps;
+  other recorded upstream open/ignored issues remain, so this is no zero-CVE claim.
+- Original SQL rows, media bytes, privacy ledger, existing backups and `.env`
+  match the saved baseline. Disposable SQL/Blob/container/volume fixtures and
+  fixture environment files were removed. Rollback archives/images are retained.
+  Normal host Next development is restored at `http://localhost:31997` under
+  isolated Node 24, HTTP 200 with noindex/nofollow; global Node 22 and PATH remain
+  unchanged. No seeds or original-data restoration were performed.
+
+Evidence lives outside the repository under
+`%LOCALAPPDATA%/learnTM/prelaunch/stack7-20261202/` (initial implementation,
+`qualification-summary.json`, versions, SQL/schema and successful test evidence)
+and `stack7-blockers-20261202/` (final `qualification-summary.json`,
+`changed-files.json`, `blocker-only-changes.json`, preservation/cleanup reports
+and `artifacts/checksums.json`). The final 71-file implementation manifest records
+the pre-commit source hashes; this action-plan update adds one documentation file.
+Raw logs, fixture values, generated clients and archives must remain outside Git.
+
+| Qualified artifact | Reference | SHA-256 |
+| --- | --- | --- |
+| Azure App Service standalone ZIP (unchanged) | `stack7-20261202/artifacts/web-release.zip` | `9ec63292bc0467e8a40eb212d81a133ef71cf7234e3cbe0c10ac21cd05d0883d` |
+| Standalone TAR (unchanged) | `stack7-20261202/artifacts/web-release.tar.gz` | `067eb1d01aaa6f233c1b32c81ff4da732ac17c1032e854cb3278ac3bbdc6364a` |
+| Patched Docker image export | `stack7-blockers-20261202/artifacts/learntm-runtime-osfix.tar` | `8846f0d70c80404adf15acc90451b00bf46ca462e0f98601b97d8be5b92da1e3` |
+
+Docker tag `learntm-stack7-runtime-osfix:20261202` has image/index digest
+`sha256:6b7c402a3951eb16b47f297d0207975f1b8f3ed9067a017b2caa8a31f0bb2f37`;
+the platform manifest digest is recorded in the hash manifest. This image includes
+the patched Debian OS. The Azure ZIP contains no Debian OS packages and does
+**not** patch Microsoft-managed App Service. Actual Azure OS/Node patch level,
+SQL/TLS/network access, real Blob managed identity, Entra ingress, recovery and
+Basic load qualification remain unverified cloud gates. The production-origin ZIP
+still needs the separately approved temporary-origin build/staging sequence below.
+
+CI remains verification-only: install, client generation, safe checks, isolated
+build, packaging/native/archive gates and artifact upload; no deployment or
+migration step, Azure login or production credentials. Both root and app Vercel
+configurations retain `deploymentEnabled["reconcile/azure-sql-blob"] = false`.
+Public indexing and collection restrictions remain unchanged.
+
+Rollback: retain checkpoint `8bd4bdc`, its pinned toolchain and prior Node 24
+archives, plus the qualified pre-OS-patch and patched images. Preserve subsequent
+work before selecting a rollback checkout; reinstall its frozen dependency graph
+and regenerate its client in isolation. Reverting code/runtime does not require
+restoring original SQL, media or privacy data. Do not discard current erasure
+history or overwrite original data with a fixture or stale backup.
+
 #### Remaining integration sequence - not yet executed
 
 1. Reconfirm tenant/subscription, resource/SKU availability and final recurring
@@ -760,8 +860,8 @@ always-on second environment without an explicit cost decision.
    hashes/references, plus any remote deletion receipts/history. Public 404s and
    zero local media rows do not establish that remote stores are empty. Resolve
    remote-only data and holds before final transfer or any destructive operation.
-2. Reuse existing resources; do not repeat provisioning. Review the local Node 24
-   qualification and uncommitted patch before selecting the next release. Retain operator-only web/SCM
+2. Reuse existing resources; do not repeat provisioning. Use the final local stack
+   qualification and exact artifact references above when selecting the next release. Retain operator-only web/SCM
    ingress, noindex, disabled mail and false privacy attestations. Apply scoped
    locks only after prerequisites and separate approval; do not attach public DNS.
 3. Preserve verified identity, scoped RBAC, subnet ACLs and service endpoints.

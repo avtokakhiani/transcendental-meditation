@@ -6,7 +6,7 @@ import path from 'node:path';
 import { artifacts, db, json, web } from './local.mjs';
 
 try {
-  const result = spawnSync(process.execPath, [path.join(web, 'node_modules/prisma/build/index.js'), 'migrate', 'diff', '--from-schema-datasource', 'prisma/schema.prisma', '--to-schema-datamodel', 'prisma/schema.prisma', '--script'], { cwd: web, encoding: 'utf8', windowsHide: true });
+  const result = spawnSync(process.execPath, [path.join(web, 'node_modules/prisma/build/index.js'), 'migrate', 'diff', '--from-config-datasource', '--to-schema', 'prisma/schema.prisma', '--script'], { cwd: web, encoding: 'utf8', windowsHide: true });
   assert.equal(result.status, 0, result.stderr);
   const sql = result.stdout.trim();
   // SQL Server canonicalizes this pre-existing default expression. Do not touch privacy tables.

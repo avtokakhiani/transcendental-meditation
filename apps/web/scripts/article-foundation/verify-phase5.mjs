@@ -1,13 +1,13 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import console from 'node:console';
-import {PrismaClient} from '@prisma/client';
 import {artifacts,db,connection,database,snapshot,readProtected,hash,json} from './local.mjs';
 const backup=JSON.parse(await readFile(path.join(artifacts,'backup.json'),'utf8'));
 assert.match(backup.restoredDatabase,/^article_foundation_restore_\d+$/);assert.notEqual(backup.restoredDatabase,database);
-const isolated=new PrismaClient({datasourceUrl:connection.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
+const isolated=createPrismaClient({url:connection.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
 try{
   const original=JSON.parse((await readProtected(path.join(artifacts,'database-before.json'))).toString());
   assert.equal(hash(await readProtected(path.join(artifacts,'database.bak'))),backup.sha256);

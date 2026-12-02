@@ -1,14 +1,14 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { createHmac, randomUUID } from 'node:crypto';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 const base = process.env.PRIVACY_TEST_URL || 'http://localhost:31997';
 process.loadEnvFile('.env');
 assert.notEqual(process.env.PRIVACY_EMAIL_DELIVERY_ENABLED, 'true', 'Browser test requires pre-launch email delivery disabled.');
-const db = new PrismaClient({ log: [] });
+const db = createPrismaClient({ log: [] });
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
 const testEmail = `privacy-${randomUUID()}@example.invalid`;
 const mapPolicy = 'ვებსაიტის „ჩვენ შესახებ“ გვერდზე ჩაშენებულია Google Maps-ის ინტერაქტიული რუკა, რომელიც გვერდის ჩატვირთვისას ავტომატურად იტვირთება. რუკის გამოყენებისას Google-ს შეიძლება გადაეცეს ტექნიკური ინფორმაცია, მათ შორის მომხმარებლის IP მისამართი, და Google-მა შეიძლება გამოიყენოს ქუქი-ფაილები ან მსგავსი ტექნოლოგიები საკუთარი კონფიდენციალურობის პოლიტიკის შესაბამისად.';

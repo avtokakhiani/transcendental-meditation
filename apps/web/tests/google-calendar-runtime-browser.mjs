@@ -1,14 +1,14 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 /* global process, console */
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { createHmac } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 process.loadEnvFile('.env');
-const db = new PrismaClient({ log: [] });
+const db = createPrismaClient({ log: [] });
 const browser = await chromium.launch({ channel: 'chrome' });
 const corePath = 'src/server/google-calendar-test-core.ts';
 const original = await readFile(corePath);

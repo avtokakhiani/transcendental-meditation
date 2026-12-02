@@ -1,10 +1,10 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 // Execute the actual Prisma seed against an isolated database, never the site's content.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { compare } from 'bcryptjs';
 
 async function main() {
@@ -14,8 +14,8 @@ async function main() {
   const database = `tm_seed_test_${randomUUID().replaceAll('-', '')}`;
   assert.match(database, /^tm_seed_test_[a-f0-9]{32}$/);
   const testUrl = sourceUrl.replace(/database=[^;]+/i, `database=${database}`);
-  const admin = new PrismaClient({ datasourceUrl: sourceUrl, log: [] });
-  const db = new PrismaClient({ datasourceUrl: testUrl, log: [] });
+  const admin = createPrismaClient({ url: sourceUrl, log: [] });
+  const db = createPrismaClient({ url: testUrl, log: [] });
   const password = 'Synthetic-seed-test-only-123';
   const prisma = (args: string[], seedPassword = '') => execFileSync(process.execPath, [path.resolve('node_modules/prisma/build/index.js'), ...args], {
     env: { ...process.env, DATABASE_URL: testUrl, SEED_ADMIN_PASSWORD: seedPassword }, stdio: 'pipe',

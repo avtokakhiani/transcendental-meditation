@@ -1,14 +1,14 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 /* global process, console, URL */
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { createHmac } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 // Read existing users only. Never create users, seed, or contact Google in this check.
 process.loadEnvFile('.env');
 const base = 'http://localhost:31997';
-const db = new PrismaClient({ log: [] });
+const db = createPrismaClient({ log: [] });
 const browser = await chromium.launch({ channel: 'chrome' });
 function session(userId) {
   const payload = Buffer.from(JSON.stringify({ userId, expiresAt: Date.now() + 300000 })).toString('base64url');

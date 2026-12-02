@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../generated/prisma/client';
+import { createPrismaClient } from './sql-client.mjs';
 import { env } from '@/env';
 
 // Next.js dev server reloads modules on every edit; without the global cache each reload would
@@ -7,7 +8,8 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export const prisma =
   globalForPrisma.prisma ??
-  new PrismaClient({
+  createPrismaClient({
+    url: env.DATABASE_URL,
     // Do not persist SQL errors containing submitted values in uncontrolled stdout logs.
     log: [],
   });

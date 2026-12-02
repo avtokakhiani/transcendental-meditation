@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '../../../src/generated/prisma/client.ts';
 import { type ContentFormat, type PostInput, contentToText, excerpt as buildExcerpt, readingMinutes } from '@tm/shared';
 import { sanitizeRichHtml } from '../../../src/server/sanitize';
 

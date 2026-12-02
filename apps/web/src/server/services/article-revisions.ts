@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type { Post, PostRevision, Prisma, PrismaClient } from '@prisma/client';
+import type { Post, PostRevision, Prisma, PrismaClient } from '../../generated/prisma/client.ts';
 import { marked } from 'marked';
 import { contentToText } from '@tm/shared';
 import {postSlugAliasSchema} from '../../lib/articles/revision-contract';

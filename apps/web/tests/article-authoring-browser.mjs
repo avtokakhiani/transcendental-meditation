@@ -1,3 +1,4 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 /* global document, innerWidth, URL */
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
@@ -6,14 +7,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import process from 'node:process';
 import console from 'node:console';
 import { BlobServiceClient } from '@azure/storage-blob';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 process.loadEnvFile('.env');
 const base = 'http://localhost:31998';
 const backup = JSON.parse(await readFile(`private/article-foundation/${process.env.ARTICLE_BACKUP_RUN ?? 'phase3-2026-11-24'}/backup.json`, 'utf8'));
 assert.match(backup.restoredDatabase, /^article_foundation_restore_\d+$/);
-const db = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`), log: [] });
+const db = createPrismaClient({ url: process.env.DATABASE_URL.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`), log: [] });
 const directory = `private/article-foundation/${process.env.ARTICLE_BACKUP_RUN ?? 'phase3-2026-11-24'}/admin`;
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });

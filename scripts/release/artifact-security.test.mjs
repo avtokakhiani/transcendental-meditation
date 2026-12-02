@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { normalizedEntry, verifyArchive, verifyDirectory } from './verify-artifact.mjs';
 import { buildInputs, prepareBuild } from './prepare-build.mjs';
-import { materializeDependencies, validateDependencyClosure } from './runtime-dependencies.mjs';
+import { copyRuntimePackage, materializeDependencies, validateDependencyClosure } from './runtime-dependencies.mjs';
 import { assertSafeBuildInputs } from '../../apps/web/build-inputs.mjs';
 
 test('production build guard refuses runtime environment files and counterfeit canaries', async t => {
@@ -37,6 +37,62 @@ async function put(root, name, bytes = 'synthetic') {
   await writeFile(path.join(root, name), bytes);
 }
 const runtimeFiles = [['apps/web/server.js', 'server'], ['apps/web/.next/BUILD_ID', 'build'], ['apps/web/package.json', '{}']];
+
+test('shared runtime placement keeps paths short without collapsing conflicting versions', async t => {
+  const root = await fixture(t), output = await fixture(t), modules = path.join(root, 'node_modules'), runtime = path.join(output, 'node_modules');
+  for (const [name, dependencies] of Object.entries({ alpha: { shared: '1.0.0', beta: '1.0.0', gamma: '1.0.0' }, beta: { shared: '1.0.0' }, gamma: { shared: '2.0.0' }, shared: {} })) {
+    await put(root, `node_modules/${name}/package.json`, JSON.stringify({ name, version: '1.0.0', dependencies }));
+  }
+  await put(root, 'node_modules/gamma/node_modules/shared/package.json', JSON.stringify({ name: 'shared', version: '2.0.0' }));
+  const source = path.join(modules, 'alpha'), target = path.join(runtime, 'alpha');
+  await copyRuntimePackage(source, target, modules);
+  await materializeDependencies(source, target, modules, new Set(), runtime);
+  await validateDependencyClosure(target, output);
+  assert.equal(createRequire(path.join(runtime, 'beta/package.json'))('shared/package.json').version, '1.0.0');
+  assert.equal(createRequire(path.join(runtime, 'gamma/package.json'))('shared/package.json').version, '2.0.0');
+  await assert.rejects(readFile(path.join(target, 'node_modules/beta/package.json')), { code: 'ENOENT' });
+});
+
+test('pnpm package payload copy excludes undeclared peer/build tools before resolving runtime dependencies', async t => {
+  const root = await fixture(t), output = await fixture(t);
+  await put(root, 'node_modules/alpha/package.json', JSON.stringify({ name: 'alpha', version: '1.0.0', dependencies: { beta: '1.0.0' } }));
+  await put(root, 'node_modules/alpha/node_modules/private-builder/package.json', JSON.stringify({ name: 'private-builder', version: '1.0.0' }));
+  await put(root, 'node_modules/alpha/node_modules/private-builder/.env', 'SYNTHETIC=must-not-ship');
+  await put(root, 'node_modules/alpha/.github/workflows/release.yml', 'name: vendor-publishing-tooling');
+  await put(root, 'node_modules/beta/package.json', JSON.stringify({ name: 'beta', version: '1.0.0' }));
+  const source = path.join(root, 'node_modules/alpha'), target = path.join(output, 'node_modules/alpha');
+  await copyRuntimePackage(source, target, path.join(root, 'node_modules'));
+  await materializeDependencies(source, target, path.join(root, 'node_modules'));
+  await validateDependencyClosure(target, output);
+  assert.equal(JSON.parse(await readFile(path.join(target, 'node_modules/beta/package.json'), 'utf8')).name, 'beta');
+  await assert.rejects(readFile(path.join(target, 'node_modules/private-builder/.env')), { code: 'ENOENT' });
+  await assert.rejects(readFile(path.join(target, '.github/workflows/release.yml')), { code: 'ENOENT' });
+});
+
+test('runtime closure reuses complete ancestor packages while preserving conflicting dependency versions', async t => {
+  const root = await fixture(t), output = await fixture(t);
+  await put(root, 'node_modules/alpha/package.json', JSON.stringify({ name: 'alpha', version: '1.0.0', dependencies: { shared: '1.0.0', beta: '1.0.0', gamma: '1.0.0' } }));
+  await put(root, 'node_modules/shared/package.json', JSON.stringify({ name: 'shared', version: '1.0.0' }));
+  await put(root, 'node_modules/beta/package.json', JSON.stringify({ name: 'beta', version: '1.0.0', dependencies: { shared: '1.0.0', partial: '1.0.0' } }));
+  await put(root, 'node_modules/partial/package.json', JSON.stringify({ name: 'partial', version: '1.0.0' }));
+  await put(root, 'node_modules/partial/resource.bin', 'required runtime resource');
+  await put(root, 'node_modules/gamma/package.json', JSON.stringify({ name: 'gamma', version: '1.0.0', dependencies: { shared: '2.0.0' } }));
+  await put(root, 'node_modules/gamma/node_modules/shared/package.json', JSON.stringify({ name: 'shared', version: '2.0.0' }));
+  const source = path.join(root, 'node_modules/alpha'), target = path.join(output, 'node_modules/alpha');
+  await copyRuntimePackage(source, target, path.join(root, 'node_modules'));
+  // A traced manifest with a resolved dependency graph is still an incomplete payload.
+  await put(target, 'node_modules/partial/package.json', JSON.stringify({ name: 'partial', version: '1.0.0' }));
+  await materializeDependencies(path.join(root, 'node_modules/partial'), path.join(target, 'node_modules/partial'), path.join(root, 'node_modules'));
+  await materializeDependencies(source, target, path.join(root, 'node_modules'));
+  await validateDependencyClosure(target, output);
+  const beta = createRequire(path.join(target, 'node_modules/beta/package.json'));
+  const gamma = createRequire(path.join(target, 'node_modules/gamma/package.json'));
+  assert.equal(beta('shared/package.json').version, '1.0.0');
+  assert.equal(gamma('shared/package.json').version, '2.0.0');
+  assert.equal(await readFile(path.join(target, 'node_modules/beta/node_modules/partial/resource.bin'), 'utf8'), 'required runtime resource');
+  assert.equal(beta.resolve('shared/package.json'), path.join(target, 'node_modules/shared/package.json'));
+  await assert.rejects(readFile(path.join(target, 'node_modules/beta/node_modules/shared/package.json')), { code: 'ENOENT' });
+});
 async function runtime(root) { for (const [name, value] of runtimeFiles) await put(root, name, value); }
 function tarEntry(name, body = '', type = '0') {
   const data = Buffer.from(body), header = Buffer.alloc(512);

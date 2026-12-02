@@ -1,10 +1,10 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import console from 'node:console';
 import process from 'node:process';
-import { PrismaClient } from '@prisma/client';
 import { artifacts, connection, database, db, hash, json, snapshot, web } from './local.mjs';
 
 function docker(...args) {
@@ -31,7 +31,7 @@ try {
     return `MOVE N'${file.name}' TO N'/var/opt/mssql/data/${restoredDatabase}_${index}.${file.type === 1 ? 'ldf' : 'mdf'}'`;
   });
   sql(`BACKUP DATABASE [${database}] TO DISK=N'${backupFile}' WITH COPY_ONLY, CHECKSUM, INIT; RESTORE VERIFYONLY FROM DISK=N'${backupFile}' WITH CHECKSUM; RESTORE DATABASE [${restoredDatabase}] FROM DISK=N'${backupFile}' WITH ${moves.join(', ')}, CHECKSUM; DBCC CHECKDB ([${restoredDatabase}]) WITH NO_INFOMSGS;`);
-  const restored = new PrismaClient({ datasourceUrl: connection.replace(`database=${database}`, `database=${restoredDatabase}`), log: [] });
+  const restored = createPrismaClient({ url: connection.replace(`database=${database}`, `database=${restoredDatabase}`), log: [] });
   try { assert.deepEqual(await snapshot(restored), before, 'Restored database must match every original table and record'); }
   finally { await restored.$disconnect(); }
   const hostFile = path.join(artifacts, 'database.bak');

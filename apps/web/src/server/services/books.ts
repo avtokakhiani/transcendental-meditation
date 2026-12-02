@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.ts';
 import type { BookInput, BookPageInput, ContentFormat } from '@tm/shared';
 import { sanitizeRichHtml } from '../sanitize';
 

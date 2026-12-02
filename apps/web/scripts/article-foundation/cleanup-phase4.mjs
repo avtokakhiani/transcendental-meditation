@@ -1,13 +1,13 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import console from 'node:console';
-import {PrismaClient} from '@prisma/client';
 import {artifacts, connection, database, db, snapshot, readProtected, hash, json} from './local.mjs';
 const backup=JSON.parse(await readFile(path.join(artifacts,'backup.json'),'utf8'));
 assert.match(backup.restoredDatabase,/^article_foundation_restore_\d+$/);
 assert.notEqual(backup.restoredDatabase,database);
-const restored=new PrismaClient({datasourceUrl:connection.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
+const restored=createPrismaClient({url:connection.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
 try{
   assert.equal(hash(await readProtected(path.join(artifacts,'database.bak'))),backup.sha256);
   for(const file of ['record-verification.json','localhost-smoke.json','rollback-rehearsal.json','collision-verification.json','previews/report.json'])assert.equal(JSON.parse(await readFile(path.join(artifacts,file),'utf8')).passed,true,`Missing verification: ${file}`);

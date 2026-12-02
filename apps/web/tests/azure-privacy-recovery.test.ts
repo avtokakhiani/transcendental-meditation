@@ -1,8 +1,8 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { createAzurePrivacyStore, provisionAzurePrivacyStore, AZURE_LEDGER } from '../src/server/privacy-azure';
 import { erasePrivateRecord, reapplyErasureLedger } from '../src/server/services/privacy';
@@ -15,7 +15,7 @@ test('Azure journal protects SQL erasure transactions and replays old SQL record
   assert.match(backup.restoredDatabase, /^article_foundation_restore_\d+$/);
   const url = process.env.DATABASE_URL!.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`);
   assert.notEqual(url, process.env.DATABASE_URL);
-  const db = new PrismaClient({ datasourceUrl: url, log: [] });
+  const db = createPrismaClient({ url: url, log: [] });
   const connection = process.env.AZURE_STORAGE_CONNECTION_STRING!;
   assert.match(connection, /BlobEndpoint=http:\/\/(localhost|127\.0\.0\.1):10010\//);
   const container = BlobServiceClient.fromConnectionString(connection).getContainerClient(`azure-recovery-${randomUUID().replaceAll('-', '')}`);

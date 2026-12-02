@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import { hash } from 'bcryptjs';
 
 /** Explicit, create-only administrator bootstrap. Editorial content is never seeded. */
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function main() {
   const existing = await prisma.user.findUnique({ where: { username: 'admin' }, select: { id: true } });

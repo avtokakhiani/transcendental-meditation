@@ -27,19 +27,19 @@ export async function appendErasure(entry: ErasureEntry) {
   catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
     const details = await lstat(target);
-    if (!details.isFile() || details.isSymbolicLink()) throw new Error('Erasure journal must be a regular private file');
+    if (!details.isFile() || details.isSymbolicLink()) throw new Error('Erasure journal must be a regular private file', { cause: error });
     const file = await open(target, 'r+');
     let existing: ErasureEntry;
     try {
       existing = JSON.parse(await file.readFile('utf8'));
-      if (existing.scope !== entry.scope || existing.targetId !== entry.targetId || !Number.isFinite(Date.parse(existing.deletedAt))) throw new Error('Invalid existing erasure journal');
-      if (existing.externalEmailIds !== undefined && (!Array.isArray(existing.externalEmailIds) || existing.externalEmailIds.length > 2 || !existing.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid existing erasure receipts');
+      if (existing.scope !== entry.scope || existing.targetId !== entry.targetId || !Number.isFinite(Date.parse(existing.deletedAt))) throw new Error('Invalid existing erasure journal', { cause: error });
+      if (existing.externalEmailIds !== undefined && (!Array.isArray(existing.externalEmailIds) || existing.externalEmailIds.length > 2 || !existing.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid existing erasure receipts', { cause: error });
       await file.sync();
     } finally { await file.close(); }
     // A prior SQL transaction may have failed after journaling. Preserve receipt
     // IDs acquired before a later retry without resetting the original expiry.
     const ids = [...new Set([...(existing.externalEmailIds || []), ...(entry.externalEmailIds || [])])];
-    if (ids.length > 2) throw new Error('Erasure receipt history requires operator review');
+    if (ids.length > 2) throw new Error('Erasure receipt history requires operator review', { cause: error });
     if (ids.length > (existing.externalEmailIds?.length || 0)) {
       const pending = `${target}.${randomUUID()}.pending`;
       try {

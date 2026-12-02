@@ -1,10 +1,10 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
-import { PrismaClient } from '@prisma/client';
 
 export const web = path.resolve(import.meta.dirname, '../..');
 process.loadEnvFile(path.join(web, '.env'));
@@ -12,7 +12,7 @@ export const connection = process.env.DATABASE_URL;
 assert.ok(/^sqlserver:\/\/(localhost|127\.0\.0\.1):1434;/i.test(connection ?? ''), 'Local Docker SQL Server only');
 export const database = /(?:^|;)database=([a-zA-Z0-9_]+)(?:;|$)/.exec(connection)?.[1];
 assert.ok(database, 'A simple explicit database name is required');
-export const db = new PrismaClient({ log: [] });
+export const db = createPrismaClient({ log: [] });
 export const run = process.env.FOUNDATION_RUN ?? '2026-11-24';
 assert.match(run, /^[a-zA-Z0-9_-]+$/);
 export const artifacts = path.join(web, 'private/article-foundation', run);

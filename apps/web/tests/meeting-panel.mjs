@@ -1,7 +1,7 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createHmac } from 'node:crypto';
-import { PrismaClient } from '@prisma/client';
 
 const base = process.env.MEETING_TEST_URL || 'http://localhost:31997';
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
@@ -169,7 +169,7 @@ try {
   assert.ok(adminResponse.ok());
   assert.equal(new URL(page.url()).pathname, '/admin/login');
   process.loadEnvFile('.env');
-  const db = new PrismaClient();
+  const db = createPrismaClient();
   try {
     const user = await db.user.findFirst({ where: { isActive: true }, select: { id: true } });
     if (user) {

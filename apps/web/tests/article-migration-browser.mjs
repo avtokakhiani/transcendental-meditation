@@ -1,3 +1,4 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 /* global document, window, getComputedStyle, createImageBitmap, OffscreenCanvas, fetch */
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
@@ -6,14 +7,13 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import process from 'node:process';
 import console from 'node:console';
 import { URL } from 'node:url';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 process.loadEnvFile('.env');
 const run = process.env.ARTICLE_BACKUP_RUN??'phase4-2026-11-24', directory = `private/article-foundation/${run}/${run.startsWith('phase6')?'migrated-previews':'previews'}`;
 await mkdir(directory, {recursive: true});
 const backup = JSON.parse(await readFile(`private/article-foundation/${run}/backup.json`, 'utf8'));
 assert.match(backup.restoredDatabase, /^article_foundation_restore_\d+$/);
-const db = new PrismaClient({datasourceUrl: process.env.DATABASE_URL.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`)});
+const db = createPrismaClient({url: process.env.DATABASE_URL.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`)});
 const base = 'http://localhost:31998', browser = await chromium.launch({channel: 'chrome'});
 const results = [], errors = [];
 const originalPosts=await db.post.findMany(),originalRevisions=(await db.postRevision.findMany({select:{id:true}})).map(row=>row.id);

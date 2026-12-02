@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promi
 import path from 'node:path';
 import process from 'node:process';
 import { verifyDirectory } from './verify-artifact.mjs';
-import { findInstalledPackage, materializeDependencies, validateDependencyClosure } from './runtime-dependencies.mjs';
+import { copyRuntimePackage, findInstalledPackage, materializeDependencies, validateDependencyClosure } from './runtime-dependencies.mjs';
 
 const [webArgument, outputArgument, distArgument = '.next'] = process.argv.slice(2);
 assert(webArgument && outputArgument, 'Usage: assemble-artifact.mjs <isolated-web-directory> <new-output-directory> [distDir]');
@@ -25,25 +25,34 @@ await cp(path.join(web, 'public'), path.join(output, 'apps/web/public'), { recur
 // dependencies only (not every sibling package or arbitrary builder file).
 const nextDirectory = await realpath(path.join(web, 'node_modules/next'));
 const moduleRoot = path.resolve(web, '../../node_modules');
+const runtimeRoot = path.join(output, 'apps/web/node_modules');
+const materializeRuntime = (source, target) => materializeDependencies(source, target, moduleRoot, new Set(), runtimeRoot);
 const nextManifest = JSON.parse(await readFile(path.join(nextDirectory, 'package.json'), 'utf8'));
 for (const dependency of Object.keys(nextManifest.dependencies || {})) {
   const source = await realpath(path.join(nextDirectory, '../', dependency));
   await mkdir(path.dirname(path.join(output, 'apps/web/node_modules', dependency)), { recursive: true });
-  await cp(source, path.join(output, 'apps/web/node_modules', dependency), { recursive: true, dereference: true });
-  await materializeDependencies(source, path.join(output, 'apps/web/node_modules', dependency), moduleRoot);
+  await copyRuntimePackage(source, path.join(output, 'apps/web/node_modules', dependency), moduleRoot);
+  await materializeRuntime(source, path.join(output, 'apps/web/node_modules', dependency));
 }
 // Sharp is an optional Next dependency, but required by our image optimizer.
 // File tracing alone can omit its native libvips shared library and JS dependencies.
 const sharpSource = await realpath(path.join(nextDirectory, '../sharp'));
 const sharpTarget = path.join(output, 'apps/web/node_modules/sharp');
-await cp(sharpSource, sharpTarget, { recursive: true, dereference: true });
-await materializeDependencies(sharpSource, sharpTarget, moduleRoot);
+await copyRuntimePackage(sharpSource, sharpTarget, moduleRoot);
+await materializeRuntime(sharpSource, sharpTarget);
 await validateDependencyClosure(sharpTarget, output);
-const prismaClient = await realpath(path.join(web, 'node_modules/@prisma/client'));
 const prismaTarget = path.join(output, 'apps/web/.next/node_modules');
-await mkdir(path.join(prismaTarget, '@prisma'), { recursive: true });
-await cp(prismaClient, path.join(prismaTarget, '@prisma/client'), { recursive: true, dereference: true });
-await cp(path.resolve(prismaClient, '../../.prisma'), path.join(prismaTarget, '.prisma'), { recursive: true, dereference: true });
+await mkdir(prismaTarget, { recursive: true });
+// Prisma 7's generated TypeScript is compiled into Next's server chunks. Its
+// compiler runtime and the SQL adapter/driver closure remain runtime packages.
+for (const name of ['@prisma/client', '@prisma/adapter-mssql']) {
+  const source = await realpath(path.join(web, 'node_modules', name));
+  const target = path.join(output, 'apps/web/node_modules', name);
+  await mkdir(path.dirname(target), { recursive: true });
+  await copyRuntimePackage(source, target, moduleRoot);
+  await materializeRuntime(source, target);
+  await validateDependencyClosure(target, output);
+}
 // Turbopack also emits mangled native externals under .next/node_modules. Their
 // package manifests identify the exact installed version; preserve those wrappers
 // and materialize dependencies beside each wrapper rather than guessing globals.
@@ -56,7 +65,7 @@ async function externalPackages(folder) {
     try { manifest = JSON.parse(await readFile(path.join(destination, 'package.json'), 'utf8')); }
     catch (error) { if (error.code === 'ENOENT') continue; throw error; }
     const source = await findInstalledPackage(manifest.name, manifest.version, moduleRoot);
-    await materializeDependencies(source, destination, moduleRoot);
+    await materializeRuntime(source, destination);
     await validateDependencyClosure(destination, output);
   }
 }

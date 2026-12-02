@@ -1,9 +1,9 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import process from 'node:process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { artifacts, connection, database, db, json, readProtected, snapshot } from './local.mjs';
 import { backfill, legacyFields } from './backfill.mjs';
 import { deletePost, getPublishedPost, savePost } from './archive/legacy-posts.ts';
@@ -12,7 +12,7 @@ const rehearsal = process.argv.includes('--rehearsal');
 let client = db;
 try {
   const backup = JSON.parse(await readFile(path.join(artifacts, 'backup.json'), 'utf8'));
-  if (rehearsal) client = new PrismaClient({ datasourceUrl: connection.replace(`database=${database}`, `database=${backup.restoredDatabase}`), log: [] });
+  if (rehearsal) client = createPrismaClient({ url: connection.replace(`database=${database}`, `database=${backup.restoredDatabase}`), log: [] });
   const before = JSON.parse((await readProtected(path.join(artifacts, 'database-before.json'))).toString('utf8'));
   let additionalAuditRecords = [];
   async function compareLegacyTable(table, actual, expected) {

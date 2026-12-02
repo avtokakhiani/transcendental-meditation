@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.ts';
 
 export function mediaUrl(id: string): string {
   return `/api/media/${id}`;

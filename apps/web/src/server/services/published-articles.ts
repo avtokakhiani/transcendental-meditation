@@ -1,4 +1,4 @@
-import type { Post, PostRevision, PrismaClient } from '@prisma/client';
+import type { Post, PostRevision, PrismaClient } from '../../generated/prisma/client.ts';
 import { contentToText, excerpt as buildExcerpt, readingMinutes } from '@tm/shared';
 import { parseArticleDocument, type ArticleDocument } from '../../lib/articles/document';
 import {validatePublicationLayout} from '../../lib/articles/layout-contract';

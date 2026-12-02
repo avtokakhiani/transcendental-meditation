@@ -1,4 +1,4 @@
-import type { PostRevision } from '@prisma/client';
+import type { PostRevision } from '../../generated/prisma/client.ts';
 import { articleComponentRegistry, comparisonPropsSchema, svgPropsSchema } from '@/lib/articles/component-registry';
 import { articleDocumentSchema, type ArticleDocument } from '@/lib/articles/document';
 import { visualAssets } from '@/lib/articles/visual-assets';

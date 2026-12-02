@@ -1,10 +1,10 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile, utimes, access, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { twelveMonthsAfter, productionPrivacyBlocked } from '../src/lib/privacy-retention';
 import { erasePrivateRecord, enforcePrivacyRetention, reapplyErasureLedger } from '../src/server/services/privacy';
 import { storeCorporateInquiry } from '../src/server/services/corporate-inquiries';
@@ -19,8 +19,8 @@ async function main() {
   assert.match(database, /^tm_privacy_test_[a-f0-9]{32}$/);
   assert.ok(/database=[^;]+/i.test(sourceUrl));
   const testUrl = sourceUrl.replace(/database=[^;]+/i, `database=${database}`);
-  const admin = new PrismaClient({ datasourceUrl: sourceUrl, log: [] });
-  const db = new PrismaClient({ datasourceUrl: testUrl, log: [] });
+  const admin = createPrismaClient({ url: sourceUrl, log: [] });
+  const db = createPrismaClient({ url: testUrl, log: [] });
   try {
     await admin.$executeRawUnsafe(`CREATE DATABASE [${database}]`);
     execFileSync(process.execPath, [path.resolve('node_modules/prisma/build/index.js'), 'migrate', 'deploy'], { env: { ...process.env, DATABASE_URL: testUrl }, stdio: 'pipe' });

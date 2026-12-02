@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.ts';
 import type { PublicMeeting, RegistrationInput } from '@/lib/meetings';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';
 

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../generated/prisma/client.ts';
 import { formatMeetingDate } from '@/lib/meetings';
 import { prisma } from '@/server/db';
 import { privateAdminUrl, sendNotificationEmail } from '@/server/notification-email';

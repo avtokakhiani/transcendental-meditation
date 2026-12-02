@@ -1,9 +1,9 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,unlink} from 'node:fs/promises';
 import path from 'node:path';
 import console from 'node:console';
 import {spawnSync} from 'node:child_process';
-import {PrismaClient} from '@prisma/client';
 import {artifacts,db,database,connection,readProtected,snapshot,hash,json} from './local.mjs';
 assert.equal(path.basename(artifacts),'phase6-2026-11-24');
 const manifest=JSON.parse(await readFile(path.join(artifacts,'backup.json'),'utf8'));
@@ -18,7 +18,7 @@ try{
   const moves=files.map(file=>{assert.match(file.name,/^[a-zA-Z0-9_-]+$/);assert.ok(file.physical_name.startsWith(`/var/opt/mssql/data/${target}_`));assert.match(file.physical_name,/^\/var\/opt\/mssql\/data\/article_foundation_restore_\d+_\d+\.(mdf|ldf)$/);return `MOVE N'${file.name}' TO N'${file.physical_name}'`;});
   const bytes=await readProtected(path.join(artifacts,'database.bak'));assert.equal(hash(bytes),manifest.sha256);await writeFile(local,bytes,{flag:'wx'});docker(['cp',local,`tm-sqlserver:${remote}`]);
   sql(`RESTORE VERIFYONLY FROM DISK=N'${remote}' WITH CHECKSUM; ${exists?`ALTER DATABASE [${target}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;`:''} RESTORE DATABASE [${target}] FROM DISK=N'${remote}' WITH ${exists?'REPLACE,':''}CHECKSUM,${moves.join(',')}; ALTER DATABASE [${target}] SET MULTI_USER; DBCC CHECKDB ([${target}]) WITH NO_INFOMSGS;`);
-  const restored=new PrismaClient({datasourceUrl:connection.replace(/database=[^;]+/,`database=${target}`)});
+  const restored=createPrismaClient({url:connection.replace(/database=[^;]+/,`database=${target}`)});
   try{assert.equal(hash(JSON.stringify(await snapshot(restored))),digest);}finally{await restored.$disconnect();}
   assert.equal(hash(JSON.stringify(await snapshot())),digest);
   await json(path.join(artifacts,'recovery-verification.json'),{passed:true,restoredOnly:target,createdFreshTarget:!exists,encryptedNativeBackupRestored:true,checksumAndDbccPassed:true,everyRestoredTableExact:true,workingDatabaseUntouched:true});

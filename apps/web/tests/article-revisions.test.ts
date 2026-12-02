@@ -1,8 +1,8 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { PrismaClient } from '@prisma/client';
 import { articleInputSchema, type ArticleInput } from '../src/lib/articles/authoring';
 import { ArticleConflict, changeArticle, legacyToken, loadArticleEditor } from '../src/server/services/article-revisions';
 import { savePost } from '../scripts/article-foundation/archive/legacy-posts';
@@ -13,7 +13,7 @@ test('isolated revision lifecycle, compatibility, assets, restore and concurrent
   assert.match(source, /^sqlserver:\/\/(localhost|127\.0\.0\.1):1434;/);
   const backup = JSON.parse(await readFile(`private/article-foundation/${process.env.ARTICLE_BACKUP_RUN ?? 'phase3-2026-11-24'}/backup.json`, 'utf8'));
   assert.match(backup.restoredDatabase, /^article_foundation_restore_\d+$/);
-  const db = new PrismaClient({ datasourceUrl: source.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`), log: [] });
+  const db = createPrismaClient({ url: source.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`), log: [] });
   const slug = `phase3-test-${randomUUID()}`;
   let id: string | undefined;
   const doc = { version: 1, sources: [{ id: 'study', title: 'Isolated test reference', url: 'https://example.invalid/study' }], blocks: [

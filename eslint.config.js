@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/.next/**', '**/next-env.d.ts', '**/dist/**', '**/build/**'],
+    ignores: ['**/node_modules/**', '**/.next/**', '**/next-env.d.ts', '**/dist/**', '**/build/**', 'apps/web/src/generated/prisma/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

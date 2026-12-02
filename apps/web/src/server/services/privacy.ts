@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { PRIVACY_LOG_DAYS, type PrivateRecordScope } from '@/lib/privacy-retention';
 import { appendErasure, readErasureLedger, type ErasureEntry } from '@/server/privacy-files';
 

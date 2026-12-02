@@ -5,6 +5,7 @@
     "types": ["node"],
     "jsx": "preserve",
     "allowJs": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "incremental": true,
     "module": "ESNext",

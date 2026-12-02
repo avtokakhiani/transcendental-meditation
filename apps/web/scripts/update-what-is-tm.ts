@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,7 @@ import { sanitizeRichHtml } from '../src/server/sanitize';
 async function main() {
   if (!existsSync('prisma/schema.prisma')) throw new Error('Run this command from apps/web.');
   if (existsSync('.env')) process.loadEnvFile('.env');
-  const db = new PrismaClient();
+  const db = createPrismaClient();
   try {
     const post = await db.post.findUnique({ where: { slug: 'ra-aris-transtsendentuli-meditatsia' } });
     if (post === null) throw new Error('The existing TM introduction article was not found. No article was created.');

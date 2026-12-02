@@ -1,3 +1,4 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 // Local SQL Server only. Creates/restores/drops exclusively UUID-named test DBs.
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
@@ -6,7 +7,7 @@ import { createServer } from 'node:net';
 import { mkdir, mkdtemp, readFile, writeFile, rm, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../src/generated/prisma/client.ts';
 import { nextRequestContext } from './next-request-context';
 
 async function main() {
@@ -21,9 +22,9 @@ async function main() {
   const name = `tm_f08_test_${token}`, restoredName = `tm_f08_restore_${token}`;
   const connection = (database: string) => source.replace(/database=[^;]+/i, `database=${database}`);
   assert.notEqual(connection(name), source);
-  const admin = new PrismaClient({ datasourceUrl: connection('master'), log: [] });
-  const db = new PrismaClient({ datasourceUrl: connection(name), log: [] });
-  const restored = new PrismaClient({ datasourceUrl: connection(restoredName), log: [] });
+  const admin = createPrismaClient({ url: connection('master'), log: [] });
+  const db = createPrismaClient({ url: connection(name), log: [] });
+  const restored = createPrismaClient({ url: connection(restoredName), log: [] });
   const temporary = await mkdtemp(path.join(tmpdir(), 'learntm-f08-'));
   const backup = `/var/opt/mssql/data/f08_recovery_${token}.bak`;
   const raw = path.join(temporary, 'synthetic.bak');
@@ -59,7 +60,7 @@ async function main() {
       env: { ...process.env }, stdio: 'pipe', windowsHide: true,
     });
     const diff = execFileSync(process.execPath, [path.resolve('node_modules/prisma/build/index.js'), 'migrate', 'diff',
-      '--from-schema-datasource', 'prisma/schema.prisma', '--to-schema-datamodel', 'prisma/schema.prisma', '--script'], {
+      '--from-config-datasource', '--to-schema', 'prisma/schema.prisma', '--script'], {
       env: { ...process.env }, encoding: 'utf8', stdio: 'pipe', windowsHide: true,
     });
     await writeFile(path.join(out, 'schema-diff.sql'), diff);

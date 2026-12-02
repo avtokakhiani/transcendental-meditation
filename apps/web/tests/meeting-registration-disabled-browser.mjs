@@ -1,3 +1,4 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 /* global document, innerWidth */
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
@@ -6,7 +7,6 @@ import { writeFile } from 'node:fs/promises';
 import { URL } from 'node:url';
 import process from 'node:process';
 import console from 'node:console';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 const base = process.env.MEETING_TEST_URL || 'http://localhost:31997';
@@ -14,7 +14,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Local testi
 process.loadEnvFile('.env');
 assert.match(process.env.DATABASE_URL || '', /^sqlserver:\/\/(localhost|127\.0\.0\.1):1434;/i);
 const notice = 'ამჟამად გაცნობითი შეხვედრები დაგეგმილი არ არის. გთხოვ, მოგვიანებით შემოგვიერთდე.';
-const db = new PrismaClient({ log: [] });
+const db = createPrismaClient({ log: [] });
 let browser;
 const report = { endpointCases: [], views: [], corporateUnchanged: false, meetingAdminPreserved: false, noJavaScriptFallback: false, clientErrors: [] };
 try {

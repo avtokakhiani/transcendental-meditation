@@ -1,3 +1,4 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 /* global structuredClone */
 import { readFile } from 'node:fs/promises';
@@ -5,7 +6,6 @@ import { URL } from 'node:url';
 import path from 'node:path';
 import process from 'node:process';
 import console from 'node:console';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 import { articles } from './archive/article-catalog.ts';
 import { getArticleCardCopy } from './archive/article-card-copy.ts';
@@ -21,7 +21,7 @@ const backup = JSON.parse(await readFile(path.join(artifacts, 'backup.json'), 'u
 assert.ok(backup.verification.includes('Exact restored record comparison for every table'));
 assert.equal(hash(await import('./local.mjs').then(async m => m.readProtected(path.join(artifacts, 'database.bak')))), backup.sha256);
 assert.match(backup.restoredDatabase, /^article_foundation_restore_\d+$/);
-const client = isolated ? new PrismaClient({datasourceUrl: connection.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`), log: []}) : db;
+const client = isolated ? createPrismaClient({url: connection.replace(/database=[^;]+/, `database=${backup.restoredDatabase}`), log: []}) : db;
 const manifestPath = path.join(artifacts, 'migration-manifest.json');
 const source = JSON.parse(await readFile('scripts/article-foundation/phase4-content.json', 'utf8'));
 const entryHash = entry => hash(JSON.stringify([entry.slug, entry.metadata, entry.document, entry.originalHtml]));

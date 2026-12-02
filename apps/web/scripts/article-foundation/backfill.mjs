@@ -1,9 +1,9 @@
+import { createPrismaClient } from '../../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import process from 'node:process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { artifacts, connection, database, db, hash, json } from './local.mjs';
 
 const introSlug = 'ra-aris-transtsendentuli-meditatsia';
@@ -62,7 +62,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
     const backup = JSON.parse(await readFile(path.join(artifacts, 'backup.json'), 'utf8'));
     const rehearsal = process.argv.includes('--rehearsal');
     assert.equal(backup.database, database);
-    if (rehearsal) client = new PrismaClient({ datasourceUrl: connection.replace(`database=${database}`, `database=${backup.restoredDatabase}`), log: [] });
+    if (rehearsal) client = createPrismaClient({ url: connection.replace(`database=${database}`, `database=${backup.restoredDatabase}`), log: [] });
     const first = await backfill(client, path.join(artifacts, 'before'));
     const second = await backfill(client, path.join(artifacts, 'before'));
     assert.deepEqual(first, second, 'Backfill must be idempotent');

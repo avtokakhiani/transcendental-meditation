@@ -1,11 +1,11 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 const base = process.env.BOOK_TEST_URL || 'http://localhost:31997';
 process.loadEnvFile('.env');
-const db = new PrismaClient({ log: [] });
+const db = createPrismaClient({ log: [] });
 const book = await db.book.findFirstOrThrow({
   where: { status: 'published', pages: { some: { status: 'published' } } },
   select: { slug: true, pages: { where: { status: 'published' }, select: { number: true }, orderBy: { number: 'asc' } } },

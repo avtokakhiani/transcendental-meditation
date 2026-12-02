@@ -54,9 +54,13 @@ content from backup; running the seed cannot restore it.
 
 ### Run the development server on the host
 
-Requires Node **24.23.0** (see `.node-version`), pnpm **10.15.0**, and Docker Desktop
+Requires Node **24.23.0** (see `.node-version`), pnpm **12.25.1**, and Docker Desktop
 (with Rosetta enabled on Apple Silicon). Select Node in your own shell before
 installing dependencies; the startup script does not replace a host installation.
+On Windows it uses the verified portable runtime under
+`%LOCALAPPDATA%\learnTM\runtimes\node-v24.23.0-win-x64`, or a verified directory
+supplied with `-NodeDirectory` (also supported through `LEARNTM_NODE_DIR`).
+Runtime selection changes PATH only within the startup process.
 
 On Windows, after installing dependencies and configuring `apps/web/.env`, run:
 
@@ -67,6 +71,14 @@ powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
 This starts SQL Server and Azurite in Docker, stops the Docker web server to free
 port 31997, and runs Next.js locally with automatic updates when source files change.
 Open http://localhost:31997. Keep the terminal open; press Ctrl+C to stop Next.js.
+
+For isolated publishing/registration browser qualification, stop the normal preview
+and run `node scripts/qualification/start-browser-server.mjs <fixture-env-file>`
+with the qualified Node runtime. The environment file must name a disposable
+loopback SQL restore, Azurite container and separate privacy directory. This serves
+repository source on port 31998 using normal Next.js development mode; run browser
+suites serially and keep release builds separate. Do not copy `node_modules` into
+a second development workspace or use original data for these mutation tests.
 Existing database content and media are preserved; the script does not run the seed.
 
 ```bash

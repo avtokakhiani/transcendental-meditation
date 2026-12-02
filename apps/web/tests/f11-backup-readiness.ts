@@ -1,10 +1,11 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, unlink, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../src/generated/prisma/client.ts';
 import { BlobServiceClient } from '@azure/storage-blob';
 
 async function main() {
@@ -21,8 +22,8 @@ async function main() {
   const token = randomUUID().replaceAll('-', ''), database = `tm_f11_test_${token}`;
   const connection = (name: string) => originalUrl.replace(/database=[^;]+/i, `database=${name}`);
   assert.notEqual(connection(database), originalUrl);
-  const admin = new PrismaClient({ datasourceUrl: connection('master'), log: [] });
-  const db = new PrismaClient({ datasourceUrl: connection(database), log: [] });
+  const admin = createPrismaClient({ url: connection('master'), log: [] });
+  const db = createPrismaClient({ url: connection(database), log: [] });
   const blob = BlobServiceClient.fromConnectionString(storage);
   const source = blob.getContainerClient(`f11-source-${token}`), target = blob.getContainerClient(`f11-restore-${token}`);
   const key = randomBytes(32).toString('base64');

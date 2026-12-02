@@ -1,9 +1,19 @@
+param([string]$NodeDirectory = $env:LEARNTM_NODE_DIR)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-# Include tools installed since this terminal was opened.
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
-    [Environment]::GetEnvironmentVariable('Path', 'User')
+# Select a verified portable runtime for this process only. Global Node and PATH
+# are deliberately left alone; never select a partially extracted installation.
+$requiredNode = (Get-Content -LiteralPath '.node-version' -Raw).Trim()
+if (-not $NodeDirectory) {
+    $NodeDirectory = Join-Path $env:LOCALAPPDATA "learnTM\runtimes\node-v$requiredNode-win-x64"
+}
+if (Test-Path -LiteralPath (Join-Path $NodeDirectory 'node.exe')) {
+    $env:Path = $NodeDirectory + ';' + $env:Path
+}
+if ((& node.exe --version) -ne "v$requiredNode") {
+    throw "Use -NodeDirectory with a verified Node $requiredNode installation. Global Node need not change."
+}
 
 if (-not (Get-Command pnpm.cmd -ErrorAction SilentlyContinue)) {
     throw 'Use the Node.js version in .node-version and enable pnpm with: corepack enable'

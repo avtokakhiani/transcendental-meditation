@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.ts';
 import type { z } from 'zod';
 import type { corporateInquirySchema } from '@/lib/corporate-inquiry';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';

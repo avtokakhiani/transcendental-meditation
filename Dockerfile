@@ -1,12 +1,22 @@
 # Local container image for the web app. Production on Azure uses the standalone bundle
 # built by .github/workflows/deploy-web.yml; this mirrors that bundle so both run the same server.js.
 
-FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS base
-# Prisma's query engine links against OpenSSL.
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS os-base
+# The Prisma migration CLI still needs OpenSSL; runtime queries use the SQL adapter.
+# Pin the existing TLS packages and only the required Bookworm security revisions.
+# Both build and runtime use the same OS layer; unavailable revisions fail the build.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssl=3.0.22-1~deb12u2 libssl3=3.0.22-1~deb12u2 \
+    ca-certificates=20250419~deb12u2 \
+    libpam0g=1.5.2-6+deb12u3 libpam-modules=1.5.2-6+deb12u3 \
+    libpam-modules-bin=1.5.2-6+deb12u3 libpam-runtime=1.5.2-6+deb12u3 \
+    libzstd1=1.5.4+dfsg2-5+deb12u1 zlib1g=1:1.2.13.dfsg-1+deb12u1 \
   && rm -rf /var/lib/apt/lists/*
-RUN corepack enable && corepack prepare pnpm@10.15.0 --activate
+
+FROM os-base AS base
+RUN corepack enable && corepack prepare pnpm@12.25.1 --activate
 WORKDIR /repo
+ENV NEXT_TELEMETRY_DISABLED=1
 
 # ---- deps: cached until a manifest or the lockfile changes ----
 FROM base AS deps
@@ -46,9 +56,7 @@ COPY scripts/release/verify-native-runtime.mjs scripts/release/verify-native-run
 RUN --network=none node scripts/release/verify-native-runtime.mjs /release
 
 # ---- runtime: only the standalone server ----
-FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runner
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
+FROM os-base AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \

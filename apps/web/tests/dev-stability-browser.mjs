@@ -1,15 +1,15 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 /* global process, console, URL */
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { createHmac } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
 
 process.loadEnvFile('.env');
 const base = 'http://localhost:31997';
-const db = new PrismaClient({ log: [] });
+const db = createPrismaClient({ log: [] });
 const browser = await chromium.launch({ channel: 'chrome' });
 const homeFile = 'src/app/(site)/page.tsx';
 const original = await readFile(homeFile);

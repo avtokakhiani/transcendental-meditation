@@ -11,6 +11,7 @@ if (process.env.VERCEL || (process.env.DATABASE_URL && !process.env.DATABASE_URL
 }
 
 export default defineConfig({
+  datasource: { url: process.env.DATABASE_URL ?? 'sqlserver://127.0.0.1:1;database=build;user=synthetic;password=synthetic' },
   schema: path.join('prisma', 'schema.prisma'),
   migrations: {
     seed: 'tsx prisma/seed.ts',

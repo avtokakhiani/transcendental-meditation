@@ -1,7 +1,7 @@
+import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
-import {PrismaClient} from '@prisma/client';
 import {parseArticleDocument} from '../src/lib/articles/document';
 import {preservedDefinitions} from '../src/lib/articles/preserved';
 import {articleComponentRegistry} from '../src/lib/articles/component-registry';
@@ -29,7 +29,7 @@ test('isolated migrated drafts and revision publication retain live fields, grap
   process.loadEnvFile('.env');
   const backup=JSON.parse(await readFile('private/article-foundation/phase4-2026-11-24/backup.json','utf8'));
   assert.match(backup.restoredDatabase,/^article_foundation_restore_\d+$/);
-  const db=new PrismaClient({datasourceUrl:process.env.DATABASE_URL!.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
+  const db=createPrismaClient({url:process.env.DATABASE_URL!.replace(/database=[^;]+/,`database=${backup.restoredDatabase}`)});
   try{
     const actor=await db.user.findFirstOrThrow({where:{isActive:true}});
     const posts=await db.post.findMany({include:{publishedRevision:true}});assert.equal(posts.length,4);
