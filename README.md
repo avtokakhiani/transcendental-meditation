@@ -194,14 +194,18 @@ Production configuration, supplied securely through App Service/Key Vault:
 - `HOSTNAME=0.0.0.0`; use the platform-provided `PORT` and startup command
   `node apps/web/server.js` from the release root. Keep build automation disabled.
 
-- `DATABASE_URL`: contained SQL user `learntm_runtime`, `encrypt=true`, validated
-  server certificate; separate `learntm_migrator` and Entra administrator for
-  migration and administrative/recovery work. Current Prisma SQL access does not
-  implement managed identity. Supply the runtime URL through a Key Vault reference;
-  migration credentials must be inaccessible to the application identity, including
-  its current vault-wide Secrets User role. Users/grants are not yet qualified.
-  App Service startup refuses
-  local SQL hosts and `trustServerCertificate=true`. Preserve the original seven
+- `DATABASE_URL`: App Service uses its system-assigned Managed Identity:
+  `sqlserver://sql-learntm-prod.database.windows.net:1433;database=learntm;schema=dbo;authentication=ActiveDirectoryManagedIdentity;encrypt=true;trustServerCertificate=false`.
+  This URL contains no secret; no runtime SQL-password Key Vault reference is needed.
+  The MSSQL driver acquires tokens for new connections; pool max 5/min 0 and
+  existing timeouts are retained. Local development keeps its contained SQL-user
+  URL. App Service refuses SQL passwords, local hosts and certificate bypasses.
+  The separate `learntm_migrator` uses the locally qualified contained-user grants
+  and operator-only credential custody in `kv-learntm-ops`; the application must
+  have neither network access nor secret-read RBAC there. Prisma `migrate deploy`
+  does not inherit the runtime adapter's Entra support. Use the authorized operator
+  process with an ephemeral migration URL; never put it in app settings or CI.
+  Production provisioning status and evidence are in the action plan. Preserve the original seven
   migrations; never run `migrate reset`, `db push` or seed as a recovery operation.
 - `AUTH_SECRET`: unique secret. Existing content and accounts must be imported and
   verified; initialization is not a substitute for restoration.
@@ -263,9 +267,17 @@ Production configuration, supplied securely through App Service/Key Vault:
   source-disabled. Preserve Resend and monitored-mailbox verification, manual
   reconciliation, rights/incident procedures and the F08/F11 launch gates.
 
-Audit-time app settings/startup command and active-secret list were empty; Easy
-Auth was disabled and health check unset. They remain integration blockers, not
-completed setup. Preserve operator-only ingress and establish independent SCM
+App Service now has the passwordless SQL, existing media/privacy Blob and private
+durable-state settings, with a temporary Azure-hostname `SITE_URL`. Application
+session and Easy Auth client secrets are Key Vault references in `kv-learntm-prod`;
+both references resolve through the system-assigned identity. Easy Auth uses the
+single-tenant `learntm-prod-admin` registration and owner-only enterprise-app
+assignment. The owner confirms Security defaults is enabled. Keep
+`AZURE_ADMIN_AUTH_VERIFIED=false` until effective MFA, trusted-header handling and
+administrative access are proven on the deployed release. Privacy attestations
+remain false and collection remains blocked. See the action plan for evidence,
+the ledger checkpoint and client-secret expiry. No application was deployed by
+this configuration step. Preserve operator-only ingress and establish independent SCM
 isolation before public main-site ingress. Verify real SQL/Blob/Key Vault/DNS and
 outbound access, monitoring and recovery on the exact approved package. Deploy
 without remote rebuilding (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`,

@@ -2,13 +2,21 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest update: **2 December 2026**, Asia/Tbilisi. Initial Azure provisioning,
+Latest update: **3 December 2026**, Asia/Tbilisi. Initial Azure provisioning,
 CLI setup, infrastructure inspection, lifecycle planning and lock planning are
 complete. Section 8 records the verified checkpoint, current decisions and
 remaining integration sequence. Configuration inspection does not establish
 runtime connectivity. Production remains **NO-GO**. The approved Node 24 and
 Prisma 7 production stack upgrade is locally qualified, including the final
-browser and Debian revision blockers; the update below records its evidence.
+browser and Debian revision blockers. Azure App Service now selects Node 24 LTS,
+the production SQL import succeeded, and least-privilege SQL authentication is
+qualified locally. The subsequently approved hybrid architecture is implemented:
+production SQL identities/grants and the operator-only migration secret are
+provisioned. Owner-only custody and independent account recovery are confirmed.
+Application integration settings, required application Key Vault secrets, the
+authoritative privacy ledger and owner-only Easy Auth configuration are now saved.
+The application code remains undeployed; live Managed Identity, MFA/admin and
+release qualification remain open. Evidence and remaining tasks are recorded below.
 
 ## 1. Current assessment
 
@@ -851,45 +859,313 @@ and regenerate its client in isolation. Reverting code/runtime does not require
 restoring original SQL, media or privacy data. Do not discard current erasure
 history or overwrite original data with a fixture or stale backup.
 
-#### Remaining integration sequence - not yet executed
+#### Azure runtime, SQL import and authentication checkpoint - 3 December 2026
+
+The stack upgrade is committed as `8fce2ee65aedd956976553d889e02aaa78bec83b`
+on `reconcile/azure-sql-blob`; GitHub verification-only CI passed. This supersedes
+the earlier pending runtime/transfer steps, without closing the remaining launch
+gates. The operations below completed on 2 December UTC / 2 December Asia/Tbilisi.
+
+- **Azure runtime complete:** `app-learntm-prod` changed only from
+  `NODE|22-lts` to `NODE|24-lts`. Saved configuration verified; resource Running
+  and enabled. Compared networking, security/access restrictions and system
+  identity were unchanged. No code deployment or secrets configuration occurred.
+  Evidence: `azure-node24-runtime-20261202/verification.json`, `before.json` and
+  `after.json`. Selecting Node 24 LTS does not establish Microsoft's exact Node
+  patch or managed OS security revisions; the patched Docker image remains
+  distinct from the Azure standalone ZIP above.
+- **Production SQL import complete:** the existing empty `learntm` database on
+  `sql-learntm-prod.database.windows.net` received one successful Entra/MFA
+  SqlPackage **170.6.60.2** BACPAC import in **308,709 ms**. A consistent isolated
+  source copy, fresh encrypted SQL/media/privacy recovery backups, artifact
+  integrity and unchanged source were verified before execution. All **15
+  tables, 52 records and seven historical migration entries/checksums** match,
+  including IDs, full-precision timestamps, article revisions and book/page
+  relationships. Collation `SQL_Latin1_General_CP1_CI_AS`, constraints and schema
+  semantics match; only three expected automatically generated constraint names
+  differ. Target remains Online, Basic / 5 DTU / 2 GiB, LRS. Original local data
+  was preserved; temporary plaintext staging was removed. No Blob transfer,
+  application deployment or custom SQL-user provisioning occurred.
+  Evidence: `azure-sql-capture-1796237773764/preparation-report.json`,
+  `source-inventory.json`, `artifact-checksums.json` and encrypted recovery
+  artifacts; `azure-sql-import-1796238453732/import-report.json`,
+  `source-comparison.json`, `import.log`, `model-security.json` and
+  `imported-records-and-schema.enc`. Encrypted `learntm.bacpac.enc` SHA-256:
+  `d43a200a5adebc14632817cf885beef8aff42b6a20db5e5cfc21ead68687b37d`.
+- **SQL authentication locally qualified:** current Prisma 7 and separate
+  contained users `learntm_runtime` / `learntm_migrator` passed on a disposable
+  isolated restored copy. Runtime: **26 positive and 27 negative checks**, covering
+  publishing, books, authentication, metadata, privacy, locking and rollback;
+  unauthorized DDL/admin operations and migration-history access are denied.
+  Runtime grants are explicit per table/column, with no automatic future-table
+  access. Migrator: a disposable CLI migration and no-pending rerun passed;
+  **11 negative checks** denied administrative/cross-schema operations. Its role
+  needs only CONNECT, CREATE TABLE and ALTER/REFERENCES/SELECT/INSERT/UPDATE/DELETE
+  on `dbo`; no `db_owner`, `db_ddladmin`, server or backup rights. Historical
+  migrations/checksums were preserved. Production uses
+  `pnpm --filter @tm/web prisma:deploy`, never `migrate dev` or a runtime identity.
+  Runtime `migrate deploy` returning P3005 with hidden history is expected:
+  never baseline or resolve history to bypass that denial. No extra grants were
+  needed. Disposable container/volume, test credentials and plaintext staging
+  were removed; original SQL/media/privacy state was untouched.
+  Evidence: `sql-auth-qualification-1796239539681/qualification-report.json`,
+  `runtime-results.json`, `migrator-negative-results.json`, migration logs,
+  `state.json`, `grants.sql`, `provision-production.sql`,
+  `credential-custody-procedure.txt` and `reviewed-artifacts.json`.
+  Reviewed provisioning SQL SHA-256:
+  `d2ca9ac2c3ae060a6feab45adc055885b02bb5f49ebdf1e8665261e0723bbcb7`.
+
+All evidence paths above are relative to `%LOCALAPPDATA%/learnTM/prelaunch/`;
+protected records, logs, credentials and artifacts remain outside Git.
+
+**Next prerequisite: credential custody.** Confirm the owner/deputy's approved
+encrypted operator credential store and recovery procedure, inaccessible to the
+application identity. Its encryption key must be independent of
+`PRIVACY_BACKUP_KEY` and every app-readable secret. Production passwords have not
+been generated, and production SQL users, roles, grants and secrets have not been
+created. After custody confirmation, obtain explicit production provisioning
+approval and use the reviewed guarded SQL with independently generated passwords
+bound in memory through the authorized Entra/MFA operator session. Keep credentials
+out of source, logs, command arguments and chat.
+
+The runtime URL's future destination is Key Vault `kv-learntm-prod`, secret
+`learntm-runtime-database-url`; configure the App Service `DATABASE_URL` reference
+only under separate approval. Never place migration credentials in this vault,
+including historical secret versions: the app identity currently has vault-wide
+Key Vault Secrets User access. Keep migration credentials in operator-only
+encrypted custody. Actual Azure contained-user login/TLS/permission readback and
+Key Vault reference resolution remain unqualified. This documentation update
+authorizes no provisioning, deployment, migration or Azure changes.
+
+**End-of-day handoff:** the host development console received graceful Ctrl+C;
+port 31997 is no longer listening and no Node/SqlPackage qualification processes
+remain. Persistent `tm-sqlserver` and `tm-azurite` containers remain running;
+no database, container or volume was stopped or deleted. Existing recovery
+artifacts and original data/media/privacy state are retained. Resume local
+development when needed with
+`powershell -ExecutionPolicy Bypass -File .\start-dev.ps1`; do not seed or reset.
+This handoff changes documentation only, with no additional tests, Azure changes,
+commit or push. Resume planning at credential-custody confirmation, then await
+explicit approval for production SQL provisioning.
+
+#### Hybrid SQL authentication implemented - 3 December 2026
+
+This supersedes the preceding password-based runtime proposal and pending
+credential-custody/provisioning steps. The owner approved Managed Identity runtime,
+contained-user migrations and a separate Standard operator vault, then confirmed
+owner-only custody and Microsoft-account recovery through independently
+recoverable Gmail. Email security-code receipt was verified by the owner; this is
+an owner-confirmed recovery arrangement, not an exercised end-to-end recovery drill.
+
+- Runtime configuration now accepts the explicit
+  `authentication=ActiveDirectoryManagedIdentity` mode and supplies the MSSQL
+  driver with `azure-active-directory-msi-app-service`, without a client ID or SQL
+  password. App Service refuses SQL-password authentication. Host development
+  retains its original contained-user URL and local-only certificate exception.
+  TLS validation, UTC, pool max 5/min 0, and 15-second connection/acquisition /
+  30-second request/idle timeouts are unchanged. No dependencies were upgraded.
+- Production SQL runtime principal **`app-learntm-prod-runtime`** uses EXTERNAL
+  authentication, mapped by `FROM EXTERNAL PROVIDER WITH OBJECT_ID` to the existing
+  App Service system-assigned identity object
+  `c3220656-6b74-41fd-b636-22a9259b28d9`. Azure requires this alias to begin with
+  the Entra display name; the initially proposed `learntm_runtime` alias was
+  rejected without creating principals. The verified stored SID corresponds to
+  that identity's client ID `621d620a-7773-4ba5-ad43-46e203c9f2bd`.
+  Membership is exclusively the previously qualified `learntm_runtime_role`.
+- Contained SQL user **`learntm_migrator`** and `learntm_migration_role` are
+  provisioned. Both roles' actual SQL grants exactly match the qualified grants;
+  no grant option or additional administrative permissions were introduced.
+  Actual migration-user sign-in over validated TLS passed; CREATE TABLE / dbo
+  ALTER permissions are present, while CONTROL, ALTER ANY USER, db_owner and
+  db_ddladmin are absent. Runtime effective-permission readbacks passed and its
+  attempted migration-history SELECT was denied with SQL error 229. All seven
+  historical migrations remain applied; no migration command was run.
+- **`kv-learntm-ops`** is provisioned in `rg-learntm-prod`, Germany West Central,
+  Standard SKU, Azure RBAC enabled, soft delete **90 days**, purge protection
+  enabled. Data-plane networking is default Deny, bypass None, only operator
+  public IPv4 `37.232.98.230/32` allowed, with no VNet rules. The public endpoint
+  is enabled with that firewall restriction; no private endpoint was created.
+  Only owner object `81ad63c4-7629-4c19-a156-c60888a8b471` has the explicit
+  vault-scoped Key Vault Secrets Officer role. The same owner is the only
+  inherited role holder. Application identity has no inherited/direct vault
+  role or group membership and no allowed application subnet/network route.
+  These are configuration/RBAC findings; an actual app-identity denial request
+  has not been executed from App Service.
+- A new 256-bit random migration password was stored in operator vault secret
+  **`learntm-migrator-password`**, and securely read back **before** SQL provisioning.
+  Its value was held only in short-lived operator process memory and Key Vault:
+  no plaintext file, CLI value argument, app setting, repository or log custody.
+  No runtime SQL password or runtime database-URL secret was generated. The
+  previous proposed `kv-learntm-prod/learntm-runtime-database-url` is unnecessary.
+  Migration credentials must never be copied into the application-readable vault.
+- Provisioning uncovered the imported Azure target's **READ_ONLY** database
+  option (SQL error 3906). The original isolated capture copy was read-only,
+  consistent with import carrying this setting. Before provisioning, the target
+  alone was set **READ_WRITE WITH NO_WAIT**, with no forced transaction rollback.
+  It remains Online, Basic / 5 DTU / 2 GiB, LRS. An external-user alias validation
+  error (37535) was then corrected as above. Failed creation transactions left
+  no principals; the existing custodied password was reused, not regenerated.
+  No application data, tables, schema definitions or historical migration files
+  were modified by this work.
+
+Evidence: `%LOCALAPPDATA%/learnTM/prelaunch/hybrid-sql-auth-20261203/` contains
+`provisioning-state.json` (successful final authentication/grant verification and
+recorded corrections), `provision-hybrid.sql`, `vault-create-request.json`,
+`vault-created.json`, `vault-owner-role.json`, `vault-access-verified.json`,
+`vault-final.json`, `database-readonly-blocker.json`, `local-development.json`,
+`implementation-report.json` and `operator-custody-procedure.txt`. Final hybrid
+provisioning SQL SHA-256:
+`2017f37a67cb380fb9cef3dae4fae0a661ad3040f71cd3a62408851b69c9873a`.
+Secret values and tokens are not recorded. Earlier successful qualification and import evidence
+remain applicable; no broad audits, data comparisons or migration rehearsals
+were repeated. Five targeted SQL-configuration tests, application TypeScript and
+lint for changed code/tests passed. Normal host Next development was started
+using the existing launcher; final HTTP status is recorded in local evidence.
+
+**Remaining authentication work:** under later deployment approval, set the
+passwordless `DATABASE_URL` documented in README (no setting changed now), build
+and verify a new release containing this change, and qualify actual App Service
+Managed Identity sign-in, connection replacement/token renewal past token expiry,
+restart, TLS and unchanged pool limits. Previous release ZIPs remain rollback
+artifacts and do not contain this implementation. No app deployment, App Service
+configuration change, CI migration, production migration or commit/push occurred.
+Future approved migrations retrieve the operator-vault password into a clean
+operator process's ephemeral SQL-user URL and use `prisma:deploy`; Prisma CLI does
+not inherit runtime Entra support. If the operator IP changes, separately approve
+an exact vault allowlist update. Maintain independent account recovery and review
+vault role inheritance before adding other subscription administrators.
+
+#### Pre-deployment application integration configured - 3 December 2026
+
+The owner authorized the remaining application integration, including the four
+existing uncommitted files, then explicitly confirmed that local SQL/media/privacy
+are authoritative and no additional Neon, Vercel Blob or other external erasure
+history requires reconciliation. This is an owner attestation, not a new remote
+store audit. The owner also approved the necessary single-tenant Entra application
+registration and enterprise application; no additional hosting/storage resource
+was introduced.
+
+- Reused private containers **`stlearntmmedia/media`** and
+  **`stlearntmstate/privacy-state`**, existing App Service subnet/network rules,
+  container-scoped application Storage Blob Data Contributor assignments and
+  existing application Key Vault Secrets User assignment. No shared storage key,
+  connection string, network expansion, lifecycle policy or new container was
+  required. The authoritative local media inventory has **zero objects**; nothing
+  needed transfer. Original local storage is unchanged.
+- Imported the verified local privacy ledger through the existing excluded
+  operator provisioner implementation using explicit Azure CLI credentials and
+  conditional create. All **zero entries** match; no source entry was removed or
+  rewritten. The production manifest is `erasures/ledger-v1.json`, store ID
+  **`db3e00d9-0d56-4c55-9add-5fce3d58a061`**, generation **0**, integrity SHA-256
+  `44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a`.
+  Independent identity/checkpoint evidence is retained in the protected operator
+  evidence directory outside SQL/media/release backups. Existing encrypted SQL,
+  media and privacy recovery artifacts remain retained; full Azure recovery and
+  ongoing checkpoint-freshness qualification remain open.
+- Created **`learntm-auth-secret`** and **`learntm-easyauth-client-secret`** in
+  existing `kv-learntm-prod`. Values were generated/handled in operator memory and
+  stored directly over authenticated HTTPS, never placed in source, plaintext
+  files, logs or CLI value arguments. Both App Service Key Vault references read
+  back as **Resolved**, using its system-assigned identity. The operator-only
+  migration credential remains exclusively in `kv-learntm-ops`; no runtime SQL
+  password, storage key, mail credential or local privacy-backup key was added to
+  application secrets.
+- App Service settings now select the passwordless SQL URL documented in README,
+  media/state accounts and containers, ledger identity/minimum generation,
+  `PRIVACY_LOCAL_BACKUPS=false`, and durable private directory
+  **`/home/learntm-private`**, outside `/home/site/wwwroot`. App Service persistent
+  storage is enabled. `SITE_URL` is the protected temporary origin
+  **`https://app-learntm-prod-c8dfhrbhhad6bpha.francecentral-01.azurewebsites.net`**;
+  a later staging build must use this identical origin. Saved startup command is
+  `node apps/web/server.js`; remote Oryx/build automation is disabled and
+  `WEBSITE_RUN_FROM_PACKAGE` remains unset. All privacy attestations remain
+  **false**, mail remains unconfigured, meetings remain source-disabled and
+  public indexing remains disabled. No production application package is deployed.
+- Easy Auth V2 is enabled with single-tenant issuer
+  `https://login.microsoftonline.com/7cfc7d08-958d-4739-b686-164688cb7d17/v2.0`.
+  Registration **`learntm-prod-admin`**, application ID
+  **`9f2b279d-2e40-45d9-8b02-54d1c4e4dd85`**, has only the temporary-origin
+  `/.auth/login/aad/callback` redirect. Enterprise application assignment is
+  required, with exactly the owner object
+  **`81ad63c4-7629-4c19-a156-c60888a8b471`** assigned. Easy Auth additionally
+  allowlists that identity, requires HTTPS and preserves anonymous public reading.
+  The existing application login remains a second boundary; it is not replaced
+  by Entra authentication. Client-secret expiry is **1 June 2027**; rotate its
+  registration credential and Key Vault version before expiry.
+- The owner confirmed **Security defaults is enabled** in Entra Admin Center.
+  The current delegated Graph token could not read MFA policies; no tenant policy
+  was modified and Azure CLI MFA is not treated as proof of application MFA.
+  **`AZURE_ADMIN_AUTH_VERIFIED=false` remains intentional** until the final live
+  administrative sign-in proves effective MFA, owner access, trusted headers and
+  bypass denial. Existing imported admin credential review/rotation remains part
+  of that secure final sign-in preparation.
+
+Saved configuration was compared with the pre-change snapshot: Node 24 runtime,
+TLS/FTPS settings, main/SCM access restrictions, VNet routing and system identity
+are unchanged; App Service resource status is Running. This is control-plane
+configuration evidence, not evidence that the undeployed application runs.
+Read-only `/.auth/login/aad` and `/.auth/me` HTTP probes timed out; neither
+redirect behavior nor spoofed-header handling is claimed verified. Resolve and
+qualify those endpoints with the actual release during deployment qualification.
+Two directly affected existing checks passed (production shared-key refusal /
+state separation, and admin tenant/owner/fail-closed boundary). Earlier five SQL
+configuration tests, TypeScript, lint, SQL permissions and migration evidence were
+reused. No completed broad suite, build, migration or infrastructure audit was
+repeated. The existing four-file change set remains uncommitted; README and this
+plan now include the integration configuration. CI/deployment suppression is
+unchanged; no deployment, DNS change, public indexing, commit or push occurred.
+
+Evidence: `%LOCALAPPDATA%/learnTM/prelaunch/app-integration-20261203/` contains
+`platform-state.json`, `desired-settings.json` (references/non-secret settings),
+`desired-auth.json`, before/after web/auth snapshots, `ledger-checkpoint.json`,
+`media-integration.json`, `keyvault-reference-status.json`,
+`configuration-verification.json`, `boundary-verification.json` and final
+`integration-report.json`. These are
+protected operator evidence; secret values/tokens are not recorded. Completed
+configuration does not close the separate deployment, recovery, privacy or launch
+gates listed below.
+
+#### Remaining integration sequence - current resume point
 
 1. Reconfirm tenant/subscription, resource/SKU availability and final recurring
    estimate. Review Azure/Resend/Maps processor terms and data locations. Record
    RPO/RTO, owner/deputy, canonical origin, launch mode and monitoring coverage.
-   Securely inventory **Neon and Vercel Blob**, with read-only exports and object
-   hashes/references, plus any remote deletion receipts/history. Public 404s and
-   zero local media rows do not establish that remote stores are empty. Resolve
-   remote-only data and holds before final transfer or any destructive operation.
+   The owner has confirmed authoritative local sources and no additional external
+   deletion history; no additional Neon/Vercel reconciliation is required for this
+   integration. Do not infer that remote resources can be deleted: retain them and
+   existing recovery artifacts until separately approved retirement.
 2. Reuse existing resources; do not repeat provisioning. Use the final local stack
    qualification and exact artifact references above when selecting the next release. Retain operator-only web/SCM
    ingress, noindex, disabled mail and false privacy attestations. Apply scoped
    locks only after prerequisites and separate approval; do not attach public DNS.
 3. Preserve verified identity, scoped RBAC, subnet ACLs and service endpoints.
-   Qualify actual SQL, Blob, Key Vault, DNS and outbound access. Keep Allow Azure
+   Reuse resolved Key Vault-reference and operator Blob integration evidence;
+   qualify actual application SQL, Blob, DNS and outbound access after deployment.
+   Keep Allow Azure
    services disabled; plan temporary operator cleanup and independent SCM isolation
-   before public ingress. Resolve migration-secret isolation: vault-wide app
-   Secrets User access must not expose migration credentials.
-4. Provision and qualify separate least-privilege contained SQL principals
-   `learntm_runtime` and `learntm_migrator` under separate approval. Keep migration
-   credentials inaccessible to the app and runtime free of migration/admin rights.
-   Configure Key Vault references and the README's runtime settings, including
+   before public ingress. Migration-secret isolation is now established through
+   the separate operator vault; preserve its owner-only access boundaries.
+4. Reuse the completed SQL identity provisioning, exact grant comparison and
+   migration-user sign-in above. Qualify live App Service runtime Managed Identity
+   authentication/token renewal during approved deployment qualification, without
+   redoing completed SQL-role tests. Keep migration credentials inaccessible to
+   the app and runtime free of migration/admin rights. Passwordless runtime SQL,
+   Key Vault references and required non-secret settings are now saved; retain
    validated encrypted SQL transport (`encrypt=true`, no trusted-certificate
    bypass), an initial SQL `connectionLimit=5`, appropriate measured timeouts,
    `SITE_URL` for the temporary test origin **at both build and runtime**, separate media/privacy accounts,
    store identity/current independent minimum-generation checkpoint,
    `PRIVACY_LOCAL_BACKUPS=false` and the durable private directory. Never set
    verification flags merely to make startup or collection pass.
-5. Rehearse an **Azure SQL-compatible schema/data transfer** into an isolated
-   target. Native SQL Server `.bak` files cannot be restored directly to Azure
-   SQL Database. Validate all seven migrations, source collation/defaults,
-   constraints, IDs, publication/draft pointers, four articles/eight revisions,
-   one book/seven pages, users and media references; compare full protected
-   records/hashes. No reset, seed, destructive PostgreSQL-to-SQL assumption or
-   blind migration-history marking. Use a separately privileged transfer tool,
-   check its compatibility report, and prove an idempotent reconciliation recipe.
-6. Import the **complete reconciled current** erasure history through the
-   operator-only provisioner. Empty initialization requires the explicit
-   prior-history-review argument. Run it outside the release from the approved
+5. Reuse the completed BACPAC rehearsal, actual Azure import and integrity
+   comparison above; do not repeat import, replay historical migrations, reset,
+   seed or mark migration history. Before eventual cutover, account for any
+   subsequent local writes and remote-only data from step 1 through an explicitly
+   approved reconciliation plan; the captured source is not an ongoing sync.
+   Preserve encrypted recovery evidence and qualify recovery under step 10.
+6. Reuse the completed authoritative ledger import and independent checkpoint
+   above; do not initialize or overwrite it again. Future reconciliation must use
+   the operator-only provisioner outside the release from the approved
    operator checkout, with explicit `--azure-cli-operator` authentication to the
    correct tenant/subscription and a scoped data role, or from an authorized
    managed-identity runner. Runtime clients never fall back to CLI credentials.
@@ -916,8 +1192,9 @@ history or overwrite original data with a fixture or stale backup.
    build time, while upload origin checks use runtime `SITE_URL`. Match both.
    Qualify the final production-origin artifact again after any staging fixes;
    do not assume an environment-only change rewrites static metadata.
-8. Configure App Service Authentication for the approved single Entra tenant,
-   owner/deputy object allowlist and MFA. Preserve public anonymous reading while
+8. Reuse the configured single-tenant Easy Auth and owner-only enterprise-app
+   assignment. Verify effective MFA under owner-confirmed Security defaults.
+   Preserve public anonymous reading while
    the app gates every admin page/API/Server Action. Prove caller identity-header
    stripping, direct-origin/SCM bypass denial, unapproved tenant/user denial,
    application login, cookies and proxy/origin behavior before setting
@@ -958,5 +1235,7 @@ history or overwrite original data with a fixture or stale backup.
 
 Provider documentation defines the referenced behavior; later availability,
 prices and configuration changes require revalidation. Initial provisioning and
-configuration inspection are complete; remaining integration and runtime
-qualification above have not been completed.
+configuration inspection, the Azure Node 24 selection, production SQL import and
+local SQL-role qualification, hybrid SQL provisioning and operator-vault custody
+and pre-deployment application configuration are complete. Outstanding cloud
+runtime qualification remain as listed above; production remains **NO-GO**.
