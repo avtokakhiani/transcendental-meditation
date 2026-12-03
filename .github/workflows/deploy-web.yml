@@ -41,7 +41,7 @@ jobs:
       - run: pnpm lint
 
       - name: Run safe application regressions without working data
-        run: pnpm --filter @tm/web exec tsx --test tests/article-document.test.ts tests/article-renderer.test.ts tests/corporate-inquiries.test.ts tests/privacy-launch-gate.test.ts tests/meeting-registration-disabled.test.ts tests/privacy-packaging.test.ts tests/privacy-recovery.test.ts tests/privacy-provision-azure.test.ts
+        run: pnpm --filter @tm/web exec tsx --test tests/article-document.test.ts tests/article-renderer.test.ts tests/corporate-inquiries.test.ts tests/privacy-launch-gate.test.ts tests/meeting-registration-disabled.test.ts tests/privacy-packaging.test.ts tests/privacy-recovery.test.ts tests/privacy-provision-azure.test.ts tests/dependency-health.test.ts
 
       - name: Prepare isolated build inputs
         run: |

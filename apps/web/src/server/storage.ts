@@ -23,6 +23,12 @@ function getClient(): BlobServiceClient {
   return cachedClient;
 }
 
+/** Read-only dependency probe; never provisions a container or changes media. */
+export async function verifyMediaContainer(): Promise<void> {
+  const properties = await getClient().getContainerClient(env.AZURE_STORAGE_CONTAINER).getProperties();
+  if (properties.blobPublicAccess) throw new Error('Media container must remain private');
+}
+
 async function getContainer() {
   const container = getClient().getContainerClient(env.AZURE_STORAGE_CONTAINER);
   // Private even though the images are public: everything is served through /api/media so the

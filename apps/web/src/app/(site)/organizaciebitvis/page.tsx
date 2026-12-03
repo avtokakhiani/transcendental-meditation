@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { corporate as copy } from '@/content/corporate';
+import { productionPrivacyBlocked } from '@/lib/privacy-retention';
 import { CorporateForm } from './corporate-form';
 import styles from './corporate.module.css';
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function CorporatePage() {
+  const collectionAvailable = !productionPrivacyBlocked();
   return (
     <div className={styles.page}>
       <section aria-labelledby="corporate-heading" className={styles.hero}>
@@ -68,12 +70,12 @@ export default function CorporatePage() {
       </section>
 
       <div className={styles.contactBackground}>
-        <section id="corporate-contact" aria-labelledby="corporate-contact-heading" className={`${styles.section} ${styles.contact}`}>
+        <section id="corporate-contact" aria-labelledby="corporate-contact-heading" data-collection-state={collectionAvailable ? 'available' : 'unavailable'} className={`${styles.section} ${styles.contact}`}>
           <div>
             <h2 id="corporate-contact-heading">{copy.form.heading}</h2>
-            <div className={styles.body}>{copy.form.description.map(text => <p key={text}>{text}</p>)}</div>
+            <div className={styles.body}>{(collectionAvailable ? copy.form.description : copy.form.description.slice(0, 1)).map(text => <p key={text}>{text}</p>)}</div>
           </div>
-          <CorporateForm />
+          {collectionAvailable ? <CorporateForm /> : <p role="status">მოთხოვნების ონლაინ გაგზავნა დროებით მიუწვდომელია.</p>}
         </section>
       </div>
     </div>

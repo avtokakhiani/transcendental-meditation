@@ -18,10 +18,11 @@ authoritative privacy ledger and owner-only Easy Auth configuration are now save
 The restricted staging release is deployed. Live Managed Identity SQL/Blob,
 privacy-ledger access, pool reconnection and deployed-file integrity passed;
 owner/MFA and the observed administrator-session checks passed. Natural token
-renewal, final administrator acceptance and the managed-runtime security decision
-remain open. Evidence and remaining tasks are recorded below.
+renewal and the managed-runtime security decision remain open. The final
+"Shortest public-reading launch path" checkpoint below governs current work;
+historical collection/editor checklists are not blanket public-reading gates.
 
-## 1. Current assessment
+## 1. Original assessment and historical remediation
 
 **NO-GO in the present state.** The website and article system work locally, but production security, packaging, privacy operations, infrastructure and collection workflows have open gates. Compilation and a locally functioning page do not close those gates.
 
@@ -571,9 +572,10 @@ proposal; vault retention cannot be changed after creation as a routine setting.
   access tracking. Bounded historical retention and demonstrated expiry remain
   mandatory before collection; deferral does not approve indefinite history.
 
-#### Resource lock decision - no locks created
+#### Resource lock decision - 1 December planning baseline
 
-Plan resource-level **CanNotDelete** only:
+Plan resource-level **CanNotDelete** only (the three scoped locks were later
+implemented in the 3 December mandatory-acceptance checkpoint below):
 
 | Resource | Planned lock | Timing |
 | --- | --- | --- |
@@ -1275,120 +1277,379 @@ unexercised cases. Keep the flag false until final acceptance. The remaining
 launch/privacy/recovery gates below remain applicable; this restricted deployment
 does not authorize production promotion.
 
-#### Remaining integration sequence - current resume point
+#### Mandatory acceptance progress - 3 December 2026
 
-1. Reconfirm tenant/subscription, resource/SKU availability and final recurring
-   estimate. Review Azure/Resend/Maps processor terms and data locations. Record
-   RPO/RTO, owner/deputy, canonical origin, launch mode and monitoring coverage.
-   The owner has confirmed authoritative local sources and no additional external
-   deletion history; no additional Neon/Vercel reconciliation is required for this
-   integration. Do not infer that remote resources can be deleted: retain them and
-   existing recovery artifacts until separately approved retirement.
-2. Reuse existing resources; do not repeat provisioning. Use the final local stack
-   qualification and exact artifact references above when selecting the next release. Retain operator-only web/SCM
-   ingress, noindex, disabled mail and false privacy attestations. Apply scoped
-   locks only after prerequisites and separate approval; do not attach public DNS.
-3. Preserve verified identity, scoped RBAC, subnet ACLs and service endpoints.
-   Reuse resolved Key Vault-reference and the completed live Managed Identity
-   SQL/Blob/ledger connectivity evidence above; do not repeat those probes.
-   Keep Allow Azure
-   services disabled; plan temporary operator cleanup and independent SCM isolation
-   before public ingress. Migration-secret isolation is now established through
-   the separate operator vault; preserve its owner-only access boundaries.
-4. Reuse the completed SQL identity provisioning, exact grant comparison and
-   migration-user sign-in above. Runtime authentication and pool reconnection
-   passed; retrieve the pending natural post-expiry renewal observation above,
-   without redoing completed SQL-role tests. Keep migration credentials
-   inaccessible to the app and runtime free of migration/admin rights. Passwordless runtime SQL,
-   Key Vault references and required non-secret settings are now saved; retain
-   validated encrypted SQL transport (`encrypt=true`, no trusted-certificate
-   bypass), an initial SQL `connectionLimit=5`, appropriate measured timeouts,
-   `SITE_URL` for the temporary test origin **at both build and runtime**, separate media/privacy accounts,
-   store identity/current independent minimum-generation checkpoint,
-   `PRIVACY_LOCAL_BACKUPS=false` and the durable private directory. Never set
-   verification flags merely to make startup or collection pass.
-5. Reuse the completed BACPAC rehearsal, actual Azure import and integrity
-   comparison above; do not repeat import, replay historical migrations, reset,
-   seed or mark migration history. Before eventual cutover, account for any
-   subsequent local writes and remote-only data from step 1 through an explicitly
-   approved reconciliation plan; the captured source is not an ongoing sync.
-   Preserve encrypted recovery evidence and qualify recovery under step 10.
-6. Reuse the completed authoritative ledger import and independent checkpoint
-   above; do not initialize or overwrite it again. Future reconciliation must use
-   the operator-only provisioner outside the release from the approved
-   operator checkout, with explicit `--azure-cli-operator` authentication to the
-   correct tenant/subscription and a scoped data role, or from an authorized
-   managed-identity runner. Runtime clients never fall back to CLI credentials.
-   Use `--verify-only` to retain ID/generation/
-   hash/count evidence outside SQL/media/release backups. Test missing, corrupt,
-   stale-checkpoint, RBAC-denied and accidentally public-container cases.
-   Establish independent encrypted recovery and freshness/checkpoint custody
-   before choosing historical expiry. No lifecycle policies, disabled review
-   policies or disposable Storage accounts now. Qualify candidate 30-day backup/
-   90-day log periods, soft-delete delays and actual expiry under a later approved
-   policy. Retain SQL LRS; reconsider GRS during migration/recovery planning.
-   Never restore an old ledger alongside SQL/media without current reconciliation.
-7. Reuse the completed protected restricted-staging deployment of the verified
-   **[ZIP](https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package)**, with cloud build automation disabled
-   (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`, `ENABLE_ORYX_BUILD=false`). Initially
-   use extracted ZIP deployment with `WEBSITE_RUN_FROM_PACKAGE` unset so Next's
-   image/cache path is writable. Keep private state outside the release. A future
-   read-only package mount needs a separately tested writable-cache adaptation.
-   B1 promotion uses an operator-controlled maintenance/restart window and
-   retains the prior verified artifact; it does not assume staging slots.
-   The older locally qualified ZIP uses the existing production origin
-   `https://www.learntm.ge`; the new deployed artifact is separately qualified for
-   the Azure test hostname. Static canonical metadata is baked at build time,
-   while upload origin checks use runtime `SITE_URL`. Preserve their match.
-   Qualify the final production-origin artifact again after any staging fixes;
-   do not assume an environment-only change rewrites static metadata.
-8. Reuse the configured single-tenant Easy Auth and owner-only enterprise-app
-   assignment and completed owner/MFA evidence under confirmed Security defaults.
-   Preserve public anonymous reading while
-   the app gates every admin page/API/Server Action. Prove caller identity-header
-   stripping, direct-origin/SCM bypass denial and unapproved tenant/user denial
-   before final `AZURE_ADMIN_AUTH_VERIFIED=true` acceptance; distinguish live
-   negative attempts from configuration evidence as above. Reuse the successful
-   application login, cookie and proxy/origin checks. The sole existing imported
-   active administrator password is now rotated into operator-vault custody;
-   editorial/audit identity references are preserved.
-9. Reuse completed temporary-origin route, image, canonical/noindex, live SQL,
-   container read/write/delete, ledger, administrator-boundary, blocked-collection
-   and restart evidence. Retain prior unchanged UI/responsive qualification.
-   End-to-end production media-editor writes were not exercised; use a separately
-   controlled synthetic-fixture/cleanup plan if required before promotion rather
-   than changing original editorial data. Complete remaining cache/integration
-   evidence only where it is not already qualified.
-   Qualify Basic against a recorded initial envelope of 10 concurrent public
-   readers plus one editor for 30 minutes: zero failed/incorrect content or lost
-   writes, no sustained worker/session pressure or DTU saturation, and owner-
-   accepted latency. Monitor memory/CPU/storage/connection peaks. If it fails,
-   test S0 and reassess cost; neither local Docker timings nor a single successful
-   request qualify Basic. Confirm outbound TLS/identity/key-rotation behavior.
-10. Rehearse actual Azure PITR/transfer, matching media recovery, fresh-process
-    restart and **current independent ledger replay before serving recovered
-    records or sending mail**. Demonstrate erased/restricted data remains absent,
-    receipt tasks remain pending until provider deletion, operator/deputy key
-    retrieval and out-of-band stale-backup/failed-job alerts. Measure RPO/RTO.
-11. After separately approved mail/DNS configuration, verify Resend SPF/DKIM/DMARC,
-    monitored delivery/receipts/failure/manual retry and rights/incident handling
-    with synthetic records. Complete F01 historical-exposure review, F08/Maps/
-    qualified approvals and F11/F14 evidence. Keep meetings source-disabled.
-    Corporate collection remains blocked until all actual prerequisites and
-    explicit owner approval are recorded.
-12. Stop for owner review of the reconciled data, exact release, staging evidence,
-    costs, rollback and launch checklist. A later authorization is required for
-    production promotion, DNS/TLS cutover and indexing decisions. Retain the
-    existing Vercel/Neon resources and their recovery exports through that review.
-    This release intentionally builds public `noindex, nofollow` headers. Next's
-    configured headers are build-time configuration; an approved indexable
-    release requires a verified rebuild and served-header checks, not just a
-    runtime setting change. Production corporate privacy gates remain separate
-    mandatory evidence even if the later release is public-read-only.
+This checkpoint supersedes blanket "all items unchecked" statements in the older
+F08/F11 checklists. Evidence is scoped to the current restricted deployment;
+public launch remains **NO-GO**. No application restart, deployment, DNS change,
+ingress relaxation, indexing change, dependency upgrade or verification-flag
+change was made. The natural-expiry observer remains undisturbed.
 
-Provider documentation defines the referenced behavior; later availability,
-prices and configuration changes require revalidation. Initial provisioning and
-configuration inspection, the Azure Node 24 selection, production SQL import and
-local SQL-role qualification, hybrid SQL provisioning and operator-vault custody
-and pre-deployment application configuration are complete. Outstanding cloud
-runtime qualification remain as listed above; production remains **NO-GO**.
+Protected evidence: `%LOCALAPPDATA%/learnTM/prelaunch/launch-acceptance-20261203/`.
+Reuse the previous staging release, CI, browser, SQL permissions, media and
+restart evidence; do not rerun successful qualification.
+
+**Recovery completed for the current data set.** The owner approved initial
+**24-hour RPO / 24-hour RTO**, the existing budget recipient for operational
+alerts, and one temporary Basic/LRS PITR database. Azure restored
+`learntm-pitr-qualification-20261203` from **12:02:17 UTC**. The copied runtime
+and migrator users were removed from the disposable database; the application
+was never pointed at it. Exact schema/full-precision data comparison, DBCC
+CHECKDB/CHECKCONSTRAINTS and a fresh-process Prisma 7.10.1 reader passed.
+Recovery verification finished in approximately **11 minutes**, with a requested
+recovery point two minutes before the restore request. These are exercise
+measurements, not a regional-disaster or continuous-service SLA.
+
+The current production/recovered inventory is **15 tables, 53 records and seven
+migration entries**. The increase from the imported 52 records is one ordinary
+`privacy_audit` administration-view entry at **11:34:19 UTC**, during the prior
+owner verification window; its creation matches the existing privacy-page access
+logging code. All captured records were preserved. The approved administrator
+password reset/login metadata and this additional audit must survive any later
+local-to-production reconciliation. Production was read only for this exercise.
+The temporary database was deleted and its absence verified; `learntm` remains
+Online, Basic/LRS. See `pitr-attempt.json`, `pitr-first-check.json`,
+`pitr-verification.json`, `recovered-reader.json`, `audit-delta.json` and
+`pitr-cleanup.json`. An initial hard-coded 52-row harness assertion was corrected
+to compare the current source with the restored copy; it was not a recovery
+data mismatch.
+
+There are **zero active uploaded media objects**, so there were no production
+media bytes to recover; prior successful synthetic byte/metadata recovery is
+reused. The independently current ledger remains store
+`db3e00d9-0d56-4c55-9add-5fce3d58a061`, generation **0**, **0 erasures**.
+Its encrypted checkpoint was authenticated before the recovered reader ran;
+empty replay requires no mutations. Existing nonempty erasure/receipt replay
+tests are reused; no new synthetic personal records were introduced.
+
+The **existing**, unrotated LTMB1 backup key is now held in owner-only
+`kv-learntm-ops/learntm-recovery-backup-key`. Vault readback authenticated the
+retained encrypted BACPAC without writing plaintext. App identity has no operator
+vault role; no key was copied into the application vault/settings/release.
+The previously confirmed independent Microsoft/Gmail account-recovery arrangement
+is reused; this is not a newly exercised lost-device/deputy drill. Existing DPAPI
+custody and all older recovery artifacts remain retained. Fresh protected files:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `current-recovered-records.enc` | `fd9ccbadc2a7889afe4548e3efd8a0aefa30dcbade599a42958802005ca1f4f3` |
+| `current-independent-ledger.enc` | `d38029b02d082b12316c2fd9e64c425692a23294ba2894f6abb3f26de0667ffe` |
+
+The ledger envelope's byte checksum is distinct from its embedded entries
+checksum (`44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a`).
+Retain key versions while their associated archives remain recoverable.
+
+**Resource locks completed.** Removed the two temporary account-wide operator
+Blob Data Contributor assignments. The owner now has container-scoped **Storage
+Blob Data Reader** on `media` and `privacy-state` for routine independent review;
+recovery writes require deliberate temporary elevation. App container-scoped
+Contributor permissions and operational vault roles are preserved. Verified
+resource-scoped **CanNotDelete** locks:
+
+| Resource | Lock |
+| --- | --- |
+| `stlearntmmedia` | `protect-stlearntmmedia` |
+| `stlearntmstate` | `protect-stlearntmstate` |
+| `kv-learntm-prod` | `protect-kv-learntm-prod` |
+
+SQL, App Service/plan and VNet locks remain deferred. No subscription/RG lock or
+additional operator-vault lock was introduced. These locks protect ARM resources,
+not Blob bytes, SQL rows or vault secret values. Scoped role/diagnostic removal
+may require controlled unlock/relock. See `locks-and-cleanup.json` and
+`owner-readonly-operations.json`. For an approved maintenance operation, use
+`az lock delete --ids <exact lock resource ID>`, perform only the reviewed child
+change, then recreate the same lock with
+`az lock create --name <same lock name> --lock-type CanNotDelete --resource <same resource ID>`
+and verify using `az lock list --resource <same resource ID>`.
+[Microsoft documents the control-plane scope and child-resource limitations](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources).
+
+**Platform monitoring and email delivery verified; dependency health pending.** Registered
+the required Microsoft.Insights provider. Created only the existing-recipient
+action group `learntm-ops-owner`, six single-series metric alerts and three
+activity alerts; no workspace, monitoring agent, automation service or new compute:
+
+- HTTP 5xx total > 0 over 5 minutes.
+- SQL average DTU > 85% over 15 minutes; SQL storage > 85% over 5 minutes.
+- Plan average CPU or memory > 85%, each independently over 15 minutes.
+- SQL native availability below 100% over 5 minutes.
+- Platform Resource Health degraded/unavailable/unknown for app, SQL and plan.
+- Azure Service Health incident/security notifications, independent of the app.
+- SQL recovery-policy changes or production database deletion notifications.
+
+All rules are enabled with the owner action group and no automatic restart,
+scaling or remediation. Six metric alerts may incur small recurring Azure
+Monitor charges; the budget was not changed. These rules do not establish
+independent HTTP availability, late-backup, private-ledger or retention-job
+failure coverage. Both REST and CLI notification tests returned **"There are no
+valid receivers in the request"** despite the saved receiver being Enabled.
+The owner's initial Portal test also failed with receiver status Unknown. Current
+[Microsoft documentation](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups)
+requires OTP verification for new email receivers before alert/test delivery;
+Enabled is not verification evidence. The owner completed email verification;
+the subsequent Portal static-threshold test returned **Success**, and both the
+action-group confirmation and sample metric-alert emails were received. The
+recipient and other settings were unchanged. This resolves the notification
+blocker: the missing receiver verification was the cause, rather than an
+established Azure test-service outage. Do not repeat this successful check.
+The subscription Service Health event query returned no reported incidents;
+that does not rule out an unreported notification-service problem. The inspected
+Action Group API exposes Enabled but no usable OTP-verification result.
+Do not repeat identical failing tests or create a replacement action group.
+See `monitoring.json`, `automated-monitoring.json` and
+`notification-investigation.json`.
+
+The owner explicitly **cannot commit to daily manual infrastructure checks**;
+no such commitment is accepted. Owner-only incident response, the 24-hour RPO/RTO
+objectives and protected-evidence review on 30 December are confirmed. Platform
+alerts automate the supported availability/capacity/policy/incident conditions.
+Native metrics do not prove an application HTTP response with no incoming
+traffic, private-ledger validity or the latest recoverable SQL PITR timestamp.
+At that checkpoint there was no technical health endpoint or configured Health
+Check; `/health` is a public content page, not a diagnostic endpoint. The minimal
+local `/api/health` preparation is recorded below; it is not deployed yet.
+
+Minimal follow-up after the observer: deploy the prepared read-only, bounded
+health endpoint checking SQL and private Blob/ledger identity/integrity/checkpoint,
+with only generic healthy/unhealthy responses and no-store HTTP responses. An
+active collection/retention-maintenance heartbeat is deferred with collection;
+it is not a public-reading dependency. Use the
+existing App Service's native Health Check plus a metric alert, preserving ingress
+and secret isolation; no separate monitoring compute is necessary for this first
+step. [Health Check configuration restarts the app](https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check),
+so it must not be enabled during the observer. Native health monitoring supports
+this single instance; it is not independent end-to-end internet/DNS monitoring.
+SQL backup policy/availability monitoring and today's fresh PITR exercise do not
+prove future backup-age freshness. Exact automated latest-PITR-age evidence is
+not provided by the inspected native metrics. Microsoft's
+[`sys.dm_database_backups` permission requirements](https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-database-backups-azure-sql-database)
+explain the remaining boundary: Basic requires the server/Entra administrator or
+`##MS_ServerStateReader##` server role to read backup metadata. Do not grant that
+role to the application/migrator, store the interactive owner's credentials in a
+job, or change schema merely to bypass this boundary. The owner decision below
+selects provider-managed backup monitoring plus periodic controlled recovery
+evidence rather than a separate privileged monitoring arrangement.
+No new daily PITR database/export job or daily operator
+checklist is implied. New administrative monitoring resources/roles are not
+silently authorized by the runtime health-endpoint recommendation.
+The owner explicitly **accepted provider-managed backup monitoring** using the
+configured provider/availability/policy alerts, today's restore/fresh-backup
+evidence and the **30 December 2026 recovery review**, with the disclosed absence
+of independent backup-age polling. This is the accepted initial-launch monitoring
+arrangement; a separate privileged backup monitor is not a public-launch blocker.
+Do not create a new monitoring identity, broaden runtime grants or introduce a
+daily manual review requirement. Preserve this limitation for review on that date.
+Read-only backup metadata through the existing Entra owner session confirmed
+retained full/differential/log backups and a latest log finish at **12:25:56 UTC**
+on 3 December (`backup-metadata.json`, captured at 12:30 UTC). This establishes
+current freshness, not an unattended monitoring service. Qualified runtime and
+migration permissions are unchanged.
+
+**External boundaries.** SCM-container egress **4.251.150.124** received an actual
+main-site **403** with Azure's forbidden-IP header. This closes the main-site
+non-allowlisted-source attempt without opening ingress. Azure main/SCM containers
+received SCM authentication denial (401); this is not independent SCM ingress
+proof. The owner then completed Microsoft MFA over mobile data and **reached the
+Kudu Dashboard**: the inherited SCM policy did not enforce the expected external
+boundary. The owner authorized a narrowly scoped correction. Only the three
+SCM-specific web settings were changed: explicit allow for existing operator IP
+`37.232.98.230/32`, deny all others/default Deny, and inheritance disabled. Main
+ingress and every unrelated web setting were compared unchanged. Authenticated
+operator SCM VFS access still passes. The observer's PID **1957**, process start
+ticks and instance ID are identical before/after; no app restart occurred.
+The server normalized the deny-rule description; its IP/action/priority match.
+The owner then completed the fresh authenticated mobile-data retest: **HTTP 403
+Forbidden; Kudu blocked**. Independent SCM ingress verification is **passed**;
+do not repeat it. The platform-internal reason inherited policy failed is not established;
+do not label it a proven Microsoft defect. See `scm-before.json`, `scm-after.json`,
+`scm-correction.json` and `observer-before-scm.json`/`observer-after-scm.json`.
+The previously failing main-container-to-SCM request now receives **403** with
+forbidden source **4.251.150.124** (`external-main-after-scm.json`), rather than
+the previous 401. This is new live ingress-denial evidence after the correction;
+the separate authenticated mobile-browser evidence above completes that boundary.
+Existing owner/MFA,
+unassigned Managed Identity token refusal, forged identity/unsigned-token,
+cookie-only and anonymous denial evidence is reused. A Microsoft-signed ARM
+token also obtained no administrator page (307 to login while the gate was
+closed); this does not replace an authenticated wrong-tenant test. The owner has
+no second Microsoft account; no extra account, guest or identity resource was
+created. Do not describe an unperformed second-human/foreign-tenant sign-in as
+passed. See `external-source-result.json`, `external-main.json` and
+`signed-negative.json`.
+
+**Retention boundaries retained.** SQL seven-day PITR is now supported by an
+actual restore. Both Blob accounts retain versioning and seven-day Blob/container
+soft delete; no lifecycle rule, historical deletion or disposable Storage
+account was created. Current state contains the authoritative ledger plus normal
+maintenance logs, not just the ledger. Existing application pruning is 90 days
+for operational/audit records; it does not expire retained Blob versions. Azure
+Activity Log has [90-day provider retention](https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log);
+application HTTP logging/diagnostic
+exports remain disabled. Platform/container/deployment-log effective retention
+and an alert on failed private maintenance remain unqualified. No 90-day physical
+cloud-expiry claim or privacy-log attestation is made. Protected historical
+exports/evidence remain due for the existing **30 December 2026** owner review;
+this is a review date, not automatic deletion approval. Collection-specific
+bounded version/mailbox/provider expiry remains mandatory before collection,
+not grounds to create speculative lifecycle policies now.
+
+#### Shortest public-reading launch path - 3 December 2026
+
+This checkpoint supersedes the previous five-gate list and older blanket F08/F11
+launch checklist. The owner explicitly directs initial public browsing while
+meetings, corporate inquiries, participant mail and other unfinished collection
+remain unavailable. Preserve their implementation. Keep
+`AZURE_ADMIN_AUTH_VERIFIED=false`, all six privacy attestations false, meetings
+source-disabled, mail unconfigured and indexing disabled. Public reading does
+not require enabling administrator editing.
+
+**Owner decisions resolved in one consolidated request.** The owner confirms
+Avtandil Kakhiani, `info@learntm.ge` and `+995 511 30 89 39` are correct; the phone
+is active. Keep all published details unchanged. The owner will configure the
+mailbox separately before active promotion; mailbox activation is not a launch
+gate and no temporary contact text is requested. The owner confirms no local
+release ZIP/build folder has knowingly been uploaded, shared or distributed
+off the computer. Close F01's outstanding distribution decision on that explicit
+attestation plus already qualified packaging controls. This does not recover
+the unavailable old manifest or assert forensic proof of no exposure; no
+unrelated credential rotation is justified by this evidence.
+
+**Maps retained as approved.** No iframe, automatic loading, layout or contact
+details changed. Existing privacy-notice section 10 already describes automatic
+Google Maps loading, possible IP/technical-data disclosure and Google's cookies
+or similar technologies; sections 7-8 describe providers/international processing.
+The notice accurately describes this integration. Google documents its
+[cookie purposes](https://policies.google.com/technologies/cookies) and
+[privacy practices](https://policies.google.com/privacy).
+Owner approval is not visitor consent. The current Georgian
+[Personal Data Protection Law](https://www.matsne.gov.ge/en/document/view/5827307),
+articles 5, 24 and 37, requires a justified lawful basis, transparency and lawful
+international transfers; consent is one basis, not a universal requirement for
+every embed. This check does not legally establish legitimate interests or
+transfer safeguards merely because a notice exists. Where consent is the
+applicable basis, obtain it before processing. Nonessential cookies/storage
+also require prior consent where applicable law requires it. Google's
+[EU user consent policy](https://www.google.com/about/company/user-consent-policy/)
+is conditional on product/agreement applicability and covers EEA/UK/Swiss users.
+No blanket Georgian map-consent requirement is established by this targeted
+check; no blanket exemption is claimed either. A notice or owner approval alone
+cannot satisfy any applicable visitor-consent requirement. No advertising or
+analytics was added, and no speculative consent-platform project is introduced.
+
+**Minimal local implementation, not a deployed release:**
+
+- Corporate page respects the existing production privacy gate: when blocked,
+  show an unavailable notice rather than inviting visitors to complete a form
+  the qualified API rejects before reading personal data. The form and normal
+  local development remain available. This static page is determined at build;
+  later collection activation needs a reviewed rebuild, not changing flags alone.
+- New `/api/health` performs only `SELECT 1`, private media-container properties
+  and existing ledger-reader identity/checksum/minimum-generation checks. It
+  never provisions storage, initializes/prunes a ledger or writes SQL. Generic
+  200/503 JSON exposes no diagnostic details. Responses are no-store; a five-second
+  in-process cache/coalescing and ten-second response deadline bound probe load.
+  Timed-out SDK operations stay coalesced until settlement. Existing TLS,
+  identity, driver timeouts, pooling and permissions are unchanged.
+- Three focused dependency-health tests were added to the verification-only CI
+  allowlist; no dependency, deployment, migration or Vercel change.
+- Directly affected verification: **3/3 new tests passed**, web TypeScript and
+  changed-file ESLint passed. Running host development served the updated
+  corporate collection-state markup (HTTP 200), and `/api/health` returned
+  HTTP 200, `{"status":"ok"}`, `Cache-Control: no-store, max-age=0`.
+  Production-mode UI/build and live Azure health are not claimed yet.
+
+New preparation evidence (owner/SYSTEM-only, outside Git):
+`%LOCALAPPDATA%/learnTM/prelaunch/readonly-launch-20261203/preparation-report.json`.
+It references reused qualification evidence and hashes the seven prepared files.
+The local `.env` and all seven historical migration hashes match the captured
+source inventory. No SQL/media/privacy write, Azure change or new artifact was
+performed. `git diff --check` passed. The deployed ZIP remains unchanged at
+SHA-256 `0fac4e10028f0eeafb014d92cddeeb82ad1b42b80c0c639a6a6ae5c7cab2f465`;
+new local source is not represented as deployed or production-qualified.
+
+**Only remaining public-launch gates, in completion order:**
+
+1. **Existing runtime acceptance.** After **4 December, 15:42:55 Asia/Tbilisi**,
+   retrieve terminal evidence from the existing natural token-renewal observer,
+   then remove only its four owned files. It is still waiting, not passed.
+   As clarified after this checkpoint, post-expiry observation is additional
+   confirmation, not an absolute technical launch prerequisite: live Managed
+   Identity authentication and pool reconnection already passed, while renewal
+   itself remains unobserved. An explicitly accepted deferral can separate that
+   residual risk from promotion; no such acceptance or observer interruption is
+   inferred here. The existing observer remains running in Azure independently
+   of the owner's computer, which can be shut down normally.
+   Resolve the already identified managed Node 24 security/minimum decision
+   using the announced **9 December** security-release evidence and actual App
+   Service patch availability. Do not restart/duplicate the observer, bundle
+   Node, introduce containers or speculatively upgrade dependencies.
+2. **One final affected release/monitoring window after the observer.** Review
+   the small uncommitted delta and obtain release authorization. Build one Linux
+   standalone ZIP for the approved production origin, with matching build/runtime
+   `SITE_URL`. Reuse the qualified build environment and completed route/browser/
+   SQL/recovery evidence. Check only changed collection UI, health response and
+   failure behavior, origin/canonical metadata, packaging integrity and startup.
+   Retain ZIP/manifest hashes and rollback artifact. Deploy under restricted
+   ingress; enable native App Service Health Check on `/api/health` and its
+   unhealthy-instance metric alert through the existing verified action group.
+   That configuration restarts the app: never do it during the observer. Confirm
+   the platform probe reaches the route with current Easy Auth/ingress, without
+   broadening access. Reuse verified email receipt. This automates application,
+   SQL/private Blob/ledger failure detection without another monitoring service.
+3. **Explicit controlled promotion approval.** Confirm apex/www routing and the
+   maintenance/rollback window in one concrete promotion request. Check only
+   material content changes since capture; reconcile any new local content
+   deliberately, preserving production admin credential/login metadata, the
+   legitimate privacy-audit addition and ledger. Do not reimport/overwrite SQL.
+   Verify domain ownership, TLS/redirect configuration and current DNS for the
+   proposed cutover. Only after explicit owner approval change necessary main
+   ingress/DNS; preserve independent SCM owner-IP restrictions. Keep noindex and
+   all collection/admin gates. Perform one external HTTPS/read-only smoke check
+   and confirm native health/alert coverage. A separate external uptime service
+   is useful follow-up, not a prerequisite for this initial launch.
+
+No further owner decision is needed for completed recovery, notification,
+retention or lock arrangements. The next essential request is the single
+concrete promotion authorization after runtime and final release evidence are
+ready; no DNS/public-ingress approval is assumed now.
+
+**Deferred until the feature is enabled:** production editor upload/cleanup
+qualification, final administrator re-enablement acceptance and the historical
+ten-readers-plus-one-editor/30-minute workload scenario. They are not required
+for public reading with administration closed. Reuse anonymous/forged-header/
+token/cookie-only denials and owner/MFA evidence; the unavailable second-human/
+foreign-tenant interactive test remains explicitly unperformed, not passed.
+Do not create accounts or weaken gates to complete it.
+
+Collection-specific prerequisites remain: sender/DNS/mail delivery, corporate
+receipt/retry/rights and external deletion operations, all six privacy
+attestations, nonempty ledger replay/receipt reconciliation and bounded personal
+data/version/export/mailbox retention. Meetings, Calendar and invitations need
+separate approval and qualification. Active collection-maintenance failure and
+freshness monitoring belongs to that future enablement.
+
+**Accepted baseline, not unresolved launch work:** actual PITR within 24-hour
+RPO/RTO, authoritative ledger recovery, owner-only custody/account recovery,
+verified notification receipt, independent SCM 403, scoped CanNotDelete locks,
+seven-day SQL PITR, Blob versioning/seven-day soft delete, provider-managed backup
+monitoring with disclosed absence of independent backup-age polling, owner
+incident response and **30 December 2026** recovery/retention review. No daily
+manual review is accepted. Retain encrypted recovery evidence until review,
+not automatic deletion. Do not enable request-log exports, analytics or new
+collection. Physical Blob-version/log-expiry limitations remain recorded above,
+without falsely setting privacy attestations. A platform-wide retention project
+is deferred; any concrete incident or new processing needs its own response.
+
+**Optional:** GRS/larger tiers without measured need, deputy accounts, slots/new
+Storage, broad locks, external uptime services, analytics, SEO/indexing and
+speculative lifecycle policies. The Azure standalone ZIP contains no Debian OS;
+the patched Docker image's package scan does not establish Azure-managed OS
+patch status. Azure-managed OS/Node patch delivery remains a provider assumption.
+
+No successful historical tests/audits were repeated. The preparation task left
+these changes uncommitted. The owner subsequently authorized review, commit and
+push of the seven files to `reconcile/azure-sql-blob`, followed by verification-only
+CI. This authorization permits no Azure change, deployment, application restart,
+DNS/ingress change or interruption of the observer. Previous details
+remain in Git checkpoint `01fc8b77beb3529dfe9f91ecc53214583ea8c7dc`.
+Public promotion remains **NO-GO** until the three concrete gates above pass;
+disabled-feature and optional checklists do not add blanket gates to this scope.
