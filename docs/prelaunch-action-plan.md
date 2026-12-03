@@ -15,8 +15,11 @@ production SQL identities/grants and the operator-only migration secret are
 provisioned. Owner-only custody and independent account recovery are confirmed.
 Application integration settings, required application Key Vault secrets, the
 authoritative privacy ledger and owner-only Easy Auth configuration are now saved.
-The application code remains undeployed; live Managed Identity, MFA/admin and
-release qualification remain open. Evidence and remaining tasks are recorded below.
+The restricted staging release is deployed. Live Managed Identity SQL/Blob,
+privacy-ledger access, pool reconnection and deployed-file integrity passed;
+owner/MFA and the observed administrator-session checks passed. Natural token
+renewal, final administrator acceptance and the managed-runtime security decision
+remain open. Evidence and remaining tasks are recorded below.
 
 ## 1. Current assessment
 
@@ -1125,6 +1128,153 @@ protected operator evidence; secret values/tokens are not recorded. Completed
 configuration does not close the separate deployment, recovery, privacy or launch
 gates listed below.
 
+#### Restricted staging deployment qualification - 3 December 2026
+
+The four reviewed integration files were committed and pushed to
+`reconcile/azure-sql-blob` as **`99e5f16d6153825943ae20f26f3dd003a8badd03`**.
+[Verification-only CI passed](https://github.com/avtokakhiani/transcendental-meditation/actions/runs/47080367696).
+The workflow has no deployment or migration step; Vercel deployment suppression
+for this branch remains enabled. No merge, DNS change or public-ingress change
+was performed.
+
+The fresh Linux standalone ZIP was deployed through extracted ZIP OneDeploy to
+the existing App Service. Restricted staging URL:
+**https://app-learntm-prod-c8dfhrbhhad6bpha.francecentral-01.azurewebsites.net**.
+Deployment **`8c35f880-9d9c-4028-a17f-e7625e969317`** completed successfully;
+server-side deployment took approximately **265 seconds**. Startup warm-up passed.
+The exact build used the already qualified patched Docker base and Node 24.23.0;
+no dependencies, SQL schema or historical migrations changed.
+
+Protected evidence directory (outside Git):
+`%LOCALAPPDATA%/learnTM/prelaunch/staging-deployment-20261203/`.
+Release: `artifacts/web-release.zip`, **173,280,941 bytes**, SHA-256
+**`0fac4e10028f0eeafb014d92cddeeb82ad1b42b80c0c639a6a6ae5c7cab2f465`**.
+`artifacts/release.manifest.json`, `artifact-verification.json` and
+`live-payload.json` record archive verification and **13,665 deployed files with
+zero hash mismatches**, including modules relocated by Azure's packaging optimizer.
+The standalone ZIP carries application files and native dependencies, **not Debian
+OS packages**. The patched Docker build image does not establish the security
+revision of Azure's managed host/container OS; Microsoft must maintain that layer.
+
+Completed targeted live evidence:
+
+- `http-checks.json`: all **28 public routes** returned 200 with noindex,
+  staging-origin canonical metadata where declared, successful Sharp optimization,
+  blocked corporate collection/meetings, and denied anonymous/forged administrator
+  requests. Its final profile-endpoint assertion failed because `/.auth/me` is
+  unavailable with the original disabled token store; preceding successful checks
+  remain valid and were not repeated.
+- `live-probe.json`: actual system-assigned identity authenticated as
+  `app-learntm-prod-runtime`; existing published SQL records were readable and
+  migration-history access was denied. Pool max 5/min 0, validated TLS and existing
+  timeouts were preserved. Fresh pool connection and physical connection
+  replacement after the 30-second idle timeout passed.
+- The same report records private media/privacy container access, synthetic
+  PUT/GET/DELETE with active fixtures removed, and the authoritative ledger's
+  unchanged store ID, generation **0**, **0 entries** and SHA-256
+  `44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a`.
+  Synthetic Blob versions may remain under the existing seven-day recovery policy.
+- `unapproved-identity.json`: Entra denied the application's Managed Identity a
+  token for the owner-only administrator application (`AADSTS501051`).
+- `auth-continuation.json`: with the owner-approved temporary token store enabled,
+  a forged identity header created no platform session (401), and an unsigned
+  bearer token granted no administrator access (307 to application login).
+  AllowAnonymous intentionally preserves public reading; this redirect is not
+  evidence of successful administrator authentication. Initial diagnostic
+  expectations of 200 for the disabled profile endpoint and 401/403 for the
+  application redirect were harness assumptions, not application regressions.
+- `owner-signin.json`: the owner reached the Azure application login in a regular
+  browser and reviewed the latest Entra sign-in record. Status was **Success**;
+  application and owner object ID matched. It showed **Single-factor
+  authentication**, with **MFA requirement satisfied by claim in the token** and
+  no new authentication events. Record this as accepted existing MFA evidence,
+  not a freshly prompted challenge. [Microsoft documents this distinction](https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-reporting).
+  The temporary automated Edge browser disconnected after callback/profile 200;
+  no crash event or explicit helper close request was found. Its cause remains
+  unresolved; the regular-browser return worked. Console self-XSS protection was
+  preserved, with no bypass or token export.
+- `token-store-restored.json`: the approved temporary token store was restored to
+  **disabled**. `boundaries-verification.json` confirms the original identity,
+  networking, TLS, ingress restrictions and Easy Auth baseline were preserved.
+  Anonymous SCM file access was denied with 401 (`scm-boundary.json`).
+- Controlled restart initially encountered Azure **VNETFailure** at **11:01:06
+  UTC**, before automatic recovery; no network setting was changed. Container
+  warm-up passed in **43 seconds**, and site startup completed at **11:03:49 UTC**.
+  The initial request during that recovery timed out (`restart-http-cold-start.json`).
+  After readiness, root/article/book-page checks passed (`restart-http.json`),
+  and the unchanged persistent ledger was readable (`restart-check.json`).
+
+Actual main application Node is **24.22.3**, distinct from SCM's runtime.
+`node-runtime-review.json` records compatible installed dependency engine ranges,
+no application use of 24.23.0's new APIs, and successful affected runtime checks.
+However, the [December 2 official security pre-announcement](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+announces HIGH-severity Node 24 fixes on or shortly after **9 December 2026**,
+without disclosing application applicability. Both 24.22.3 and 24.23.0 precede
+those fixes. The owner's conditional approval of a lower production minimum
+therefore remains unresolved: do not assert absence of relevant vulnerabilities.
+Retain declared minimum/local/build Node **24.23.0**, Azure managed Node 24 LTS,
+restricted staging and unchanged dependencies; do not bundle Node or introduce a
+custom container. Reassess the security release and Azure availability before
+production acceptance.
+
+**Open acceptance gates:** keep `AZURE_ADMIN_AUTH_VERIFIED=false`. The owner approved
+a temporary restricted verification window, with restoration to false afterward,
+and separately approved a narrowly scoped existing-administrator password reset.
+The reset completed successfully (`admin-reset-result.json`): only the existing
+account's `passwordHash` and `updatedAt` changed, with ID, active state, role and
+editorial relationships preserved. The generated password is held solely in the
+existing owner-only **`kv-learntm-ops/learntm-admin-password`**, inaccessible to the
+application identity; no plaintext credential entered Git, chat, local files or
+logs. No SQL user, schema, grant or historical migration was changed. Normal
+successful application login updates `lastLoginAt` and the normal `updatedAt`
+metadata. These deliberate production authentication changes must be preserved
+when reconciling later local changes or restoring an older capture.
+
+The owner-approved temporary flag window ran from **15:25 to 15:39 Asia/Tbilisi**;
+**`AZURE_ADMIN_AUTH_VERIFIED=false` is restored**. The temporary local restoration
+watchdog was stopped after confirmed restoration. `admin-window-checks.json` and
+`admin-media-boundary.json` record denied anonymous/forged page and upload-API
+requests and cross-origin Server Action rejection (Next's expected 500 before
+action execution), without real credentials. `admin-browser-checks.json` records
+successful owner application login and the existing posts list; cookie
+**HttpOnly/Secure/SameSite=Lax/Path=/**; and denial of `/admin/posts` after Easy
+Auth sign-out while the application cookie remained. The owner then deleted the
+application cookie. No editorial content was created or edited.
+
+`token-store-cleanup.json` and the final metadata-only inspection confirm the
+single encrypted token-cache file created during temporary verification was
+removed without reading its contents. Two empty owned browser temporary
+directories were removed. `cleanup-report.json` records removal of **28** finished
+private helper/report/log files from the App Service. Persistent application
+state, SQL/media/privacy data and all recovery artifacts were preserved, apart
+from the explicitly approved administrator credential/normal login metadata.
+`final-http.json` confirms root 200/noindex and administrator denial after the
+final restoration; both application Key Vault references remain **Resolved**.
+
+Natural post-expiry SQL token renewal is **not yet observed**. A single bounded,
+read-only qualification process (**main-container PID 1957**) is running outside
+the release in `/home/learntm-qualification/`. `renewal-observation.json` confirms
+actual Node **24.22.3**, final administrator flag false, and initial Managed
+Identity SQL connection. Its token expires **4 December 2026 at 15:41:55
+Asia/Tbilisi**; automatic pool reconnection/token replacement is scheduled for
+**15:42:55** (11:42:55 UTC), followed by process exit. Fresh pre-expiry acquisition
+does not prove renewal. Only `observe-renewal.mjs`, `sql-config.mjs`,
+`renewal-launch.json` and `renewal-observation.json` remain for this observation;
+no Azure resource was created. On resume, fetch the result with the protected
+local `scm-transfer.mjs` helper and clean up these four files after terminal
+evidence is retained. Do not rerun completed qualification. An App Service
+recycle can interrupt this temporary process; a waiting report alone is not a
+pass. No application restart is planned while this observation runs.
+
+Final administrator acceptance still needs review of the documented boundary
+evidence and any required external-negative checks: no second human identity,
+foreign-tenant token or non-allowlisted external source was available for a live
+attempt. Owner-only assignment/issuer/ingress configuration, denied application
+identity and anonymous/forged-request evidence are recorded separately from those
+unexercised cases. Keep the flag false until final acceptance. The remaining
+launch/privacy/recovery gates below remain applicable; this restricted deployment
+does not authorize production promotion.
+
 #### Remaining integration sequence - current resume point
 
 1. Reconfirm tenant/subscription, resource/SKU availability and final recurring
@@ -1139,17 +1289,17 @@ gates listed below.
    ingress, noindex, disabled mail and false privacy attestations. Apply scoped
    locks only after prerequisites and separate approval; do not attach public DNS.
 3. Preserve verified identity, scoped RBAC, subnet ACLs and service endpoints.
-   Reuse resolved Key Vault-reference and operator Blob integration evidence;
-   qualify actual application SQL, Blob, DNS and outbound access after deployment.
+   Reuse resolved Key Vault-reference and the completed live Managed Identity
+   SQL/Blob/ledger connectivity evidence above; do not repeat those probes.
    Keep Allow Azure
    services disabled; plan temporary operator cleanup and independent SCM isolation
    before public ingress. Migration-secret isolation is now established through
    the separate operator vault; preserve its owner-only access boundaries.
 4. Reuse the completed SQL identity provisioning, exact grant comparison and
-   migration-user sign-in above. Qualify live App Service runtime Managed Identity
-   authentication/token renewal during approved deployment qualification, without
-   redoing completed SQL-role tests. Keep migration credentials inaccessible to
-   the app and runtime free of migration/admin rights. Passwordless runtime SQL,
+   migration-user sign-in above. Runtime authentication and pool reconnection
+   passed; retrieve the pending natural post-expiry renewal observation above,
+   without redoing completed SQL-role tests. Keep migration credentials
+   inaccessible to the app and runtime free of migration/admin rights. Passwordless runtime SQL,
    Key Vault references and required non-secret settings are now saved; retain
    validated encrypted SQL transport (`encrypt=true`, no trusted-certificate
    bypass), an initial SQL `connectionLimit=5`, appropriate measured timeouts,
@@ -1178,7 +1328,7 @@ gates listed below.
    90-day log periods, soft-delete delays and actual expiry under a later approved
    policy. Retain SQL LRS; reconsider GRS during migration/recovery planning.
    Never restore an old ledger alongside SQL/media without current reconciliation.
-7. Introduce a separately approved protected deployment process for the verified
+7. Reuse the completed protected restricted-staging deployment of the verified
    **[ZIP](https://learn.microsoft.com/en-us/azure/app-service/deploy-run-package)**, with cloud build automation disabled
    (`SCM_DO_BUILD_DURING_DEPLOYMENT=false`, `ENABLE_ORYX_BUILD=false`). Initially
    use extracted ZIP deployment with `WEBSITE_RUN_FROM_PACKAGE` unset so Next's
@@ -1186,26 +1336,29 @@ gates listed below.
    read-only package mount needs a separately tested writable-cache adaptation.
    B1 promotion uses an operator-controlled maintenance/restart window and
    retains the prior verified artifact; it does not assume staging slots.
-   The locally qualified ZIP uses the existing production origin
-   `https://www.learntm.ge`. Create a separately verified temporary-origin staging
-   artifact for the Azure test hostname: static canonical metadata is baked at
-   build time, while upload origin checks use runtime `SITE_URL`. Match both.
+   The older locally qualified ZIP uses the existing production origin
+   `https://www.learntm.ge`; the new deployed artifact is separately qualified for
+   the Azure test hostname. Static canonical metadata is baked at build time,
+   while upload origin checks use runtime `SITE_URL`. Preserve their match.
    Qualify the final production-origin artifact again after any staging fixes;
    do not assume an environment-only change rewrites static metadata.
 8. Reuse the configured single-tenant Easy Auth and owner-only enterprise-app
-   assignment. Verify effective MFA under owner-confirmed Security defaults.
+   assignment and completed owner/MFA evidence under confirmed Security defaults.
    Preserve public anonymous reading while
    the app gates every admin page/API/Server Action. Prove caller identity-header
-   stripping, direct-origin/SCM bypass denial, unapproved tenant/user denial,
-   application login, cookies and proxy/origin behavior before setting
-   `AZURE_ADMIN_AUTH_VERIFIED=true`. Local synthetic headers do not prove this.
-   Review imported application administrator accounts and rotate default or
-   historically exposed credentials through approved secure channels; preserve
-   editorial/audit identity references rather than deleting accounts blindly.
-9. Run the exact package on the temporary HTTPS origin: all public routes and
-   responsive/interactive states, real managed-identity media upload/download/
-   delete, image optimization, canonical/social metadata, public/private cache
-   rules, strict admin and upload abuse controls, blocked collection and restart.
+   stripping, direct-origin/SCM bypass denial and unapproved tenant/user denial
+   before final `AZURE_ADMIN_AUTH_VERIFIED=true` acceptance; distinguish live
+   negative attempts from configuration evidence as above. Reuse the successful
+   application login, cookie and proxy/origin checks. The sole existing imported
+   active administrator password is now rotated into operator-vault custody;
+   editorial/audit identity references are preserved.
+9. Reuse completed temporary-origin route, image, canonical/noindex, live SQL,
+   container read/write/delete, ledger, administrator-boundary, blocked-collection
+   and restart evidence. Retain prior unchanged UI/responsive qualification.
+   End-to-end production media-editor writes were not exercised; use a separately
+   controlled synthetic-fixture/cleanup plan if required before promotion rather
+   than changing original editorial data. Complete remaining cache/integration
+   evidence only where it is not already qualified.
    Qualify Basic against a recorded initial envelope of 10 concurrent public
    readers plus one editor for 30 minutes: zero failed/incorrect content or lost
    writes, no sustained worker/session pressure or DTU saturation, and owner-
