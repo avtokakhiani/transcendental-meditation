@@ -1953,3 +1953,32 @@ after **9 December**, verify the actual Azure main-container patch, and act on
 applicable issues/servicing delay under the owner's temporary risk acceptance.
 Retain the **30 December** recovery/retention review. Disabled collection features
 require their own later approval and qualification; they are not launch blockers.
+
+## Hero-image release acceptance — 4–5 December 2026
+
+The approved hero-loading fix is deployed from application commit `9894033` on
+`reconcile/azure-sql-blob`; verification-only CI **47407703283** passed. No
+dependencies, Azure configuration, SQL schema/data, media/ledger contents or
+security boundaries changed. Vercel branch suppression remains intact.
+
+The qualified standalone ZIP is **189,832,394 bytes / 13,768 files**, SHA-256
+`098f83fe2791b42e3ba26776f05f72629c631dd6ab37ed98c33bfafab00d1830`.
+OneDeploy **bbd6efef-6d1a-4358-8e94-6edeaf93fa02** succeeded. Full deployed-file
+verification corrected 72 stale Next files through the established checksum-sync
+procedure before restart. Replacement-container readiness was confirmed after
+Azure's overlapping warm-up, then actual production hero navigation was measured.
+
+First-use mobile Stress/Health/Peace readiness improved **10.78 → 0.64 s**,
+**3.02 → 0.73 s**, and **3.03 → 0.39 s**. Home payload fell 32.2%, and the desktop
+health fallback fell from 4.14 MB to the intended 0.36 MB WebP. Cached returns
+reuse images without another request. Some already-warm desktop samples were
+slower; timings include variable, unchanged route/RSC work. All measured heroes
+use High priority and immutable caching, with preserved geometry and responsive
+selection. No further optimization is included or required by this release.
+
+See [hero-image-loading.md](hero-image-loading.md) for the complete before/after
+table, limitations, artifact/manifest hashes and deployment transition details.
+Protected evidence is in `%LOCALAPPDATA%/learnTM/prelaunch/hero-loading-20261204`,
+including its `release` subdirectory. Previous production rollback ZIP and all
+recovery evidence remain retained. Existing December security and recovery review
+dates and deferred-feature gates remain unchanged.

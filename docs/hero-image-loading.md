@@ -1,8 +1,8 @@
 # Hero image loading investigation — 4 December 2026
 
-Implementation approved for release. The investigation measured production
-read-only; release deployment and production-after evidence are recorded below
-when complete. Existing Azure configuration and security boundaries are retained.
+Implementation approved and deployed. The investigation measured production
+read-only; release deployment and production-after evidence are recorded below.
+Existing Azure configuration and security boundaries are retained.
 
 ## Production findings
 
@@ -127,3 +127,90 @@ override. Local preview: `http://localhost:31997`.
 
 Reference: [Next.js Image documentation](https://nextjs.org/docs/app/api-reference/components/image).
 Runtime behavior above was checked against the installed version's implementation.
+
+## Production release and acceptance — 4–5 December 2026
+
+Application commit `9894033ba0bd06d9c306960672f4129a9a34e141` was pushed to
+`reconcile/azure-sql-blob`. Verification-only CI
+[47407703283](https://github.com/avtokakhiani/transcendental-meditation/actions/runs/47407703283)
+passed. Workflow deployment/migration steps remain absent and Vercel branch
+deployment suppression remains enabled.
+
+The established allowlisted Linux build reused the qualified base image and
+unchanged dependencies. All 102 changed application source/asset files matched
+the build context, all 85 prepared images were found in the package with matching
+hashes, and the original books JPEG was preserved. Standalone packaging, private
+file/known-secret scanning, native-runtime checks and ZIP integrity passed.
+An isolated network-disabled server verified ten database-independent hero routes
+plus the home asset; database-backed pages were verified live.
+
+- Azure standalone ZIP: **189,832,394 bytes**, **13,768 files**.
+- ZIP SHA-256: `098f83fe2791b42e3ba26776f05f72629c631dd6ab37ed98c33bfafab00d1830`.
+- Manifest SHA-256: `1c42b5012192be7122fb99ae4f6f22a4f075d88c421c1611aa6cc50e0e94e3ca`.
+- Successful OneDeploy: `bbd6efef-6d1a-4358-8e94-6edeaf93fa02`.
+- All 13,768 deployed files verified, including 2,794 root dependencies in
+  Azure's optimized archive. The established checksum synchronization corrected
+  72 stale Next files before the explicit restart. No application/data changes
+  were made to resolve delivery.
+
+The local CLI waited without returning after Azure had completed deployment.
+It was stopped only after authoritative deployment success and full payload
+verification; no second upload was submitted. During restart, Azure kept the old
+container serving while the replacement warmed for about three minutes. A browser
+check in that transition saw old markup with new CSS and a missing home image.
+After logs confirmed replacement startup and old-container shutdown, the public
+HTML contained the new asset and style. The affected measurement was resumed;
+no code change, additional deployment or second restart was needed. Health alone
+during overlapping container warm-up is insufficient proof of the new build.
+
+### Actual production before/after
+
+Same Chrome viewport/DPR and menu-navigation harness, fresh browser contexts,
+single unthrottled passes. Timings include route/rendering and image completion,
+so network and RSC timing can vary. The mobile continuation waits for hydration
+before opening the menu; completed desktop and home measurements were retained.
+
+| Hero | Desktop before → after | Mobile before → after |
+| --- | ---: | ---: |
+| Home, hard first load | 4,806 → 2,168 ms | 2,872 → 1,313 ms |
+| Stress, first visit | 2,995 → 2,818 ms | 10,778 → 637 ms |
+| Brain, first visit | 674 → 1,029 ms | 479 → 742 ms* |
+| Health, first visit | 3,093 → 756 ms | 3,024 → 728 ms |
+| Peace, first visit | 495 → 1,299 ms | 3,030 → 394 ms |
+
+*The original mobile brain image was already fetched by the home page, so its
+baseline is not a cold-image comparison. Already-warm desktop Brain/Peace samples
+were slower after release: most of their additional time preceded image request
+discovery (530 → 797 ms and 281 → 1,024 ms). These results do not establish a
+uniform navigation-speed improvement; unchanged route/RSC work remains separate.
+
+The cold mobile optimizer waits of 2,472–4,704 ms are replaced by static-image
+response waits of **90–178 ms**. Every measured new hero request begins at High
+priority with `public, max-age=31536000, immutable`. Home discovery improves from
+3,056 → 645 ms desktop and 1,938 → 581 ms mobile. Home payload decreases 32.2%;
+the desktop health payload decreases 4,135,636 → 360,924 bytes (91.3%). Other
+internal image payloads match successful optimization at the original settings.
+
+Cached returns make no image request (105 ms desktop, 180 ms mobile). Cached hard
+loads transfer zero image bytes (428/394 ms page readiness). All measured client
+navigations avoid document reloads; hero rectangles, positioning and responsive
+sizes match the captured production baseline.
+
+Books now starts at High priority with immutable caching and retains its original
+JPEG bytes. Its image-request duration was 672 → 1,477 ms desktop and
+4,913 → 1,160 ms mobile; the desktop sample was slower, and its first transfer
+remains 2.96 MB by design. Additional live responsive route and CSS-hero navigation
+checks are retained with the production evidence.
+
+The active replacement's dependency health passed. All 28 application settings
+match their pre-release fingerprints, and full web/authentication configuration,
+identity, TLS bindings, networking restrictions and native Health Check remain
+unchanged. No SQL writes, migrations, Blob/ledger mutations, DNS/configuration
+changes, dependency upgrades or new Azure resources were performed. Existing
+local data and recovery artifacts remain preserved.
+
+Protected release evidence and rollback instructions are in
+`hero-loading-20261204/release` under the evidence directory above. The previous
+production ZIP checksum was reverified and remains available for code-only
+rollback; no database restore would be required. The Docker image is a local
+build/qualification vehicle, not a deployed custom runtime container.
