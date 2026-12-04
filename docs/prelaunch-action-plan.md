@@ -2,25 +2,27 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest update: **3 December 2026**, Asia/Tbilisi. Initial Azure provisioning,
-CLI setup, infrastructure inspection, lifecycle planning and lock planning are
-complete. Section 8 records the verified checkpoint, current decisions and
-remaining integration sequence. Configuration inspection does not establish
-runtime connectivity. Production remains **NO-GO**. The approved Node 24 and
-Prisma 7 production stack upgrade is locally qualified, including the final
-browser and Debian revision blockers. Azure App Service now selects Node 24 LTS,
-the production SQL import succeeded, and least-privilege SQL authentication is
-qualified locally. The subsequently approved hybrid architecture is implemented:
-production SQL identities/grants and the operator-only migration secret are
-provisioned. Owner-only custody and independent account recovery are confirmed.
-Application integration settings, required application Key Vault secrets, the
-authoritative privacy ledger and owner-only Easy Auth configuration are now saved.
-The restricted staging release is deployed. Live Managed Identity SQL/Blob,
-privacy-ledger access, pool reconnection and deployed-file integrity passed;
-owner/MFA and the observed administrator-session checks passed. Natural token
-renewal and the managed-runtime security decision remain open. The final
-"Shortest public-reading launch path" checkpoint below governs current work;
-historical collection/editor checklists are not blanket public-reading gates.
+Latest update: **4 December 2026**, Asia/Tbilisi. **Public-reading launch is LIVE**
+at **https://www.learntm.ge**; apex HTTPS also serves the site. The final public
+promotion checkpoint below governs current status. Domain/TLS, public main-site
+ingress, public-domain indexing, live dependencies and final-domain owner-only
+administrator access passed. Independent SCM default-Deny restrictions, identity,
+networking, credential isolation, privacy safeguards and monitoring are preserved.
+The qualified Node 24 / Prisma 7 stack, SQL import, recovery and infrastructure
+evidence is reused; those audits and migrations were not repeated.
+
+The interrupted natural token observation is closed as **accepted incomplete**,
+not a renewal pass. The owner explicitly accepts the temporary unresolved risk
+of the announced December Node security release while retaining Azure managed
+Node 24 LTS. Review disclosures on or after **9 December** and verify Azure's
+actual main-container patch level; that follow-up is not an unresolved launch
+approval or an automatically scheduled background job.
+
+Meeting registration, participant email and other deferred collection remain
+disabled, with all six privacy attestation flags false. Public indexing has a
+separate control. Historical collection/editor checklists and earlier NO-GO
+snapshots below are not current blanket public-reading gates. Recovery evidence
+remains protected through its **30 December 2026** review.
 
 ## 1. Original assessment and historical remediation
 
@@ -1838,3 +1840,116 @@ The temporary Docker export container is gone. Platform-managed deployment
 staging, persistent databases/containers/volumes and existing recovery artifacts
 were not deleted. Final DNS reads still show the original Vercel A/CNAME targets.
 `git diff --check` passed before committing the final documentation.
+
+#### Public promotion approved - 4 December 2026
+
+The owner explicitly accepts the temporary unresolved risk of the announced
+9 December Node security release and authorizes public domain/TLS/DNS/ingress,
+indexing and the previously qualified owner-only administrator access. Retain
+Azure managed Node 24 LTS and the completed compatibility/renewal disposition.
+This supersedes the earlier requirement to keep administration and indexing
+disabled during domain promotion; it does not enable collection or mail.
+
+Mandatory follow-up: review the official December security disclosures when
+published on or after 9 December, assess application relevance, and verify the
+actual **main-container** runtime patch, rather than SCM or the configured stack
+label. Record the response to any applicable issue and Azure servicing delay.
+This is a dated follow-up, not a claim that a background review is scheduled.
+
+Promotion is in progress. The existing Entra registration now also contains the
+exact apex/www `/.auth/login/aad/callback` URIs; the original Azure-host callback
+is preserved. Administrator verification remains false pending final-domain
+acceptance. Existing DNS provider access is not available to the agent; the owner
+was asked to add the two documented ownership TXT records before binding domains.
+No DNS traffic or main ingress change has yet been made.
+
+Indexing requires a small release correction: separate `PUBLIC_INDEXING_ENABLED`
+from privacy collection approval, permit indexing only on the two public domains,
+and retain noindex on administration/APIs and the Azure default hostname. Add
+host-aware robots/sitemap routes listing public landing pages only. All six
+privacy flags, deferred registration/email and existing security boundaries stay
+unchanged. Protected promotion evidence is retained under
+`%LOCALAPPDATA%/learnTM/prelaunch/public-promotion-20261204/`.
+
+**Progress:** authoritative ownership TXT records were verified and apex/www
+bindings saved. The owner changed apex A to `20.43.43.44` and www CNAME to the
+existing Azure hostname with TTL 300, preserving mail and other records; both
+traffic answers were independently verified at `ns1.ge`. Managed TLS issuance is
+pending; main/SCM ingress remain restricted and administrator verification false.
+
+The indexing release passed targeted lint, Linux build/TypeScript, packaging,
+known-private-value and archive checks, and isolated host-specific header/robots/
+sitemap verification. Initial isolated failures were harness issues: production
+startup correctly rejected missing private-state configuration, and Node fetch
+ignored a synthetic Host override. The corrected routing-only harness uses raw
+HTTP Host requests and build-phase startup isolation, without a database or
+fixtures; it does not replace actual production startup/dependency verification.
+No application workaround or privacy check was removed.
+
+New ZIP: **173,317,159 bytes / 13,679 files**, SHA-256
+`0a2cf257c2ce929059566f67f767bbb7904394d02d6f0b2cf14d732ca6c71f14`.
+External manifest SHA-256:
+`1ea024189bd9872ca3014b184da886dac36efff932b85bf343b561066499086e`.
+OneDeploy **`73e83102-4ead-48f5-baf2-5c9906eb4554`** completed at
+15:41:04 UTC. Manifest verification accounted for all 13,679 files, including
+2,794 optimized root dependencies. The required checksum sync corrected 157
+stale `.next` files; no mismatch remains. Loading the corrected release and
+final-domain acceptance follow TLS setup. All six privacy flags remain false;
+only the separate runtime indexing setting has been added so far. The previous
+qualified ZIP and all existing data/recovery evidence are preserved.
+
+#### Public promotion completed - 4 December 2026
+
+**Current result: LIVE, with no unresolved public-launch blocker.** Main ingress
+opened at **18:22:03 UTC / 22:22:03 Tbilisi** after final-domain acceptance.
+Both `learntm.ge` and `www.learntm.ge` serve trusted HTTPS from the existing App
+Service. The final-domain operator check passed root, blog, books, corporate
+availability notice, canonical origin, HTTPS redirect, robots, 14 public landing
+page sitemap entries, live dependency health and anonymous administrator denial.
+Deferred corporate collection still returns **503**. No collection feature,
+email workflow, dependency, SQL schema or migration was changed.
+
+**TLS:** both already-requested managed certificates issued; none was duplicated.
+Issuer is GeoTrust TLS RSA CA G1, expiry **4 June 2027 23:59:59 UTC**. Apex
+thumbprint `AABCED353AC8E60849093D94B7FC5053692752C8`; www thumbprint
+`F774C32997DC381FECD4BAB9B503F996E7973293`. The installed CLI's bind command
+failed with `NoneType` before changing the bindings. The documented scoped
+hostname-binding API attached the existing certificates with `SniEnabled`;
+App Service SSL state and subsequent trusted live HTTPS verified both bindings.
+An initial live wildcard-certificate result cleared after frontend propagation;
+certificate validation was never bypassed and ingress stayed closed until pass.
+
+**Public and administrative boundaries:** only main-site IP rules/default changed
+to Allow. SCM remains **independent default Deny**, with its existing owner-IP
+rules identical. All other web settings, Easy Auth policy, HTTPS, identity and
+VNet compare unchanged. `PUBLIC_INDEXING_ENABLED=true` permits the two public
+domains; administrator/API responses and the Azure default hostname retain
+noindex. `AZURE_ADMIN_AUTH_VERIFIED=true` enables the previously qualified owner
+boundary. The final-domain Entra redirect matches the tenant, application and
+registered callback. The owner then confirmed successful final-domain login and
+the existing administrator posts list. Prior MFA/cookie/session qualification is
+reused; no credentials, codes, session cookies or raw OAuth state were recorded.
+
+**Final external acceptance passed** at **18:24:28 UTC** from the existing Azure
+SCM container's public outbound path, previously proven outside the owner's
+main-site allowlist. Both domains and robots returned **200** with `index, follow`;
+dependency health returned **200**, anonymous administrator access **307** with
+noindex, and deferred collection **503**. No credentials or spoofed headers were
+sent. The generic web-fetch tool again returned no HTTP result; that limitation
+was not treated as a site failure or accepted as proof of reachability. The
+explicit Azure outbound result and actual owner login establish the recorded
+acceptance. No additional test account, compute or monitoring service was created.
+
+The deployed ZIP, manifest and OneDeploy ID remain those in the preceding
+checkpoint; no redeployment, DNS re-verification, broad qualification, migration
+or security audit was repeated during completion. This five-file promotion
+commit versions the exact three application source changes plus these two
+documents. Its final Git/verification-only CI references and detailed evidence
+are recorded in the protected `public-promotion-20261204` report. Vercel branch
+deployment suppression and CI's absence of deployment/migration remain intact.
+
+**Remaining maintenance:** review the announced Node fixes when disclosed on or
+after **9 December**, verify the actual Azure main-container patch, and act on
+applicable issues/servicing delay under the owner's temporary risk acceptance.
+Retain the **30 December** recovery/retention review. Disabled collection features
+require their own later approval and qualification; they are not launch blockers.

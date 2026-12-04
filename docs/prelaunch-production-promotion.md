@@ -1,10 +1,21 @@
 # learnTM.ge controlled public promotion
 
-Prepared 4 December 2026. **Planning only: none of the DNS, hostname, certificate
-or public-ingress commands below has been executed.** Requires explicit owner
-promotion approval and the remaining Node security decision. The production
-canonical origin is `https://www.learntm.ge`; indexing, collection and application
-administration remain disabled. Do not create another hosting/DNS resource.
+Prepared 4 December 2026; **public promotion now approved**. The owner accepts
+the temporary unresolved December Node security risk and authorizes domain, TLS,
+DNS, main ingress, public indexing and qualified owner-only administration.
+The canonical origin is `https://www.learntm.ge`. Execute in the order below;
+approval alone is not evidence of completed cutover. Collection remains disabled.
+Do not create another hosting/DNS resource. Actual progress is recorded in the
+latest action-plan checkpoint and protected `public-promotion-20261204` evidence.
+
+**Completed 4 December 2026:** both domains have trusted managed SNI certificates,
+main-site ingress is public, and final-domain plus external acceptance passed.
+SCM remains independent default Deny. Public indexing and qualified owner-only
+administration are enabled; deferred collection/privacy flags remain false.
+The owner confirmed successful www-domain application login and the existing
+posts list. These commands are the retained procedure, not outstanding work.
+The only dated security follow-up is the accepted December Node disclosure and
+actual managed-patch review on or after 9 December.
 
 ## DNS and domain preparation
 
@@ -68,6 +79,14 @@ canonical metadata; a separate apex-to-www application redirect is deferred.
 Do not redirect the Azure default hostname: native `/api/health` probes must
 continue to receive 200 there.
 
+During this promotion the CLI bind command raised `NoneType` before any binding
+change. The [documented hostname-binding PUT](https://learn.microsoft.com/en-us/rest/api/appservice/web-apps/create-or-update-host-name-binding?view=rest-appservice-2025-03-01)
+completed the existing bindings using API `2025-03-01`, preserving their other
+properties and setting only `sslState=SniEnabled` and the already-issued
+certificate `thumbprint`. Verify saved SSL state using the site's
+`hostNameSslStates`; hostname-binding GET responses can omit SSL fields. Never
+create another certificate to work around a CLI binding/serialization failure.
+
 The [November 2025 ASMC update](https://learn.microsoft.com/en-us/azure/app-service/app-service-managed-certificate-changes-july-2025)
 allows DigiCert validation at Azure's front end while IP restrictions remain.
 No DigiCert-IP allowlist or application-wide public exception is needed. Some
@@ -103,10 +122,22 @@ Compare saved configuration: only those main ingress fields may differ. Reuse
 the successful owner/MFA and SCM external-denial evidence; perform only the
 cutover-specific external HTTPS/read-only check, noindex/header/canonical checks,
 native health verification and confirmation that SCM still has its independent
-deny policy. Keep `AZURE_ADMIN_AUTH_VERIFIED=false` and all collection/privacy
-gates false. No SQL import, migration, seed, secret change or indexing change.
-Before future administrator enablement, add final-domain Easy Auth callback URIs
-to the existing Entra registration and qualify that affected flow separately.
+deny policy. Keep all collection/privacy gates false. No SQL import, migration,
+seed or secret change. The approved indexing release uses the separate
+`PUBLIC_INDEXING_ENABLED=true` build/runtime setting: public domains may index,
+while administration/APIs and the Azure default hostname retain noindex. Verify
+served headers, robots and sitemap; changing a runtime setting alone cannot
+change built Next headers. Preserve page-level private/legal noindex metadata.
+
+Final-domain Easy Auth callback URIs must be saved in the existing registration
+before enabling `AZURE_ADMIN_AUTH_VERIFIED=true`. Reuse qualified owner/MFA,
+application-login and cookie evidence. Verify the affected domain sign-in flow
+and anonymous/spoofed-header denial without resetting credentials or modifying
+production records. Do not grant access to another identity or relax Easy Auth.
+
+On or after 9 December, review the official security disclosures and verify the
+actual main-container Node patch level. The accepted temporary risk does not
+establish future-fix applicability or Azure patch delivery; retain managed Node.
 
 ## Controlled rollback
 
@@ -118,6 +149,13 @@ A/CNAME values and provider TTLs only if the owner has approved the old provider
 as a safe fallback; do not reactivate unqualified legacy collection features.
 Retain DNS ownership TXT records. Preserve independent SCM rules, SQL/media/ledger
 and credentials. DNS rollback takes propagation time.
+
+The immediate pre-promotion code rollback is the final restricted release ZIP
+`final-release-20261204/web-release.zip`, SHA-256
+`41e37fdfed09a15e8d7cfc9845b6b3008cad5c37f26cec31d876e96ed8b4b27c`.
+It retains production `SITE_URL` and `/api/health`; restore administrator false
+and indexing disabled, then verify the exact deployed manifest. It does not
+require a SQL restore. The older staging fallback below remains preserved.
 
 An application-code rollback uses the retained qualified staging ZIP SHA-256
 `0fac4e10028f0eeafb014d92cddeeb82ad1b42b80c0c639a6a6ae5c7cab2f465`, restores its

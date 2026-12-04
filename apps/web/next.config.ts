@@ -15,9 +15,14 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'self' https://www.google.com" },
-      ...(process.env.PRIVACY_LAUNCH_APPROVED !== 'true' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
       ...(process.env.NODE_ENV === 'production' ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
-    ] }, ...['/admin/calendar-test', '/api/admin/calendar-test/:path*'].map(source => ({ source, headers: [
+    ] }, ...(process.env.PUBLIC_INDEXING_ENABLED === 'true' ? ['learntm.ge', 'www.learntm.ge'].map(host => ({
+      source: '/:path*', has: [{ type: 'host' as const, value: host.replaceAll('.', '\\.') }],
+      headers: [{ key: 'X-Robots-Tag', value: 'index, follow' }],
+    })) : []), ...['/admin/:path*', '/api/:path*'].map(source => ({ source, headers: [
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ] })), ...['/admin/calendar-test', '/api/admin/calendar-test/:path*'].map(source => ({ source, headers: [
       { key: 'Cache-Control', value: 'private, no-store' },
       // no-referrer makes native form POSTs send Origin: null and fail strict CSRF checks.
       // Only the clean admin page permits same-origin referrers; OAuth API/callback URLs never do.
