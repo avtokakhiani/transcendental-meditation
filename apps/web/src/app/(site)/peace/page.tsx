@@ -1,6 +1,6 @@
 import research from '@/components/research-layout.module.css';
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/site/hero-image';
 import benefitHero from '@/components/site/benefit-hero.module.css';
 import { ClosingCta } from '@/components/landing/closing-cta';
 import introduction from '../blog/[slug]/what-is-tm-intro.module.css';

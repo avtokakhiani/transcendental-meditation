@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/site/hero-image';
 import { MapPin, Phone } from 'lucide-react';
 import { LogoMark } from '@/components/site/logo';
 import benefitHero from '@/components/site/benefit-hero.module.css';

@@ -1,19 +1,18 @@
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { preload } from 'react-dom';
+import homeHero from '../site/hero-image-assets/home-lossless.webp';
 import { INTRODUCTORY_MEETING_ROUTE } from '@/lib/routes';
 import styles from './hero.module.css';
 
 export function Hero() {
-  preload('/images/tm-hero-wide-v2.png', { as: 'image', fetchPriority: 'high' });
-
   return (
     <section
       id="about"
       aria-labelledby="hero-heading"
       className={`${styles.hero} scroll-mt-20 bg-cream-100`}
     >
+      <link rel="preload" as="image" href={homeHero.src} fetchPriority="high" />
       <div className={styles.content}>
         <h1 id="hero-heading" className={`${styles.heading} font-normal text-plum-800`}>
           ტრანსცენდენტული მედიტაცია
@@ -37,7 +36,7 @@ export function Hero() {
           </Link>
         </div>
       </div>
-      <div aria-hidden="true" className={styles.photograph} />
+      <div aria-hidden="true" className={styles.photograph} style={{ backgroundImage: `url(${homeHero.src})` }} />
     </section>
   );
 }

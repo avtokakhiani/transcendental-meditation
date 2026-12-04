@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/site/hero-image';
 import Link from 'next/link';
 import { corporate as copy } from '@/content/corporate';
 import { productionPrivacyBlocked } from '@/lib/privacy-retention';

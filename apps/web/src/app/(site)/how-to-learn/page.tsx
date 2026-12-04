@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/site/hero-image';
 import Link from 'next/link';
 import { ArrowUpRight, Check, Monitor, UserRound, UsersRound } from 'lucide-react';
 import { FaqAccordion } from '@/components/site/faq-accordion';

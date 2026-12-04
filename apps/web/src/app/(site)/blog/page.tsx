@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/site/hero-image';
 import hero from '../stress-and-anxiety/stress-and-anxiety.module.css';
 import styles from './articles-hero.module.css';
 import { ArticlesHeaderBackground } from './articles-header-background';

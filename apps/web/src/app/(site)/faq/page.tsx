@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import Image from '@/components/site/hero-image';
 import benefitHero from '@/components/site/benefit-hero.module.css';
 import { FaqAccordion } from '@/components/site/faq-accordion';
 import { faqItems } from '@/content/faq';
