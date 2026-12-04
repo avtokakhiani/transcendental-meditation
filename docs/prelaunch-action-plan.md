@@ -1653,3 +1653,82 @@ DNS/ingress change or interruption of the observer. Previous details
 remain in Git checkpoint `01fc8b77beb3529dfe9f91ecc53214583ea8c7dc`.
 Public promotion remains **NO-GO** until the three concrete gates above pass;
 disabled-feature and optional checklists do not add blanket gates to this scope.
+
+#### Runtime acceptance retrieval - 4 December 2026
+
+Resume checkpoint is committed/pushed `deb4c35`; its verification-only GitHub
+CI passed. No completed local qualification, recovery or infrastructure audit
+was repeated in this retrieval task.
+
+**Natural renewal observation interrupted, not passed or failed.** Authenticated
+SCM retrieval returned the same `waiting-for-natural-expiry` report, without a
+terminal result. Current instance inspection found no observer PID 1957 in that
+execution context. The sole current ARM instance is
+`9b805bec49cd6e108f8318510d3911b0c2515c3babab3c5c5f0255584fb6168e`, different
+from the previously recorded observer instance. Existing platform logs record
+the replacement running at **09:22:50 UTC / 13:22:50 Tbilisi**, and the old
+container terminating at **09:23:18 UTC / 13:23:18 Tbilisi**, before the token's
+**11:41:55 UTC / 15:41:55 Tbilisi** expiry and scheduled post-expiry check.
+Thus there is no completed natural-renewal result to accept. The cause/actor of
+the instance replacement is not established; do not attribute it to the owner's
+computer shutdown or claim a SQL/token-renewal failure. Do not restart the
+observation or repeat successful authentication/pool checks. Retain the four
+remote evidence files for now. No still-running original observer needs to be
+protected from a subsequent approved release/Health Check restart.
+
+**Managed runtime retained; security acceptance remains conditional.** The site
+is Running, configured `NODE|24-lts` with Always On. The replacement's existing
+startup log explicitly reports `NODE-24.22.3`. SCM's own `node` is 24.7.0 and
+must not be mistaken for the main application runtime. Reuse the established
+production dependency-engine/API compatibility and live checks; no dependency
+upgrade or bundled runtime is needed. Official sources checked today:
+
+- [24.22.3 release notes](https://nodejs.org/en/blog/release/v24.22.3) identify it
+  as a security release. The [current release index](https://nodejs.org/dist/index.json)
+  still lists 24.23.0 as the latest Node 24 release, marked non-security.
+- [24.23.0 release notes](https://nodejs.org/en/blog/release/v24.23.0) do not supply
+  the still-future December fixes; switching to it would not close that question.
+- The [official December advisory](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+  still announces HIGH-severity Node 24 fixes on or shortly after **9 December**,
+  without disclosing issue details/application applicability. The previous
+  conditional approval cannot become an unconditional no-relevant-vulnerability
+  assertion on this evidence.
+- [Microsoft's patching guidance](https://learn.microsoft.com/en-us/azure/app-service/overview-patch-os-runtime)
+  describes managed runtime servicing, but does not prove this instance has a
+  future fix. Verify the actual main runtime after the relevant managed patch
+  becomes available; a patched Docker build image is not that evidence.
+
+**Next step:** final production-origin release preparation/affected qualification
+and Health Check activation can proceed in an explicitly approved deployment
+window **under existing restricted ingress**; the interrupted observation adds
+no new 24-hour waiting gate. It remains recorded as incomplete, not silently
+waived or passed. Public promotion still requires explicit ingress/DNS approval
+and either disclosed-security/actual-managed-patch acceptance or explicit owner
+acceptance of the temporary undisclosed security risk. Do not bundle Node,
+introduce infrastructure, lower the declared minimum, or repeat completed tests
+to bypass that decision. No release, restart, setting or data change was made.
+
+Protected result and filtered evidence:
+`%LOCALAPPDATA%/learnTM/prelaunch/runtime-acceptance-20261204/runtime-acceptance-report.json`.
+This documentation update is left uncommitted; no further commit/push was
+authorized by the retrieval request.
+
+#### Final restricted release authorized - 4 December 2026
+
+The owner now authorizes review/commit/push to `reconcile/azure-sql-blob`, final
+production-origin artifact qualification and deployment under unchanged restricted
+ingress, and native Health Check activation. Accept the completed managed Node 24
+compatibility evidence and close the interrupted natural-renewal observation as
+**incomplete/accepted without repetition**, not as a renewal pass. Retain its
+downloaded evidence, then remove only its four owned remote files. No further
+24-hour observation or repeat authentication/recovery suite is required.
+
+Use the existing production canonical origin **`https://www.learntm.ge`** at build
+and runtime. Keep managed `NODE|24-lts`, noindex, false administrator/privacy
+verification gates, deferred collection/mail, existing networking/identity/TLS and
+independent SCM restrictions. This authorizes necessary release/health restarts,
+not public ingress, DNS, custom-domain activation or deferred features. Prepare
+exact domain/TLS/DNS promotion commands for separate approval. The December Node
+security decision remains open; functional compatibility acceptance is not a
+claim that undisclosed vulnerabilities are irrelevant. Append actual affected
+qualification, deployment and Health Check results below when complete.
