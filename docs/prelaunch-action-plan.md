@@ -1732,3 +1732,109 @@ exact domain/TLS/DNS promotion commands for separate approval. The December Node
 security decision remains open; functional compatibility acceptance is not a
 claim that undisclosed vulnerabilities are irrelevant. Append actual affected
 qualification, deployment and Health Check results below when complete.
+
+#### Final production-origin restricted release - qualified and deployed 4 December 2026
+
+This is the current checkpoint. It supersedes earlier pending release/monitoring
+items. Public ingress, DNS and indexing remain unchanged; this is not public
+promotion. The interrupted natural token-renewal observation is **closed as
+accepted incomplete**, with no replacement observation. Its evidence was retained
+and its four owned remote files removed. Existing Managed Identity/pool and
+runtime compatibility evidence is accepted and was not rerun.
+
+**Release provenance.** Reviewed/pushed documentation checkpoint **`f23fd67`**;
+[verification-only CI passed](https://github.com/avtokakhiani/transcendental-meditation/actions/runs/47343227023).
+Application source is unchanged from the seven-file `deb4c35` implementation.
+One fresh allowlisted Linux build used the qualified patched OS base, Node
+**24.23.0**, unchanged locked dependencies and production origin
+**`https://www.learntm.ge`**. Build, native Sharp processing, Prisma compiler/
+adapter loading and private-file/content/archive gates passed.
+
+| Retained artifact | Value |
+| --- | --- |
+| Azure standalone ZIP | `final-release-20261204/web-release.zip` |
+| ZIP bytes / expected files | **173,290,775 / 13,670** |
+| ZIP SHA-256 | `41e37fdfed09a15e8d7cfc9845b6b3008cad5c37f26cec31d876e96ed8b4b27c` |
+| External manifest SHA-256 | `74729d9f66a1d511f58619dc5b2eb6177e16abcbd32d33cf55497041ab8cc146` |
+| Final OneDeploy ID | `37009169-dca0-4a12-8655-9ecfd5bcbc95` |
+| Prior rollback ZIP SHA-256, preserved | `0fac4e10028f0eeafb014d92cddeeb82ad1b42b80c0c639a6a6ae5c7cab2f465` |
+
+All artifact/evidence paths in this checkpoint are under owner/SYSTEM-only
+`%LOCALAPPDATA%/learnTM/prelaunch/`. No ZIP, credential, SQL/media snapshot or
+temporary fixture was added to Git. The standalone ZIP contains **no Debian OS**.
+The Docker image used to build/export it is not an Azure custom runtime image;
+its package-security evidence does not establish Azure-managed OS patch status.
+
+**Delivery incidents resolved without application/dependency changes.** An initial
+ZIP upload was interrupted by an SCM recycle, leaving an unexpired Kudu lease.
+App/SCM restarts alone did not release that directory lease. Its archived metadata
+identified this task's operation; its original process was gone and the PID had
+been reused by a newer SCM host. Guarded cleanup removed only the verified lease
+file and now-empty deployment-lock directory, never persistent application data.
+The subsequent OneDeploy completed successfully.
+
+The exact-byte gate then found that incremental rsync, including `--clean true`,
+retained **128** old `.next` files with matching lengths/fixed timestamps. A
+manifest-verified **checksum sync** from that deployment's staging corrected only
+those release files. Full verification accounted for **all 13,670 file hashes**,
+including **2,794 root dependencies** inside OneDeploy's optimized
+`node_modules.tar.zst`; no unresolved mismatch remains. Health Check activation
+then restarted the app to load the corrected build. This delivery requirement
+is recorded in [the promotion/runbook](prelaunch-production-promotion.md).
+
+**Affected verification passed.** Root, blog, books, corporate page and new health
+endpoint returned 200 with noindex. Corporate canonical URL uses the production
+origin; its unavailable notice is visible at **1440 px and 390 px**, with no form,
+horizontal overflow or client errors. Anonymous administrator access remains a
+307 denial; corporate submission remains 503. A single additional post-Health-
+Check-restart corporate-page smoke passed, reusing the completed browser checks.
+No publishing, SQL data/schema comparison, migration, recovery, mail or unrelated
+historical test suite was repeated; no synthetic production record was created.
+
+**Native monitoring active and verified.** Saved Health Check path is
+**`/api/health`**. Its internal probes validate SQL connectivity, private media
+container access and authoritative ledger identity/integrity/checkpoint. Actual
+native samples at **14:38 and 14:43 UTC** reported healthy value **100**, after
+the final main-container startup. Metric API queries use supported five-minute
+granularity. `learntm-dependency-health` is enabled, minimum **<100 over five
+minutes**, evaluated each minute, routed to the existing verified
+`learntm-ops-owner` group. Prior successful notification delivery is reused.
+This adds one necessary alert rule, no compute/identity/workspace. Defaults retain
+ten failed pings before unhealthy status and single-instance replacement behavior;
+there is no failover replica or independent internet/DNS uptime monitor.
+
+**Security boundaries preserved.** Saved web settings differ only in
+`healthCheckPath`; app settings differ only in `SITE_URL`. All other settings,
+main/independent-SCM IP restrictions, Easy Auth/token-store configuration,
+identity, TLS and networking compare unchanged. Both application Key Vault
+references are Resolved. Administrator verification and all six privacy gates
+remain false; meetings/mail/collection and indexing stay disabled. Local `.env`
+and all seven historical migration hashes match retained evidence; existing
+SQL/media/privacy state, source data, encrypted recovery and rollback artifacts
+were preserved. No SQL migration, user/grant or secret operation was performed.
+
+**Actual main runtime remains managed Node 24.22.3**, confirmed by the final
+platform startup log at **14:37:48 UTC / 18:37:48 Tbilisi**, not SCM's Node version.
+Functional compatibility is accepted. The undisclosed HIGH-severity fixes
+announced for **9 December** still prevent unconditional public security
+acceptance; retain managed Node 24 LTS and local/build 24.23.0. Do not bundle Node,
+introduce custom containers or upgrade dependencies to bypass this decision.
+
+**Only remaining public-promotion requirements:** resolve that Node security
+decision (disclosed fixes/actual managed patch acceptance, or explicit temporary
+risk acceptance), then obtain explicit owner approval and execute the exact
+[domain/TLS/DNS/main-ingress steps](prelaunch-production-promotion.md). Those steps
+are prepared, not applied. Keep noindex and disabled-feature/admin gates during
+that promotion. No mailbox, collection/email, editor benchmark, optional service
+tier, backup-monitor identity or additional infrastructure project is a new
+public-reading blocker.
+
+Detailed results and incident/repair evidence are retained in
+`%LOCALAPPDATA%/learnTM/prelaunch/final-release-20261204/`; the consolidated
+`qualification-report.json` references the reused evidence and exact artifacts.
+Three owned remote manifest/diagnostic files were archived locally and removed
+after verification; the incomplete unused CI-artifact download was removed.
+The temporary Docker export container is gone. Platform-managed deployment
+staging, persistent databases/containers/volumes and existing recovery artifacts
+were not deleted. Final DNS reads still show the original Vercel A/CNAME targets.
+`git diff --check` passed before committing the final documentation.
