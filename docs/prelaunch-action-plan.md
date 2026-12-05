@@ -2046,8 +2046,8 @@ Six focused tests pass, covering entry routing plus exact session expiry,
 persistent-cookie attributes, unchanged platform gating and application logout.
 TypeScript and targeted lint pass. The verification-only workflow now includes
 these isolated tests; deployment/migration remain absent and Vercel suppression
-is unchanged. The production release is active; owner-browser acceptance is
-pending as described below.
+is unchanged. The production release and owner-browser acceptance passed as
+described below.
 
 Vendor references: [App Service V2 cookie expiration](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/sites/config-authsettingsv2),
 [Microsoft browser-session cookies](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-web-browser-cookies),
@@ -2085,10 +2085,14 @@ After the controlled restart, Azure recorded the site started at **10:23:43 UTC*
 Three consecutive requests confirmed the new login redirect, and at **10:24:43
 UTC** live `/admin` entry reached Microsoft sign-in, the expired-session return
 restarted that flow, and dependency health returned **200**. Automated production
-checks submitted no credentials or writes. The existing owner-browser acceptance
-is requested to confirm the posts list, application logout/relogin, newly issued
-cookie attributes/expiry and browser-reopen outcome; it is not yet recorded as
-passed. No fourteen-day natural-expiry observation is claimed.
+checks submitted no credentials or writes. Owner-browser acceptance **passed**:
+login displayed the posts list; application logout returned to the password
+form; signing back in succeeded; `tm_session` expires on **19 December** and has
+HttpOnly, Secure, SameSite=Lax and Path=/; closing and reopening the browser
+restored `/admin` directly to the posts list without Microsoft authentication or
+the application password. This verifies the observed owner's browser behavior,
+not a guarantee for every browser or future Microsoft policy decision. No
+fourteen-day natural-expiry observation is claimed.
 
 Protected evidence and the qualified artifact are retained in
 `%LOCALAPPDATA%/learnTM/prelaunch/admin-session-release-20261205`. The previous
