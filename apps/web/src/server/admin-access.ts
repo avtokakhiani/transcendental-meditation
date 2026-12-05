@@ -1,4 +1,10 @@
 /** App Service Authentication must validate these headers and strip caller-supplied copies. */
+export function productionAdminSignInRequired(headers: Pick<Headers, 'get'>, settings: Record<string, string | undefined> = process.env) {
+  return settings.NODE_ENV === 'production' && settings.AZURE_ADMIN_AUTH_VERIFIED === 'true'
+    && Boolean(settings.AZURE_ADMIN_TENANT_ID && settings.AZURE_ADMIN_OBJECT_IDS)
+    && !headers.get('x-ms-client-principal');
+}
+
 export function productionAdminAllowed(headers: Pick<Headers, 'get'>, settings: Record<string, string | undefined> = process.env) {
   if (settings.NODE_ENV !== 'production') return true;
   if (settings.AZURE_ADMIN_AUTH_VERIFIED !== 'true' || !settings.AZURE_ADMIN_TENANT_ID || !settings.AZURE_ADMIN_OBJECT_IDS) return false;

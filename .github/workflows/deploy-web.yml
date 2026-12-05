@@ -43,6 +43,9 @@ jobs:
       - name: Run safe application regressions without working data
         run: pnpm --filter @tm/web exec tsx --test tests/article-document.test.ts tests/article-renderer.test.ts tests/corporate-inquiries.test.ts tests/privacy-launch-gate.test.ts tests/meeting-registration-disabled.test.ts tests/privacy-packaging.test.ts tests/privacy-recovery.test.ts tests/privacy-provision-azure.test.ts tests/dependency-health.test.ts
 
+      - name: Verify administrator entry and fixed session lifetime without working data
+        run: pnpm --filter @tm/web exec node --test tests/admin-login-entry.test.mjs
+
       - name: Prepare isolated build inputs
         run: |
           node --test scripts/release/artifact-security.test.mjs

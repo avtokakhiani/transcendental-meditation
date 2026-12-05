@@ -1982,3 +1982,71 @@ Protected evidence is in `%LOCALAPPDATA%/learnTM/prelaunch/hero-loading-20261204
 including its `release` subdirectory. Previous production rollback ZIP and all
 recovery evidence remain retained. Existing December security and recovery review
 dates and deferred-feature gates remain unchanged.
+
+## Administrator direct-login correction — 5 December 2026
+
+Read-only investigation confirmed that the active `admin` account's production
+bcrypt hash matches the enabled, unchanged operator-vault password. No password
+or hash value was recorded. All 28 App Service settings and the saved web/Easy
+Auth configurations are unchanged from before the hero deployment; that release
+changed no authentication source. Protected comparison evidence is retained in
+`%LOCALAPPDATA%/learnTM/prelaunch/admin-login-20261205`.
+
+The owner opened the application login directly. An anonymous production GET
+returned HTTP 200 with the password form, although the password action rejects
+requests without a validated Entra principal **before** checking the password
+and reports the same generic invalid-credentials error. The configured Microsoft
+session expires after eight hours, independently of the seven-day application
+session. The failed request's cookies/headers were not captured, so its precise
+session state cannot be reconstructed; the direct-entry defect is reproduced
+without submitting credentials or changing production data.
+
+The local correction starts Microsoft sign-in before rendering the production
+password form when the verified administrator gate is enabled and no platform
+principal exists. Malformed/unapproved identities and disabled or incomplete
+gate configuration remain denied. Local development retains direct login.
+Password verification, throttling, session lifetime, TLS, identity allowlists and
+production data are unchanged. Targeted server-component tests cover direct
+entry, expired-session return, identity denial, disabled gate, approved owner,
+existing application session and local development. Deployment of this correction
+remains pending; existing production recovery artifacts remain retained.
+
+Verification passed: all four targeted server-component tests, TypeScript,
+targeted ESLint and `git diff --check`. A real headless Edge visit to the running
+host development server returned HTTP 200 and displayed both login fields without
+Microsoft redirection; no login was submitted. The bundled Playwright browser
+was unavailable, so installed Edge was used without installing anything. The
+host development server and existing SQL/Azurite services remain running.
+
+### Coordinated session update — approved 5 December
+
+The owner approved releasing the redirect correction together with a modest,
+fixed session extension. New application sessions last **14 days** instead of
+seven, with the same signed expiry, HttpOnly, Secure, SameSite=Lax and Path=/
+attributes. Reads do not slide or extend expiry. The corresponding approved
+App Service change is limited to `login.cookieExpiration`, retaining `FixedTime`
+and changing `08:00:00` to `14.00:00:00`. All other authentication properties,
+owner restrictions, MFA/security defaults, token-store state and secrets remain
+unchanged. Existing sessions are not retroactively extended.
+
+Application cookies persist across ordinary browser restarts. Easy Auth does
+not expose a separate persistent-browser-cookie switch in its V2 configuration;
+closing a browser or clearing cookies can still initiate a Microsoft redirect.
+Existing Microsoft SSO may complete that redirect without credential entry;
+Microsoft retains control of MFA/reauthentication requirements. This release
+does not force persistent Microsoft login, weaken tenant policies, add an
+offline token store, or promise fourteen days without Microsoft interaction.
+Application password entry is required on its fixed fourteen-day expiry, explicit
+application logout or cookie loss; Microsoft session renewal alone retains a
+still-valid application session. The existing application logout deletes
+`tm_session`; Microsoft sign-out remains a separate platform operation.
+
+Six focused tests pass, covering entry routing plus exact session expiry,
+persistent-cookie attributes, unchanged platform gating and application logout.
+TypeScript and targeted lint pass. The verification-only workflow now includes
+these isolated tests; deployment/migration remain absent and Vercel suppression
+is unchanged. The production release and owner-browser acceptance are pending.
+
+Vendor references: [App Service V2 cookie expiration](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/sites/config-authsettingsv2),
+[Microsoft browser-session cookies](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-web-browser-cookies),
+and [App Service sign-in/sign-out](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-customize-sign-in-out).

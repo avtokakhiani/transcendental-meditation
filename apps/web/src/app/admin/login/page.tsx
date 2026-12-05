@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
 import { LoginFormFields } from '@/components/admin/login-form-fields';
 import { LogoMark } from '@/components/site/logo';
 import { getCurrentUser } from '@/server/auth';
+import { productionAdminAllowed, productionAdminSignInRequired } from '@/server/admin-access';
 import { loginAction } from './actions';
 
 export const metadata: Metadata = { title: 'შესვლა', robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const requestHeaders = await headers();
+  if (productionAdminSignInRequired(requestHeaders)) {
+    redirect('/.auth/login/aad?post_login_redirect_uri=/admin/login');
+  }
+  if (!productionAdminAllowed(requestHeaders)) notFound();
   if ((await getCurrentUser()) !== null) redirect('/admin/posts');
   const { error } = await searchParams;
 

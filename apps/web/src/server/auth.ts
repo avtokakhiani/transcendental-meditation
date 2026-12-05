@@ -8,7 +8,8 @@ import { prisma } from '@/server/db';
 import { productionAdminAllowed } from './admin-access';
 
 const SESSION_COOKIE = 'tm_session';
-const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+// Match App Service's fixed 14-day session window; do not silently extend on reads.
+const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
 
 interface SessionPayload {
   userId: string;
