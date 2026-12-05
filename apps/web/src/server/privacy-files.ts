@@ -33,13 +33,13 @@ export async function appendErasure(entry: ErasureEntry) {
     try {
       existing = JSON.parse(await file.readFile('utf8'));
       if (existing.scope !== entry.scope || existing.targetId !== entry.targetId || !Number.isFinite(Date.parse(existing.deletedAt))) throw new Error('Invalid existing erasure journal', { cause: error });
-      if (existing.externalEmailIds !== undefined && (!Array.isArray(existing.externalEmailIds) || existing.externalEmailIds.length > 2 || !existing.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid existing erasure receipts', { cause: error });
+      if (existing.externalEmailIds !== undefined && (!Array.isArray(existing.externalEmailIds) || existing.externalEmailIds.length > 8 || !existing.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid existing erasure receipts', { cause: error });
       await file.sync();
     } finally { await file.close(); }
     // A prior SQL transaction may have failed after journaling. Preserve receipt
     // IDs acquired before a later retry without resetting the original expiry.
     const ids = [...new Set([...(existing.externalEmailIds || []), ...(entry.externalEmailIds || [])])];
-    if (ids.length > 2) throw new Error('Erasure receipt history requires operator review', { cause: error });
+    if (ids.length > 8) throw new Error('Erasure receipt history requires operator review', { cause: error });
     if (ids.length > (existing.externalEmailIds?.length || 0)) {
       const pending = `${target}.${randomUUID()}.pending`;
       try {
@@ -73,7 +73,7 @@ export async function readErasureLedger(): Promise<ErasureEntry[]> {
       if (!/^(registration|corporate)-[a-f\d-]{36}\.json$/i.test(name)) continue;
       const entry = JSON.parse(await readFile(path.join(ledger, name), 'utf8'));
       if (!['registration', 'corporate'].includes(entry.scope) || !/^[a-f\d-]{36}$/i.test(entry.targetId) || !Number.isFinite(Date.parse(entry.deletedAt))) throw new Error('Invalid erasure ledger');
-      if (entry.externalEmailIds !== undefined && (!Array.isArray(entry.externalEmailIds) || entry.externalEmailIds.length > 2 || !entry.externalEmailIds.every((id: unknown) => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid erasure receipts');
+      if (entry.externalEmailIds !== undefined && (!Array.isArray(entry.externalEmailIds) || entry.externalEmailIds.length > 8 || !entry.externalEmailIds.every((id: unknown) => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid erasure receipts');
       entries.push(entry);
     }
     return entries;

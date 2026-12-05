@@ -35,6 +35,7 @@ COPY apps/web/src apps/web/src
 COPY apps/web/public apps/web/public
 COPY apps/web/content apps/web/content
 COPY apps/web/prisma apps/web/prisma
+COPY apps/web/webjobs apps/web/webjobs
 COPY packages/shared/tsconfig.json packages/shared/
 COPY packages/shared/src packages/shared/src
 COPY scripts/release/prepare-build.mjs scripts/release/prepare-build.mjs

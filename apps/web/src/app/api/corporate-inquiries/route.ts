@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
-import { after } from 'next/server';
 import { corporateDeliveryError, corporateInquirySchema } from '@/lib/corporate-inquiry';
-import { productionPrivacyBlocked } from '@/lib/privacy-retention';
+import { publicCorporateInquiryEnabled } from '@/lib/corporate-registration-policy';
+import { corporateDeliveryEnabled } from '@/server/meeting-workspace-policy';
 import { prisma } from '@/server/db';
 import { env } from '@/env';
 import { storeCorporateInquiry } from '@/server/services/corporate-inquiries';
-import { notifyCorporateInquiry } from '@/server/corporate-notifications';
 
 export const runtime = 'nodejs';
 
@@ -16,7 +15,8 @@ const WINDOW = 10 * 60 * 1000;
 const fail = (status: number, error = corporateDeliveryError) => Response.json({ error }, { status });
 
 export async function POST(request: Request) {
-  if (productionPrivacyBlocked()) return fail(503);
+  if (!publicCorporateInquiryEnabled()) return Response.json({ error: 'მოთხოვნების ონლაინ გაგზავნა დროებით მიუწვდომელია.', code: 'CORPORATE_INQUIRY_DISABLED' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+  if (!corporateDeliveryEnabled() || process.env.MEETING_WORKER_ENABLED !== 'true') return fail(503);
   const origin = request.headers.get('origin');
   if (!origin || origin !== new URL(request.url).origin) return fail(403);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail(415);
@@ -57,8 +57,7 @@ export async function POST(request: Request) {
   attempts.set(key, { count: (previous?.count ?? 0) + 1, expires: previous?.expires ?? now + WINDOW });
 
   try {
-    const saved = await storeCorporateInquiry(prisma, inquiry, env.AUTH_SECRET);
-    after(async () => { try { await notifyCorporateInquiry(saved.id); } catch { console.error('Corporate notification pending.'); } });
-    return Response.json({ ok: true });
+    await storeCorporateInquiry(prisma, inquiry, env.AUTH_SECRET);
+    return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch { return fail(503); }
 }

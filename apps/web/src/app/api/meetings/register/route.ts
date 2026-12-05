@@ -1,10 +1,8 @@
 import { createHash } from 'node:crypto';
-import { after } from 'next/server';
 import { registrationError, registrationSchema } from '@/lib/meetings';
 import { prisma } from '@/server/db';
-import { notifyMeetingRegistration } from '@/server/meeting-notifications';
 import { MeetingUnavailable, registerForMeeting } from '@/server/services/meetings';
-import { productionPrivacyBlocked } from '@/lib/privacy-retention';
+import { meetingDeliveryEnabled, meetingLinks } from '@/server/meeting-workspace-policy';
 import { noUpcomingMeetingsNotice, publicMeetingRegistrationEnabled } from '@/lib/meeting-registration-policy';
 
 export const runtime = 'nodejs';
@@ -18,7 +16,7 @@ export async function POST(request: Request) {
       status: 403, headers: { 'Cache-Control': 'no-store' },
     });
   }
-  if (productionPrivacyBlocked()) return fail(503);
+  if (!meetingDeliveryEnabled() || process.env.MEETING_WORKER_ENABLED !== 'true') return fail(503);
   if (request.headers.get('origin') !== new URL(request.url).origin) return fail(403);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail(415);
   if (Number(request.headers.get('content-length')) > 8192) return fail(413);
@@ -47,8 +45,10 @@ export async function POST(request: Request) {
   attempts.set(key, { count: (previous?.count || 0) + 1, expires: previous?.expires || now + 600000 });
   try {
     const id = await registerForMeeting(prisma, parsed.data);
-    after(async () => { try { await notifyMeetingRegistration(id); } catch { console.error('Meeting notification remains pending.'); } });
-    return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+    const saved = await prisma.meetingRegistration.findUniqueOrThrow({ where: { id }, include: { meeting: true } });
+    const meeting = saved.meeting;
+    return Response.json({ ok: true, confirmation: { format: meeting.format, startsAt: meeting.startsAt.toISOString(),
+      meetUrl: meeting.meetUrl, address: meeting.location, ...meetingLinks(meeting) } }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof MeetingUnavailable) return fail(409, 'ამ შეხვედრაზე რეგისტრაცია აღარ არის ხელმისაწვდომი. აირჩიე სხვა შეხვედრა.');
     return fail(503);

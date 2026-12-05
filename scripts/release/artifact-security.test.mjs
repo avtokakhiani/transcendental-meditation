@@ -190,3 +190,10 @@ test('materializes nested runtime dependencies, including packages that hide pac
   await put(root, 'node_modules/alpha/package.json', JSON.stringify({ ...alpha, dependencies: { constructor: '1.0.0' } }));
   await assert.rejects(materializeDependencies(path.join(modules, 'alpha'), output, modules));
 });
+
+test('release preparation refuses the temporary local integration preview', async t => {
+  const source = await fixture(t), parent = await fixture(t);
+  for (const input of buildInputs) if (input !== 'apps/web/src') await put(source, input, input === 'pnpm-lock.yaml' ? 'locked' : 'source');
+  await put(source, 'apps/web/src/app/admin/integration-review/page.tsx', 'synthetic review fixture');
+  await assert.rejects(prepareBuild(path.join(parent, 'rejected-source'), source), /temporary local integration preview/);
+});

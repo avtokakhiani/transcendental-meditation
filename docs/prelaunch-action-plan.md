@@ -2103,3 +2103,301 @@ rollback. Rollback needs no password reset or data restore. Export/test containe
 were removed, and the completed upload's stalled CLI client was stopped only
 after authoritative deployment and full file verification. Persistent services,
 local data, media/privacy state and recovery artifacts were preserved.
+
+### Meeting registration / Workspace implementation — 5 December 2026
+
+The owner approved local implementation of the existing meeting flows with
+**avtokakhiani@tmgeorgia.ge** as sender/organizer. This supersedes deferral of
+implementation, **not** the disabled public-registration decision. No deployment,
+public registration enablement, Azure setting/resource/secret change, production
+SQL migration, dependency upgrade, commit or push was performed.
+
+Implemented: offline owner-bound OAuth with encrypted local refresh-token custody;
+automatic token refresh; one deterministic organizer event/shared Meet conference
+per online meeting; separate in-person Calendar/address/Maps behavior; explicit
+meeting end times and Asia/Tbilisi scheduling; transactional unique SQL
+confirmation/reminder jobs; bounded certain-failure retries and quarantine of
+ambiguous sends; 24-hour reminders with late-registration/stale-reminder
+suppression; editable four-template and website-message approval gates; private
+queue reconciliation; privacy restriction/erasure/recovery integration; narrowly
+allowlisted Linux WebJob packaging. Existing unrelated collection gates remain.
+
+The new additive migration `20261205000000_meeting_workspace` was first qualified
+on an isolated captured SQL copy, then applied **locally only**. Prisma schema
+diff is empty. Original 52 rows (including seven historical migration records)
+and the seven historical migration files are unchanged; the new migration adds
+one history record. Original meetings/registrations and new jobs remain empty.
+The protected fresh encrypted native SQL backup is restore/decrypt verified,
+SHA-256 `ce635b2c5e03fac19780f54bbda6ac27687b89027f958417efc8b275a62f6eda`.
+Temporary SQL databases/plaintext backup staging were removed; media/privacy
+state and persistent SQL/Azurite services/volumes were preserved.
+
+Affected local SQL delivery/concurrency/retry/reminder and privacy recovery tests,
+offline OAuth/refresh security tests, in-person Calendar/cancellation, disabled
+registration, WebJob loopback launcher, isolated Azurite receipts, packaging
+security, TypeScript/targeted lint and actual local browser checks passed.
+Automated Google calls were mocked; no real meeting/event/email was created.
+The host development site is available at `http://localhost:31997` with HMR;
+`/admin/workspace` exposes the local operator consent flow. Public registration
+still returns 403 before reading data and the disabled worker returns 404.
+
+The owner confirmed Gmail API enabled and only Gmail-send scope added in existing
+project `learntm-calendar-test-515611`, retaining the existing client/callback.
+The owner completed consent as the exact organizer with no Google policy error.
+At **17:21 Asia/Tbilisi on 5 December**, a fresh local client loaded the encrypted
+grant, refreshed access, verified the account/scopes and completed a read-only
+Calendar request (response restricted to its resource kind). No email or event
+was created. Evidence: `google-offline-live.json` in the protected directory.
+This verifies local consent/refresh, not production publishing eligibility or
+actual Gmail sending; those remain separately gated.
+The subsequent consolidated request supplied and approved Georgian wording for
+all meeting/corporate emails and website success states. That wording is now
+implemented; visual presentation and controlled live testing still await approval.
+Worker and both delivery flags remain false, and both public forms remain disabled.
+
+Linux Node scheduled WebJobs are documented as supported; readback confirms
+managed Node 24 and Always On. The required Kudu-agent setting is absent, and
+SCM enumeration from the current source returned 403. **Live scheduled execution
+is not verified.** Preserve existing ingress; do not rely on the proposed job
+until later approved configuration and execution qualification.
+
+Exact remaining work for this feature (not blockers to the already public site):
+
+1. Local consent and fresh-client read-only refresh **passed**. Before production,
+   confirm eligible Google audience/publishing status;
+   External/Testing grants are not durable production authorization.
+2. Wording is approved and implemented. Obtain owner approval of the local visual
+   previews and controlled live test. Keep email delivery/public collection disabled.
+3. After separate deployment approval, operator-provision Google runtime secret
+   references in existing `kv-learntm-prod`; preserve `kv-learntm-ops` isolation.
+   Apply the additive production migration and only the documented new-object
+   runtime DML grant. No schema-wide or administrative grants.
+4. Qualify the scheduled job/loopback path, appropriate queue failure monitoring,
+   controlled real confirmation/reminder delivery, and feature-specific processor/
+   mailbox retention/deletion readiness. Reuse prior completed evidence.
+5. Only after the preceding gates and explicit approval, release/enable public
+   registration. Preserve all deferred unrelated collection features.
+
+Implementation details, proposed settings/SQL, targeted evidence and rollback:
+[meeting-workspace-integration.md](meeting-workspace-integration.md). Protected
+evidence and encrypted backups:
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-workspace-20261205/`.
+
+### Consolidated meeting/corporate completion — 5 December 2026
+
+The owner's final Georgian templates and website messages are implemented with
+responsive HTML/plain-text email layouts. The final owner refinements remove the
+logo, display the configured meeting duration, and add 20px before online join buttons. All
+automated senders/Calendar organization and corporate owner notifications use
+`avtokakhiani@tmgeorgia.ge`; the general website contact remains `info@learntm.ge`.
+Corporate confirmations/owner notices share the SQL delivery queue with
+independent receipts, rolling ten-minute deduplication across bucket boundaries,
+safe retries/quarantine and privacy erasure/
+replay. Meetings retain one event/shared Meet, default editable 60-minute duration,
+Tbilisi/UTC handling and a midnight-safe 24-hour reminder cutoff. New admin pages
+are Georgian; inquiry management reuses existing privacy controls. Google scopes
+and the completed consent/refresh evidence are unchanged and were not repeated.
+
+New migration `20261205010000_corporate_workspace` qualified on a recovered copy
+and locally: empty schema diff, original 53 pre-existing records/eight prior local
+history entries unchanged, now nine local migrations. Original seven migration
+files and production SQL are untouched. Fresh protected backup SHA-256:
+`2aa95e793b58a2daed43c7a267fbfa5161e7b71a5621f105d85090857068828d`.
+Temporary SQL databases/plaintext staging were removed; no fixture was inserted
+into the original database. Affected unit/SQL/privacy/browser and preview-release
+exclusion checks passed. Evidence:
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-corporate-20261205/`.
+
+**Owner review:** `http://localhost:31997/admin/integration-review` contains all
+six email previews, both registration success states, empty panel and corporate
+form/success; it links the Georgian meeting, Workspace and inquiry admin pages.
+This is a temporary local/admin-only route, explicitly blocked from release
+preparation. Remove its directory after review before release/CI preparation.
+
+**Current stop:** both public collection gates, worker and both delivery flags
+remain disabled. No live email/event, Azure change, deployment, commit or push.
+Next: owner approval of visual previews and controlled live test. Before eventual
+production: eligible durable Google consent; reviewed existing-vault references,
+migrations/new-object grant; actual scheduled WebJob/loopback proof and feature
+privacy/mailbox/failure-monitoring readiness. No new project/client/resource is
+approved or necessary for local review. See the integration report for exact
+settings, evidence and rollback; previous successful qualifications are reused.
+
+### Controlled live meeting/corporate acceptance — 5 December 2026
+
+Owner approved the final email previews and restricted real integration testing.
+Between 22:20 and 22:21 Tbilisi, all six Gmail sends were accepted and durably marked
+`sent` with one attempt each, using only `avtokakhiani@tmgeorgia.ge` as sender,
+organizer and recipient. Two temporary synthetic organizer events are present on
+6 December: online 22:55–23:55 with one shared Meet link, in-person 23:05–00:05
+(next day), Asia/Tbilisi. Repeated service calls retained IDs and sent no duplicates.
+The actual reminder delivery function ran with its existing controlled test clock
+at each unmodified 24-hour due time; no scheduling rule or system clock changed.
+
+Approved templates and pre-existing records in affected local tables are unchanged.
+Existing unit/SQL/privacy/responsive/OAuth qualification was reused, not rerun.
+All public forms and automatic delivery remain disabled; no production changes.
+Evidence: `meeting-corporate-20261205/controlled-live-manifest.json` and
+`controlled-live.log` under the protected prelaunch directory. See the integration
+report for scope, exact times and simulated timestamp explanation.
+
+**Next:** owner confirms receipt/native Gmail appearance, links and Calendar event
+contents; then cancel the two recorded events and erase only the synthetic records
+through existing supported mechanisms. Fixtures are retained pending that response.
+Provider acceptance is verified; inbox/native-client acceptance and cleanup remain
+pending. Production prerequisites from the preceding section remain unchanged.
+
+**Gmail owner review refinements (5 December):** added the requested email-compatible
+20px gaps for in-person Maps links and administrator additional information;
+omitted the displayed year in four meeting emails; separated all five recipient
+signatures with 12px spacing and a plain-text blank line. Owner confirms Calendar
+times are correct after setting its display timezone to Tbilisi; no scheduling
+defect or change. Updated local previews retained. No further live sends/events,
+activation or production changes; existing fixture cleanup awaits acceptance.
+
+### Production-readiness preparation after owner acceptance — 5 December 2026
+
+All final templates/visual refinements and local live results are owner-approved;
+year-free dates are final. Completed cleanup of only the live run's two Google
+events, two synthetic local meetings, two registrations, one inquiry and six
+queue rows. Original affected-table fingerprints and existing ledger hashes are
+unchanged; erasure audit/receipts and qualification evidence retained. Test email
+messages were not deleted. Removed/privately archived the temporary integration
+preview; permanent admin pages and approved templates are unchanged.
+
+**New concrete prerequisite:** cleanup exposed the historical meeting status CHECK
+constraint excluding `cancelled`, which the application cancellation branch uses.
+The first attempt changed nothing; exact owner/marker/ETag-checked Calendar deletes
+and fixture-only erasure completed safely. Prepare/qualify a new additive constraint
+correction before feature activation; do not rewrite historical migrations or alter
+production now. Cleanup records: `controlled-live-cleanup.json` and
+`controlled-live-cleanup-complete.json/.log`, protected meeting-corporate evidence.
+
+**Next essential owner action:** in existing project learntm-calendar-test-515611,
+report Organization (IAM & Admin → Settings) and User type / Publishing status
+(Google Auth Platform → Audience). The narrow existing grant cannot read these
+Cloud-management settings. Existing project/client can be reused: Internal if
+owned by the organizer's Workspace organization; otherwise External → In production,
+using the limited, sole-organizer OAuth audience. No new project/client required
+on present evidence. Exact conditional console steps, official sources and proposed
+existing-vault Key Vault references are in the integration report's final section.
+
+After selecting durable audience/status, obtain fresh owner-only offline consent
+through the existing protected local flow; do not promote the Testing-issued grant
+by assumption. Renewal and production secret provisioning have not occurred.
+Preserve the minimal scopes and sole sender/organizer avtokakhiani@tmgeorgia.ge.
+Production, both public gates and all worker/delivery flags remain unchanged and
+disabled. Reviewed SQL migrations/grants, WebJob proof, privacy/monitoring readiness
+and explicit deployment/activation approval remain pending; no deployment or commit.
+
+**OAuth owner follow-up:** confirmed No organization, External/Testing, organizer
+only (1/100); Internal disabled. Existing Publish app is blocked on Branding.
+Next: complete/save existing Branding fields and public website/policy/terms URLs,
+resolve any specific domain/field validation, then publish the same External app
+to In production. Exact values and official sources are in the integration report.
+No new project/client, scopes or Workspace-wide trust changes are needed. Fresh
+offline consent remains a subsequent owner provisioning step; no configuration
+change or reauthorization has yet occurred.
+
+### Production OAuth publication and final change preparation — 5 December 2026
+
+Owner confirms the existing External OAuth app is now In production, authorized
+domain learntm.ge, with a verification-required banner. No project, client or scopes
+were added. Organizer-only consent follows Google's limited-audience exception;
+the banner does not by itself establish an authorization block. Sole organizer/
+sender remains avtokakhiani@tmgeorgia.ge; approved scopes unchanged.
+
+Fresh offline consent requested through the existing protected local flow. The
+previous Testing grant was moved intact to an encrypted owner-private backup
+outside the repository, exposing the existing authorization form without changing
+its UI or security checks. Current state: awaiting owner completion; do not claim
+new grant custody or production provisioning until the callback succeeds.
+
+Removed the now-unused derived email PNG and obsolete attachment branch. Approved
+template file hash unchanged. Final change-set review currently covers 71 files:
+no new private values/credential patterns, recovery/generated/live fixture files,
+preview route or unrelated dependencies; seven historical migrations unchanged.
+Existing example local database placeholder is unchanged from HEAD; synthetic
+credential-rejection strings in existing security tests are not real credentials.
+CI remains verification-only; Vercel branch deployment suppression remains intact.
+No application test suites, live email tests or Calendar qualification repeated.
+
+Remaining production tasks, in execution order:
+1. Finish this fresh offline consent and validate protected persisted grant/account/
+   scopes. Preserve encrypted recovery custody; never commit/upload the grant.
+2. Correct the discovered meeting cancellation status constraint with a reviewed,
+   targeted additive migration and directly affected isolated qualification.
+   Preserve all seven historical migrations and approved schema/data behavior.
+3. On separate production approval, provision this existing client's secret and
+   fresh refresh token in kv-learntm-prod and configure App Service references;
+   retain operator migration credentials in kv-learntm-ops and all access boundaries.
+4. Through the operator migration workflow apply the reviewed meeting/corporate
+   additions and cancellation correction, then only necessary new-object runtime
+   DML grants. No application identity migration/DDL permissions.
+5. Confirm feature-specific Google processor/privacy disclosures and retention/
+   erasure operation; qualify owner failure/heartbeat visibility using existing
+   monitoring. Do not reopen unrelated infrastructure audits.
+6. Build/release the reviewed changes and qualify the existing Linux WebJob:
+   required Kudu-agent setting, existing Always On, authenticated loopback execution,
+   scheduler timing and recovery. These remain unverified production prerequisites.
+7. Controlled production acceptance with public gates closed, then explicit owner
+   approval for independent meeting/corporate public activation and automatic delivery.
+
+For today: keep Azure unchanged, both public source gates false, all worker/delivery
+flags false. Prepare the reviewed changes for commit/push; do not deploy or enable
+features. Production consent and commit preparation status will be finalized after
+owner completion; earlier successful qualification/evidence is reused.
+
+### Final local checkpoint — 5 December 2026, 23:25 Tbilisi
+
+**Complete:** owner published the same External Google OAuth app to In production
+and completed fresh offline consent for avtokakhiani@tmgeorgia.ge under the
+limited-audience exception. The verification banner did not block authorization.
+A fresh client loaded the newly encrypted persisted grant and successfully
+refreshed access; token scopes and verified tmgeorgia.ge account match the approved
+configuration. Only token refresh, token-info and userinfo calls were made.
+No Gmail send or Calendar call occurred during this final verification.
+The old Testing grant remains encrypted in owner-private recovery custody;
+no credential/token/private authorization file is in the Git change set.
+
+**Cleanup confirmed:** recorded Calendar deletion results are preserved; current
+counts for all live-test IDs are zero (2 meetings, 2 registrations, 1 inquiry,
+6 deliveries removed). Original affected-table fingerprints match the cleanup
+checkpoint. The temporary preview directory and obsolete derived logo asset are
+absent; preview sources/screenshots and minimal erasure receipts remain protected
+outside the repository. Final messages/date-without-year/dynamic duration unchanged.
+
+Authoritative final evidence, all outside Git:
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-corporate-20261205/`
+`final-checkpoint-verification.json/.log`, `production-consent-state.json`,
+`controlled-live-cleanup-complete.json`, `commit-preparation-review.json`.
+Existing unit, SQL, privacy, responsive and live-email/Calendar qualification was
+reused; no completed qualification suite was rerun. Final diff/credential/artifact
+review and directly affected static checks accompany commit preparation.
+
+**Exact remaining production work (no Azure/deployment/activation today):**
+1. Implement a new additive migration correcting the meeting status CHECK to
+   support the existing `cancelled` application branch; qualify only cancellation
+   and directly affected paths on isolated SQL. Preserve historical migrations.
+2. Provision the existing OAuth client secret and freshly authorized refresh token
+   into existing kv-learntm-prod using protected owner provisioning, then configure
+   App Service Key Vault references and matching client ID. Keep migration secrets
+   operator-only in kv-learntm-ops; preserve all existing identity/network boundaries.
+3. Apply the two reviewed meeting/corporate migrations plus the cancellation fix
+   through the operator migration identity, with recovery checkpoint and empty
+   unexpected schema diff; grant runtime DML only on new required objects.
+4. Complete feature-specific Google processing/privacy disclosures, mailbox and
+   erasure/retention arrangements, plus queue failure and scheduler-heartbeat owner
+   notification using existing monitoring where practical. Reuse existing audits.
+5. On separate release approval, build/qualify the affected standalone release,
+   deploy under existing controls and prove the Linux scheduled WebJob/loopback
+   execution, required Kudu-agent configuration and existing Always On behavior.
+6. Complete controlled production acceptance while public gates stay closed;
+   activate meeting/corporate forms and corresponding automatic delivery only with
+   explicit approval. No repeated local live test is necessary for its own sake.
+
+Current worker and both delivery flags remain false; both public source gates
+remain false. CI is verification-only; Vercel deployment suppression remains intact.
+No production resource/data/configuration change or migration was performed.
+The authorization grant and evidence are persisted; no local observer, automatic
+worker or unfinished integration operation requires the computer to remain on.

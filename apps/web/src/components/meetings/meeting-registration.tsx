@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, MapPin, Video } from 'lucide-react';
-import { formatCompactMeetingDate, registrationError, registrationSchema, type PublicMeeting } from '@/lib/meetings';
+import { formatCompactMeetingDate, meetingConfirmationSchema, registrationError, registrationSchema, type PublicMeeting, type MeetingConfirmation } from '@/lib/meetings';
 import { noUpcomingMeetingsNotice, publicMeetingRegistrationEnabled } from '@/lib/meeting-registration-policy';
+import { meetingMessages } from '@/lib/meeting-messages';
 import styles from './meetings.module.css';
 
 export function MeetingRegistration({ titleId, standalone = false }: { titleId: string; standalone?: boolean }) {
@@ -43,7 +44,7 @@ export function MeetingRegistration({ titleId, standalone = false }: { titleId: 
   return (
     <div className={styles.content}>
       <Heading id={titleId} className={styles.title}>გაცნობითი შეხვედრები</Heading>
-      <p className={styles.subtitle}>აირჩიე სასურველი შეხვედრა და დარეგისტრირდი.</p>
+      {upcoming.length > 0 && <p className={styles.subtitle}>აირჩიე შენთვის სასურველი შეხვედრა და გაიარე რეგისტრაცია.</p>}
       {registrationEnabled && loading ? <p role="status" className={styles.notice}>შეხვედრები იტვირთება…</p> : registrationEnabled && error ? (
         <div className={styles.notice}><p role="alert">{error}</p><button type="button" className={styles.retry} onClick={() => { setLoading(true); setVersion(value => value + 1); }}>სცადე ხელახლა</button></div>
       ) : upcoming.length === 0 ? (
@@ -76,16 +77,16 @@ export function MeetingRegistration({ titleId, standalone = false }: { titleId: 
 
 function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: string; available: boolean; onRegistered: () => void }) {
   const [pending, setPending] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState<MeetingConfirmation | null>(null);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const sending = useRef(false);
   const id = useId();
-  const feedback = useRef<HTMLParagraphElement>(null);
+  const feedback = useRef<HTMLDivElement | HTMLParagraphElement>(null);
   useEffect(() => { if (success || error) feedback.current?.focus(); }, [success, error]);
 
-  if (success) return <p ref={feedback} tabIndex={-1} role="status" className={styles.success}>რეგისტრაცია წარმატებით დასრულდა. გელოდებით შეხვედრაზე!</p>;
-  return <form aria-label="შეხვედრაზე რეგისტრაცია" aria-busy={pending} onSubmit={async event => {
+  if (success) return <MeetingSuccess format={success.format} ref={feedback as React.RefObject<HTMLDivElement>} />;
+  return <form method="post" action="/api/meetings/register" aria-label="შეხვედრაზე რეგისტრაცია" aria-busy={pending} onSubmit={async event => {
     event.preventDefault();
     if (sending.current || !available || !publicMeetingRegistrationEnabled()) return;
     const form = event.currentTarget;
@@ -106,7 +107,11 @@ function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: s
       if (!response.ok || result.ok !== true) {
         setError(result.error || registrationError);
         if (response.status === 409) onRegistered();
-      } else { setSuccess(true); onRegistered(); }
+      } else {
+        const receipt = meetingConfirmationSchema.safeParse(result.confirmation);
+        if (!receipt.success || !meetingMessages.approved) setError(registrationError);
+        else { setSuccess(receipt.data); onRegistered(); }
+      }
     } catch { setError(registrationError); }
     finally { sending.current = false; setPending(false); }
   }}>
@@ -127,8 +132,15 @@ function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: s
     <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <p className={styles.privacy}>შეყვანილი მონაცემები გამოიყენება შეხვედრაზე რეგისტრაციისა და შენთან დაკავშირებისთვის.</p>
     <p className={styles.privacy}><a href="/privacy-policy" className="underline underline-offset-4">კონფიდენციალურობის პოლიტიკა</a></p>
-    {error && <p ref={feedback} tabIndex={-1} role="alert" className={styles.error}>{error}</p>}
+    {error && <p ref={feedback as React.RefObject<HTMLParagraphElement>} tabIndex={-1} role="alert" className={styles.error}>{error}</p>}
     {!available && <p role="status" className={styles.error}>ამ შეხვედრაზე რეგისტრაცია აღარ არის ხელმისაწვდომი.</p>}
     <button className={styles.submit} type="submit" disabled={pending || !available}>{pending ? 'იგზავნება…' : 'რეგისტრაცია'}</button>
   </form>;
+}
+
+export function MeetingSuccess({ format, ref }: { format: 'online' | 'in_person'; ref?: React.Ref<HTMLDivElement> }) {
+  const message = format === 'online' ? meetingMessages.onlineSuccess : meetingMessages.inPersonSuccess;
+  return <div ref={ref} tabIndex={-1} role="status" className={styles.success}>
+    <p><strong>{message.title}</strong></p>{message.paragraphs.map(text => <p key={text}>{text}</p>)}
+  </div>;
 }

@@ -13,7 +13,7 @@ function validateEntry(value: unknown): asserts value is ErasureEntry {
   const e = value as ErasureEntry;
   if (!['registration', 'corporate'].includes(e.scope) || !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(e.targetId)
     || !Number.isFinite(Date.parse(e.deletedAt))) throw new Error('Invalid erasure entry');
-  if (e.externalEmailIds !== undefined && (!Array.isArray(e.externalEmailIds) || e.externalEmailIds.length > 2
+  if (e.externalEmailIds !== undefined && (!Array.isArray(e.externalEmailIds) || e.externalEmailIds.length > 8
     || !e.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid erasure receipts');
   if (Object.keys(e).some(k => !['scope', 'targetId', 'deletedAt', 'externalEmailIds'].includes(k))) throw new Error('Unexpected private journal fields');
 }
@@ -63,7 +63,7 @@ export function createAzurePrivacyStore(container: ContainerClient, storeId: str
         const existing = entries[key(entry)];
         if (!existing) { entries[key(entry)] = { ...entry }; return true; }
         const ids = [...new Set([...(existing.externalEmailIds ?? []), ...(entry.externalEmailIds ?? [])])];
-        if (ids.length > 2) throw new Error('Erasure receipt history requires operator review');
+        if (ids.length > 8) throw new Error('Erasure receipt history requires operator review');
         if (ids.length === (existing.externalEmailIds?.length ?? 0)) return false;
         entries[key(entry)] = { ...existing, externalEmailIds: ids }; return true;
       });

@@ -45,3 +45,24 @@ test('Azure packaging refuses private paths, known secrets and output inside run
   await writeFile(path.join(directory, 'apps/web/server.js'), 'synthetic-known-secret');
   await assert.rejects(packageAzure(directory, output, { secrets: [Buffer.from('synthetic-known-secret')] }), /F01/);
 });
+
+test('only the three explicit WebJob files are allowed and its shell launcher is executable in ZIP', async t => {
+  const { directory, output } = await fixture(t);
+  const job = path.join(directory, 'App_Data/jobs/triggered/meeting-delivery');
+  await mkdir(job, { recursive: true });
+  for (const name of ['run.sh', 'run.mjs', 'settings.job']) await writeFile(path.join(job, name), 'synthetic job');
+  const result = await packageAzure(directory, output);
+  assert(result.passed); assert.equal(result.files, 7);
+  const zip = await readFile(output), end = zip.length - 22;
+  let offset = zip.readUInt32LE(end + 16), executable = 0;
+  while (offset < end) {
+    const length = zip.readUInt16LE(offset + 28), name = zip.subarray(offset + 46, offset + 46 + length).toString();
+    if (zip.readUInt32LE(offset + 38) === ((0o100755 << 16) >>> 0)) {
+      assert.equal(name, 'App_Data/jobs/triggered/meeting-delivery/run.sh'); executable++;
+    }
+    offset += 46 + length;
+  }
+  assert.equal(executable, 1);
+  await writeFile(path.join(job, 'unexpected.js'), 'not approved');
+  assert.equal((await verifyDirectory(directory)).passed, false);
+});

@@ -72,7 +72,8 @@ test('disposable Azurite ledger: provisioning, integrity, concurrency, receipts,
     const merged = (await store.read()).find(e => e.targetId === entries[0]!.targetId)!;
     assert.deepEqual(merged.externalEmailIds?.sort(), ['receipt-one', 'receipt-two']);
     assert.equal(merged.deletedAt, entries[0]!.deletedAt);
-    await assert.rejects(store.append({ ...entries[0]!, externalEmailIds: ['receipt-three'] }));
+    await store.append({ ...entries[0]!, externalEmailIds: ['gmail_confirm', 'gmail_reminder'] });
+    await assert.rejects(store.append({ ...entries[0]!, externalEmailIds: Array.from({ length: 9 }, (_, i) => `receipt_${i}`) }));
     const old = { scope: 'registration' as const, targetId: randomUUID(), deletedAt: new Date(Date.now() - 91 * 86400000).toISOString() };
     await store.append(old);
     await store.log({ event: 'maintenance_success' }, new Date(Date.now() - 91 * 86400000));

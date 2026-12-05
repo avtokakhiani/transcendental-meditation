@@ -7,4 +7,4 @@ export function publicMeetingRegistrationEnabled(): boolean {
   return false;
 }
 
-export const noUpcomingMeetingsNotice = 'ამჟამად გაცნობითი შეხვედრები დაგეგმილი არ არის. გთხოვ, მოგვიანებით შემოგვიერთდე.';
+export const noUpcomingMeetingsNotice = 'ამჟამად გაცნობითი შეხვედრები დაგეგმილი არ არის. ახალი შეხვედრები მალე დაემატება.';

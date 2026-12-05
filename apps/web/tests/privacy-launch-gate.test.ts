@@ -12,7 +12,7 @@ test('production collection fails closed for each missing or unapproved privacy 
     if (previousClient === undefined) delete globalState.prisma; else globalState.prisma = previousClient;
   });
   const flags = ['PRIVACY_LAUNCH_APPROVED', 'PRIVACY_BACKUPS_VERIFIED', 'PRIVACY_LOG_RETENTION_VERIFIED', 'PRIVACY_PROCESSORS_VERIFIED', 'PRIVACY_EXTERNAL_DELETION_VERIFIED', 'PRIVACY_RIGHTS_PROCESS_VERIFIED'];
-  const settings = ['RESEND_API_KEY', 'CORPORATE_FROM_EMAIL', 'ADMIN_EMAIL', 'SITE_URL'];
+  const settings = ['SITE_URL'];
   const approvedSynthetic = {
     ...Object.fromEntries(flags.map(key => [key, 'true'])),
     RESEND_API_KEY: 'synthetic-not-a-provider-key', MEETINGS_FROM_EMAIL: 'meetings@example.invalid',
@@ -35,7 +35,7 @@ test('production collection fails closed for each missing or unapproved privacy 
     });
     Object.defineProperty(request, 'body', { get() { bodyReads++; throw new Error('Blocked collection must not read submitted data'); } });
     const response = await POST(request);
-    assert.equal(response.status, 503);
+    assert.equal(response.status, 403, 'The independent public corporate gate remains disabled.');
     const data = await response.json();
     assert.equal(typeof data.error, 'string');
     assert.equal(data.ok, undefined);

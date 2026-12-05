@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation';
 const ITEMS = [
   { label: 'მონაცემთა დაცვა', href: '/admin/privacy', Icon: CalendarDays },
   { label: 'შეხვედრები', href: '/admin/meetings', Icon: CalendarDays },
+  { label: 'ორგანიზაციების მოთხოვნები', href: '/admin/inquiries', Icon: CalendarDays },
+  { label: 'Workspace', href: '/admin/workspace', Icon: CalendarDays },
   { label: 'სტატიები', href: '/admin/posts', Icon: Newspaper },
   { label: 'წიგნები', href: '/admin/books', Icon: BookOpen },
   { label: 'მედია', href: '/admin/media', Icon: ImageIcon },
@@ -16,7 +18,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="მართვის მენიუ" className="flex gap-1 lg:flex-col">
+    <nav aria-label="მართვის მენიუ" className="flex flex-wrap gap-1 lg:flex-col lg:flex-nowrap">
       {ITEMS.map(({ label, href, Icon }) => {
         const active = pathname.startsWith(href);
         return (

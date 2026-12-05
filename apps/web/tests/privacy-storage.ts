@@ -42,6 +42,12 @@ async function main() {
     const base = { meetingId: meeting.id, firstName: 'Test', lastName: 'Retention', phone: '+995511111111', retentionExpiresAt: twelveMonthsAfter(meeting.startsAt) };
     const expired = await db.meetingRegistration.create({ data: { ...base, email: 'expired@example.invalid', participantEmailId: 'provider-test-receipt' } });
     const active = await db.meetingRegistration.create({ data: { ...base, email: 'active@example.invalid', retentionExpiresAt: new Date(now.getTime() + 1000) } });
+    await db.meetingDelivery.createMany({ data: [
+      { targetId: expired.id, registrationId: expired.id, kind: 'confirmation', state: 'sent', dueAt: now, providerId: 'gmail_syntheticconfirmation' },
+      { targetId: expired.id, registrationId: expired.id, kind: 'reminder', state: 'uncertain', dueAt: now },
+      { targetId: active.id, registrationId: active.id, kind: 'confirmation', state: 'pending', dueAt: now },
+    ] });
+    const pendingReceipt = await db.meetingDelivery.findFirstOrThrow({ where: { targetId: expired.id, registrationId: expired.id, kind: 'reminder' } });
     const held = await db.meetingRegistration.create({ data: { ...base, email: 'held@example.invalid', holdUntil: new Date(now.getTime() + 86400000), holdReason: 'security_incident' } });
     const inquiry = { name: 'Corporate Test', organization: 'Test', email: 'corporate@example.invalid', phone: '', contactMethod: 'ელფოსტით' as const, message: 'Private enquiry', website: '', startedAt: now.getTime() };
     const corporate = await storeCorporateInquiry(db, inquiry, 'test-secret', new Date('2025-11-22T12:00:00Z'));
@@ -58,12 +64,15 @@ async function main() {
     await assert.rejects(erasePrivateRecord(db, 'registration', held.id, { now }));
     assert.equal(await db.privacyAudit.count({ where: { action: 'old_test' } }), 0);
     const removal = await db.privacyErasure.findFirstOrThrow({ where: { targetId: expired.id } });
-    assert.equal(removal.externalEmailIds, '["provider-test-receipt"]');
+    assert.deepEqual(JSON.parse(removal.externalEmailIds || '[]').sort(), ['provider-test-receipt', 'gmail_syntheticconfirmation', `gmail_pending_${pendingReceipt.id}`].sort());
+    assert.equal(await db.meetingDelivery.count({ where: { registrationId: expired.id } }), 0);
     assert.equal((await readErasureLedger()).length, 2);
     // Simulate an old backup restoring an already deleted row, then apply the independent ledger.
     await db.meetingRegistration.create({ data: expired });
+    await db.meetingDelivery.create({ data: { targetId: expired.id, registrationId: expired.id, kind: 'confirmation', state: 'pending', dueAt: now } });
     await reapplyErasureLedger(db);
     assert.equal(await db.meetingRegistration.findUnique({ where: { id: expired.id } }), null);
+    assert.equal(await db.meetingDelivery.count({ where: { registrationId: expired.id } }), 0);
     await erasePrivateRecord(db, 'registration', active.id, { now });
     assert.equal(await db.meetingRegistration.findUnique({ where: { id: active.id } }), null);
     for (const [folder, file, days] of [['backups', 'learntm-backup-expired.enc', 31], ['logs', 'learntm-expired.jsonl', 91]] as const) {

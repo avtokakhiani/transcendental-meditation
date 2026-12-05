@@ -10,6 +10,7 @@ import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { normalizedEntry, verifyDirectory } from './verify-artifact.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const zipMode = name => ((name === 'App_Data/jobs/triggered/meeting-delivery/run.sh' ? 0o100755 : 0o100644) << 16) >>> 0;
 const crcTable = Array.from({ length: 256 }, (_, value) => {
   for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
   return value >>> 0;
@@ -42,7 +43,7 @@ export function verifyAzureZip(zip, inventory) {
     assert.equal(zip.readUInt32LE(central + 24), file.bytes);
     assert.equal(zip.readUInt16LE(central + 30), 0); assert.equal(zip.readUInt16LE(central + 32), 0);
     assert.equal(zip.readUInt16LE(central + 34), 0);
-    assert.equal(zip.readUInt32LE(central + 38), (0o100644 << 16) >>> 0);
+    assert.equal(zip.readUInt32LE(central + 38), zipMode(file.path));
     assert.equal(zip.readUInt32LE(central + 42), local);
     assert.equal(zip.readUInt32LE(local), 0x04034b50);
     assert.equal(zip.readUInt16LE(local + 6), 0x800); assert.equal(zip.readUInt16LE(local + 8), 8);
@@ -83,7 +84,7 @@ export async function packageAzure(directory, output, options = {}) {
     central.writeUInt32LE(0x02014b50); central.writeUInt16LE(0x314, 4); central.writeUInt16LE(20, 6);
     central.writeUInt16LE(0x800, 8); central.writeUInt16LE(8, 10); central.writeUInt16LE(33, 14);
     central.writeUInt32LE(checksum, 16); central.writeUInt32LE(compressed.length, 20); central.writeUInt32LE(bytes.length, 24);
-    central.writeUInt16LE(name.length, 28); central.writeUInt32LE((0o100644 << 16) >>> 0, 38); central.writeUInt32LE(offset, 42);
+    central.writeUInt16LE(name.length, 28); central.writeUInt32LE(zipMode(file.path), 38); central.writeUInt32LE(offset, 42);
     locals.push(local, name, compressed); centrals.push(central, name);
     offset += local.length + name.length + compressed.length; centralSize += central.length + name.length;
   }

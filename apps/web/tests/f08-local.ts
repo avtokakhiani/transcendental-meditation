@@ -1,4 +1,7 @@
 import { createPrismaClient } from '../src/server/sql-client.mjs';
+// Historical Resend-specific qualification harness retained with its prior evidence.
+// Current test:f08 runs test:corporate-workspace; do not reuse this provider-specific
+// acceptance flow for the independently disabled Gmail implementation.
 // Local SQL Server only. Creates/restores/drops exclusively UUID-named test DBs.
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';

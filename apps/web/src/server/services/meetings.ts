@@ -1,13 +1,14 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.ts';
 import type { PublicMeeting, RegistrationInput } from '@/lib/meetings';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';
+import { enqueueMeetingDelivery } from '../meeting-delivery';
 
 export class MeetingUnavailable extends Error {}
 
 export async function listMeetings(db: PrismaClient): Promise<PublicMeeting[]> {
   const now = new Date();
   const meetings = await db.introductoryMeeting.findMany({
-    where: { startsAt: { gt: now }, status: { in: ['open', 'closed'] } },
+    where: { startsAt: { gt: now }, status: { in: ['open', 'closed'] }, calendarState: 'ready', endsAt: { not: null } },
     orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     select: { id: true, startsAt: true, format: true, location: true, status: true, capacity: true,
       registrationClosesAt: true, _count: { select: { registrations: true } } },
@@ -31,14 +32,18 @@ export async function registerForMeeting(db: PrismaClient, input: RegistrationIn
       return await db.$transaction(async tx => {
         await tx.$queryRaw`SELECT [id] FROM [dbo].[introductory_meetings] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${input.meetingId}`;
         const meeting = await tx.introductoryMeeting.findUnique({ where: { id: input.meetingId } });
-        if (!meeting || meeting.status === 'draft') throw new MeetingUnavailable();
+        if (!meeting || ['draft', 'cancelled'].includes(meeting.status)) throw new MeetingUnavailable();
         const existing = await tx.meetingRegistration.findUnique({
           where: { meetingId_email: { meetingId: input.meetingId, email: input.email } },
         });
         // Identical retries are successful without adding seats or revealing personal data.
-        if (existing) return existing.id;
+        if (existing) {
+          await enqueueMeetingDelivery(tx, existing, meeting.startsAt);
+          return existing.id;
+        }
         const now = new Date();
-        if (meeting.status !== 'open' || meeting.startsAt <= now || (meeting.registrationClosesAt && meeting.registrationClosesAt <= now)) {
+        if (meeting.status !== 'open' || meeting.calendarState !== 'ready' || !meeting.endsAt || meeting.endsAt <= meeting.startsAt
+          || meeting.startsAt <= now || (meeting.registrationClosesAt && meeting.registrationClosesAt <= now)) {
           throw new MeetingUnavailable();
         }
         const count = await tx.meetingRegistration.count({ where: { meetingId: meeting.id } });
@@ -46,7 +51,8 @@ export async function registerForMeeting(db: PrismaClient, input: RegistrationIn
         const registration = await tx.meetingRegistration.create({ data: {
           meetingId: meeting.id, firstName: input.firstName, lastName: input.lastName,
           email: input.email, phone: input.phone, retentionExpiresAt: twelveMonthsAfter(meeting.startsAt),
-        }, select: { id: true } });
+        }, select: { id: true, createdAt: true } });
+        await enqueueMeetingDelivery(tx, registration, meeting.startsAt);
         return registration.id;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, maxWait: 10000, timeout: 15000 });
     } catch (error) {

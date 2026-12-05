@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { PRIVACY_LOG_DAYS, type PrivateRecordScope } from '@/lib/privacy-retention';
 import { appendErasure, readErasureLedger, type ErasureEntry } from '@/server/privacy-files';
+import { meetingDeliveryReceipts } from '../meeting-delivery';
 
 export async function reapplyErasureLedger(db: PrismaClient) {
   for (const entry of await readErasureLedger()) {
@@ -14,7 +15,8 @@ export async function reapplyErasureLedger(db: PrismaClient) {
         : await tx.corporateInquiry.findUnique({ where: { id: entry.targetId } });
       // Receipt IDs in newer independent journals also recover deletion tasks
       // when the backup predates delivery. Legacy journals remain readable.
-      const receipts = [...new Set([...(entry.externalEmailIds || []), record?.adminEmailId,
+      const googleReceipts = await meetingDeliveryReceipts(tx, entry.targetId, entry.scope);
+      const receipts = [...new Set([...(entry.externalEmailIds || []), ...googleReceipts, record?.adminEmailId,
         record && 'participantEmailId' in record ? record.participantEmailId : null].filter((id): id is string => !!id))];
       const task = await tx.privacyErasure.findFirst({ where: { scope: entry.scope, targetId: entry.targetId } });
       if (!task) {
@@ -26,7 +28,10 @@ export async function reapplyErasureLedger(db: PrismaClient) {
           externalEmailIds: JSON.stringify([...new Set([...existing, ...receipts])]), externalDoneAt: null,
         } });
       }
-      if (entry.scope === 'registration') await tx.meetingRegistration.deleteMany({ where: { id: entry.targetId } });
+      await tx.meetingDelivery.deleteMany({ where: { scope: entry.scope, targetId: entry.targetId } });
+      if (entry.scope === 'registration') {
+        await tx.meetingRegistration.deleteMany({ where: { id: entry.targetId } });
+      }
       else await tx.corporateInquiry.deleteMany({ where: { id: entry.targetId } });
     });
   }
@@ -47,11 +52,15 @@ export async function erasePrivateRecord(db: PrismaClient, scope: PrivateRecordS
       throw new Error('Record has a documented preservation hold');
     }
     if (options.expiredOnly && record.retentionExpiresAt > now) return false;
-    const ids = [record.adminEmailId, 'participantEmailId' in record ? record.participantEmailId : null].filter((value): value is string => !!value);
+    const googleReceipts = await meetingDeliveryReceipts(tx, id, scope);
+    const ids = [...new Set([...googleReceipts, record.adminEmailId, 'participantEmailId' in record ? record.participantEmailId : null].filter((value): value is string => !!value))];
     await (options.journal || appendErasure)({ scope, targetId: id, deletedAt: now.toISOString(), ...(ids.length ? { externalEmailIds: ids } : {}) });
     await tx.privacyErasure.create({ data: { scope, targetId: id, createdAt: now, externalEmailIds: ids.length ? JSON.stringify(ids) : null } });
     await tx.privacyAudit.create({ data: { scope, targetId: id, actorId: options.actorId, action: options.expiredOnly ? 'retention_erasure' : 'requested_erasure', createdAt: now } });
-    if (scope === 'registration') await tx.meetingRegistration.delete({ where: { id } });
+    await tx.meetingDelivery.deleteMany({ where: { scope, targetId: id } });
+    if (scope === 'registration') {
+      await tx.meetingRegistration.delete({ where: { id } });
+    }
     else await tx.corporateInquiry.delete({ where: { id } });
     return true;
   });

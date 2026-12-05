@@ -46,6 +46,9 @@ jobs:
       - name: Verify administrator entry and fixed session lifetime without working data
         run: pnpm --filter @tm/web exec node --test tests/admin-login-entry.test.mjs
 
+      - name: Verify disabled meeting delivery, offline authorization and WebJob launcher without Google or SQL
+        run: pnpm --filter @tm/web exec tsx --test tests/workspace-integration.test.ts tests/workspace-oauth.test.ts tests/meeting-webjob.test.mjs tests/communication-email.test.ts
+
       - name: Prepare isolated build inputs
         run: |
           node --test scripts/release/artifact-security.test.mjs

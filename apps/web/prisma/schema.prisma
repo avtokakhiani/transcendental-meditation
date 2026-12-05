@@ -19,6 +19,10 @@ datasource db {
 model IntroductoryMeeting {
   id                   String   @id @default(uuid()) @db.UniqueIdentifier
   startsAt             DateTime @db.DateTime2
+  endsAt               DateTime? @db.DateTime2
+  calendarEventId      String?  @db.NVarChar(100)
+  calendarState        String   @default("pending") @db.NVarChar(20)
+  meetUrl              String?  @db.NVarChar(500)
   format               String   @db.NVarChar(20)
   location             String?  @db.NVarChar(500)
   joiningInstructions  String?  @db.NVarChar(2000)
@@ -33,7 +37,7 @@ model IntroductoryMeeting {
   @@map("introductory_meetings")
 }
 
-/// Never included in public meeting responses. Notification timestamps form a retryable outbox.
+/// Never included in public meeting responses. Legacy notification receipts remain for recovery.
 model MeetingRegistration {
   id                     String   @id @default(uuid()) @db.UniqueIdentifier
   meetingId              String   @db.UniqueIdentifier
@@ -51,14 +55,41 @@ model MeetingRegistration {
   holdUntil              DateTime?
   holdReason             String?  @db.NVarChar(40)
   meeting                IntroductoryMeeting @relation(fields: [meetingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deliveries             MeetingDelivery[]
 
   @@unique([meetingId, email])
   @@index([retentionExpiresAt])
   @@map("meeting_registrations")
 }
 
-/// Corporate correspondence is stored privately; email notifications contain no enquiry content.
+/// No copied contact data or rendered email bodies. Sending without a receipt is uncertain, never blindly retried.
+model MeetingDelivery {
+  id             String @id @default(uuid()) @db.UniqueIdentifier
+  scope          String @default("registration") @db.NVarChar(20)
+  targetId       String @db.UniqueIdentifier
+  registrationId String? @db.UniqueIdentifier
+  corporateInquiryId String? @db.UniqueIdentifier
+  kind           String @db.NVarChar(20)
+  state          String @default("pending") @db.NVarChar(20)
+  dueAt          DateTime @db.DateTime2
+  attempts       Int @default(0)
+  attemptedAt    DateTime? @db.DateTime2
+  sentAt         DateTime? @db.DateTime2
+  providerId     String? @db.NVarChar(100)
+  lastError      String? @db.NVarChar(40)
+  registration   MeetingRegistration? @relation(fields: [registrationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  corporateInquiry CorporateInquiry? @relation(fields: [corporateInquiryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([scope, targetId, kind])
+  @@index([registrationId])
+  @@index([corporateInquiryId])
+  @@index([state, dueAt])
+  @@map("meeting_deliveries")
+}
+
+/// Private correspondence; owner notifications include only the approved submitted response fields.
 model CorporateInquiry {
+  deliveries             MeetingDelivery[]
   id                     String   @id @default(uuid()) @db.UniqueIdentifier
   deduplicationKey       String   @unique @db.VarChar(64)
   name                   String   @db.NVarChar(150)

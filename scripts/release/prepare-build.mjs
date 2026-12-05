@@ -11,6 +11,7 @@ export const buildInputs = [
   'apps/web/postcss.config.mjs', 'apps/web/prisma.config.ts',
   'apps/web/build-inputs.mjs',
   'apps/web/src', 'apps/web/public', 'apps/web/prisma', 'apps/web/content',
+  'apps/web/webjobs',
   'packages/shared/package.json', 'packages/shared/tsconfig.json', 'packages/shared/src',
 ];
 
@@ -26,6 +27,7 @@ export async function seedBuildCanaries(web) {
 
 async function verifySourceTree(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
+    assert(entry.name !== 'integration-review', 'Remove the temporary local integration preview before preparing a release');
     assert(!entry.isSymbolicLink(), 'Build source must not contain symlinks');
     assert(!/^\.env(?:\.|$)|^(?:private|backups|erasures|logs|tests|test)$/i.test(entry.name), 'Forbidden source input');
     if (entry.isDirectory()) await verifySourceTree(path.join(directory, entry.name));

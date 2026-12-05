@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { verifyDirectory } from './verify-artifact.mjs';
@@ -20,6 +20,12 @@ process.stdout.write('Standalone runtime copied.\n');
 await mkdir(path.join(output, 'apps/web/.next'), { recursive: true });
 await cp(path.join(dist, 'static'), path.join(output, 'apps/web/.next/static'), { recursive: true, dereference: true });
 await cp(path.join(web, 'public'), path.join(output, 'apps/web/public'), { recursive: true, dereference: true });
+const jobTarget = path.join(output, 'App_Data/jobs/triggered/meeting-delivery');
+await mkdir(jobTarget, { recursive: true });
+for (const file of ['run.sh', 'run.mjs', 'settings.job']) {
+  await cp(path.join(web, 'webjobs/meeting-delivery', file), path.join(jobTarget, file));
+}
+await chmod(path.join(jobTarget, 'run.sh'), 0o755);
 
 // Match the existing Azure materialization requirement, using declared Next runtime
 // dependencies only (not every sibling package or arbitrary builder file).

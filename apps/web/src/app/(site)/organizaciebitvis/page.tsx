@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Image from '@/components/site/hero-image';
 import Link from 'next/link';
 import { corporate as copy } from '@/content/corporate';
-import { productionPrivacyBlocked } from '@/lib/privacy-retention';
+import { publicCorporateInquiryEnabled } from '@/lib/corporate-registration-policy';
 import { CorporateForm } from './corporate-form';
 import styles from './corporate.module.css';
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function CorporatePage() {
-  const collectionAvailable = !productionPrivacyBlocked();
+  const collectionAvailable = publicCorporateInquiryEnabled();
   return (
     <div className={styles.page}>
       <section aria-labelledby="corporate-heading" className={styles.hero}>

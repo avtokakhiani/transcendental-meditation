@@ -11,6 +11,14 @@ export const registrationSchema = z.object({
 });
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;
+export const meetingConfirmationSchema = z.object({
+  format: z.enum(['online', 'in_person']), startsAt: z.iso.datetime(),
+  meetUrl: z.string().regex(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/).nullable(),
+  address: z.string().nullable(),
+  mapsUrl: z.union([z.literal(''), z.string().startsWith('https://www.google.com/maps/search/?')]),
+  calendarUrl: z.string().startsWith('https://calendar.google.com/calendar/render?'),
+});
+export type MeetingConfirmation = z.infer<typeof meetingConfirmationSchema>;
 export interface PublicMeeting {
   id: string;
   teacher?: string;

@@ -1,26 +1,44 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useRef, useState } from 'react';
+import { defaultMeetingEnd, meetingClockInput } from '@/lib/meeting-time';
 import { saveMeeting } from './actions';
 
 export interface EditableMeeting {
-  id: string; startsAt: string; format: string; location: string | null;
+  id: string; startsAt: string; endsAt: string; format: string; location: string | null;
   joiningInstructions: string | null; status: string; capacity: number | null;
   registrationClosesAt: string;
 }
 
+function ScheduleInput({ name, label, value, onChange, required = false }: { name: string; label: string; value: string; onChange: (value: string) => void; required?: boolean }) {
+  const [date = '', time = ''] = value.split('T');
+  const inputClass = 'mt-2 block min-w-0 w-full rounded-lg border border-plum-300 bg-cream-50 px-3 py-2 text-base';
+  return <fieldset><legend>{label}</legend><input type="hidden" name={name} value={value} />
+    <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+      <input type="date" aria-label={`${label} — თარიღი`} required={required} value={date} onChange={event => onChange(event.target.value ? `${event.target.value}T${time || '00:00'}` : '')} className={inputClass} />
+      <input type="text" inputMode="numeric" aria-label={`${label} — დრო (24 საათი)`} placeholder="სთ:წთ" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxLength={5} required={required || Boolean(date)} value={time} onChange={event => onChange(date ? `${date}T${meetingClockInput(event.target.value)}` : '')} className={inputClass} />
+    </div>
+  </fieldset>;
+}
+
 export function MeetingEditor({ meeting }: { meeting?: EditableMeeting }) {
   const [state, action, pending] = useActionState(saveMeeting, {});
+  const [startsAt, setStartsAt] = useState(meeting?.startsAt || '');
+  const [endsAt, setEndsAt] = useState(meeting?.endsAt || defaultMeetingEnd(meeting?.startsAt || ''));
+  const [closesAt, setClosesAt] = useState(meeting?.registrationClosesAt || '');
+  const adjustedEnd = useRef(Boolean(meeting?.endsAt));
   const inputClass = 'mt-2 block w-full rounded-lg border border-plum-300 bg-cream-50 px-3 py-2 text-base';
   return <form action={action} className="grid gap-5 text-sm text-plum-800 sm:grid-cols-2">
     <input type="hidden" name="id" value={meeting?.id || ''} />
-    <label>თარიღი და დრო (თბილისი)<input type="datetime-local" name="startsAt" required defaultValue={meeting?.startsAt} className={inputClass} /></label>
-    <label>რეგისტრაციის დასრულება (თბილისი)<input type="datetime-local" name="registrationClosesAt" defaultValue={meeting?.registrationClosesAt} className={inputClass} /></label>
+    <ScheduleInput name="startsAt" label="დაწყება (თბილისი)" value={startsAt} required onChange={value => { setStartsAt(value); if (!adjustedEnd.current) setEndsAt(defaultMeetingEnd(value)); }} />
+    <ScheduleInput name="endsAt" label="დასრულება (თბილისი)" value={endsAt} required onChange={value => { adjustedEnd.current = Boolean(value); setEndsAt(value); }} />
+    <ScheduleInput name="registrationClosesAt" label="რეგისტრაციის დასრულება (თბილისი)" value={closesAt} onChange={setClosesAt} />
     <label>ფორმატი<select name="format" defaultValue={meeting?.format || 'online'} className={inputClass}><option value="online">ონლაინ</option><option value="in_person">პირისპირ</option></select></label>
-    <label>სტატუსი<select name="status" defaultValue={meeting?.status || 'draft'} className={inputClass}><option value="draft">მონახაზი</option><option value="open">რეგისტრაცია ღიაა</option><option value="closed">რეგისტრაცია დახურულია</option></select></label>
+    <label>სტატუსი<select name="status" defaultValue={meeting?.status || 'draft'} className={inputClass}><option value="draft">მონახაზი</option><option value="open">რეგისტრაცია ღიაა</option><option value="closed">რეგისტრაცია დახურულია</option><option value="cancelled">გაუქმებულია</option></select></label>
     <label>მდებარეობა<input name="location" maxLength={500} defaultValue={meeting?.location || ''} className={inputClass} /></label>
     <label>ადგილების რაოდენობა (ცარიელი = შეუზღუდავი)<input type="number" name="capacity" min={1} max={1000000} defaultValue={meeting?.capacity ?? ''} className={inputClass} /></label>
-    <label className="sm:col-span-2">მონაწილესთან გასაგზავნი ინსტრუქცია / ონლაინ ბმული<textarea name="joiningInstructions" maxLength={2000} defaultValue={meeting?.joiningInstructions || ''} className={inputClass} /></label>
+    <label className="sm:col-span-2">დამატებითი ინსტრუქცია<textarea name="joiningInstructions" maxLength={2000} defaultValue={meeting?.joiningInstructions || ''} className={inputClass} /></label>
+    {meeting && <details className="sm:col-span-2"><summary>განრიგის შეცვლა და გაუქმება</summary><p className="mt-3 leading-7">რეგისტრაციის შემდეგ დროის, ფორმატისა და მისამართის შეცვლა საჭიროებს მონაწილეებთან შეთანხმებას. გაუქმება აჩერებს გაუგზავნელ წერილებს; მონაწილეებს ცალკე შეატყობინეთ. რეგისტრაციისთვის Calendar და შეხვედრის ბმული მზად უნდა იყოს.</p></details>}
     <div className="sm:col-span-2">
       {state.error && <p role="alert" className="mb-3 text-red-800">{state.error}</p>}
       {state.success && <p role="status" className="mb-3">{state.success}</p>}

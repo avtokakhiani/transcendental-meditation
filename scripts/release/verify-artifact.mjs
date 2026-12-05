@@ -10,6 +10,7 @@ import { gunzipSync } from 'node:zlib';
 const forbiddenName = /(^|\/)(?:\.env(?:[^/]*)?|private|backups?|erasures|logs|\.git|\.github|coverage)(\/|$)|\.(?:bak|enc|pem|key|pfx|p12|log|jsonl|tsbuildinfo)$/i;
 const firstPartyTools = /^(?:apps\/web\/(?:src|content|tests?|scripts|docs)|packages\/|docs\/|scripts\/|output\/|.*\.next\/(?:cache|build|dev|article-tests|dev-recovery-[^/]+))(\/|$)/;
 const runtimeRoot = /^(?:package\.json|node_modules\/|apps\/web\/(?:server\.js$|package\.json$|\.next\/|public\/|node_modules\/))/;
+const webJobFiles = new Set(['run.sh', 'run.mjs', 'settings.job'].map(name => `App_Data/jobs/triggered/meeting-delivery/${name}`));
 // Webpack retains this workspace identity for Next's package resolution. No
 // workspace source, test, configuration or arbitrary sibling metadata is allowed.
 const workspaceManifest = 'packages/shared/package.json';
@@ -33,7 +34,7 @@ function checkFile(name, data, secrets, findings, inventory) {
   if (entry === workspaceManifest) {
     try { if (JSON.parse(data.toString('utf8')).name !== '@tm/shared') findings.add('unexpected-workspace-manifest'); }
     catch { findings.add('invalid-workspace-manifest'); }
-  } else if (forbiddenName.test(entry) || firstPartyTools.test(entry) || !runtimeRoot.test(entry)) findings.add('forbidden-path');
+  } else if (forbiddenName.test(entry) || firstPartyTools.test(entry) || !runtimeRoot.test(entry) && !webJobFiles.has(entry)) findings.add('forbidden-path');
   // Scan binary assets as bytes too; a renamed backup/key must not bypass the check.
   const text = data.toString('latin1');
   if (signatures.some(pattern => pattern.test(text)) || data.subarray(0, 5).toString() === 'LTMB1') findings.add('sensitive-content');

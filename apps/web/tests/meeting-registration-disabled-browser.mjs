@@ -13,10 +13,10 @@ const base = process.env.MEETING_TEST_URL || 'http://localhost:31997';
 assert(['localhost', '127.0.0.1'].includes(new URL(base).hostname), 'Local testing only');
 process.loadEnvFile('.env');
 assert.match(process.env.DATABASE_URL || '', /^sqlserver:\/\/(localhost|127\.0\.0\.1):1434;/i);
-const notice = 'ამჟამად გაცნობითი შეხვედრები დაგეგმილი არ არის. გთხოვ, მოგვიანებით შემოგვიერთდე.';
+const notice = 'ამჟამად გაცნობითი შეხვედრები დაგეგმილი არ არის. ახალი შეხვედრები მალე დაემატება.';
 const db = createPrismaClient({ log: [] });
 let browser;
-const report = { endpointCases: [], views: [], corporateUnchanged: false, meetingAdminPreserved: false, noJavaScriptFallback: false, clientErrors: [] };
+const report = { endpointCases: [], views: [], corporateIndependentlyDisabled: false, meetingAdminPreserved: false, noJavaScriptFallback: false, clientErrors: [] };
 try {
   // Only public slugs/page numbers and the local administrator ID are read. No
   // fixture inserts, saves, publication changes, login writes or notifications.
@@ -58,7 +58,7 @@ try {
   report.endpointCases.push({ name: 'trailing-slash', status: 403, noSuccess: true });
   // Corporate denials retain their existing validation rather than the new gate.
   const corporate = await api.post(`${base}/api/corporate-inquiries`, { headers: { Origin: base }, data: {} });
-  assert.equal(corporate.status(), 400);
+  assert.equal(corporate.status(), 403);
   assert.notEqual((await corporate.json()).code, 'MEETING_REGISTRATION_DISABLED');
 
   let meetingRequests = 0, corporateRequests = 0;
@@ -124,15 +124,10 @@ try {
     await page.locator('a[href="#corporate-contact"]').first().click();
     assert.equal(new URL(page.url()).hash, '#corporate-contact');
     assert.equal(await page.locator('dialog[open]').count(), 0);
-    const form = page.locator('#corporate-contact form');
-    assert.equal(await form.count(), 1);
-    for (const [name, value] of Object.entries({ name: 'Synthetic Test', organization: 'Synthetic Organization', email: 'corporate@example.invalid', message: 'Synthetic local verification' })) await form.locator(`[name="${name}"]`).fill(value);
-    await form.locator('button[type="submit"]').click();
-    await form.getByRole('alert').waitFor();
-    assert.equal(await form.locator('[name="email"]').inputValue(), 'corporate@example.invalid');
-    assert.equal(await form.locator('button[type="submit"]').isEnabled(), true);
+    assert.equal(await page.locator('#corporate-contact form').count(), 0);
+    await page.getByText('მოთხოვნების ონლაინ გაგზავნა დროებით მიუწვდომელია.', { exact: true }).waitFor();
   }
-  assert.equal(corporateRequests, 3);
+  assert.equal(corporateRequests, 0);
   assert.equal(meetingRequests, 0, 'Unavailable UI neither fetches schedules nor submits contact data');
   report.corporateUnchanged = true;
   const anonymous = await api.get(`${base}/admin/meetings`, { maxRedirects: 0 });

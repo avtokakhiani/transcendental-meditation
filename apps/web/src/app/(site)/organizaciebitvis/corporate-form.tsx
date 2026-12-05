@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { corporate } from '@/content/corporate';
 import { corporateContactMethods, corporateDeliveryError } from '@/lib/corporate-inquiry';
+import { corporateMessages } from '@/lib/meeting-messages';
 import styles from './corporate.module.css';
 
 export function CorporateForm() {
@@ -38,10 +39,10 @@ export function CorporateForm() {
     }
   }
 
-  if (status === 'success') return <div role="status" className={styles.success}>{corporate.form.success}</div>;
+  if (status === 'success') return <CorporateSuccess />;
 
   return (
-    <form className={styles.form} onSubmit={submit} onFocusCapture={() => { startedAt.current ??= Date.now(); }} aria-label={corporate.form.heading} aria-busy={status === 'pending'}>
+    <form method="post" action="/api/corporate-inquiries" className={styles.form} onSubmit={submit} onFocusCapture={() => { startedAt.current ??= Date.now(); }} aria-label={corporate.form.heading} aria-busy={status === 'pending'}>
       <div className={styles.trap} aria-hidden="true">
         <label htmlFor="corporate-website">Website</label>
         <input id="corporate-website" name="website" tabIndex={-1} autoComplete="off" />
@@ -81,4 +82,10 @@ export function CorporateForm() {
       </button>
     </form>
   );
+}
+
+export function CorporateSuccess() {
+  return <div role="status" className={styles.success}><p><strong>{corporateMessages.success.title}</strong></p>
+    {corporateMessages.success.paragraphs.map(text => <p key={text}>{text}</p>)}
+  </div>;
 }
