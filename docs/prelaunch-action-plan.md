@@ -2008,8 +2008,9 @@ gate configuration remain denied. Local development retains direct login.
 Password verification, throttling, session lifetime, TLS, identity allowlists and
 production data are unchanged. Targeted server-component tests cover direct
 entry, expired-session return, identity denial, disabled gate, approved owner,
-existing application session and local development. Deployment of this correction
-remains pending; existing production recovery artifacts remain retained.
+existing application session and local development. The correction was deployed
+with the coordinated session update below; production recovery artifacts remain
+retained.
 
 Verification passed: all four targeted server-component tests, TypeScript,
 targeted ESLint and `git diff --check`. A real headless Edge visit to the running
@@ -2045,8 +2046,56 @@ Six focused tests pass, covering entry routing plus exact session expiry,
 persistent-cookie attributes, unchanged platform gating and application logout.
 TypeScript and targeted lint pass. The verification-only workflow now includes
 these isolated tests; deployment/migration remain absent and Vercel suppression
-is unchanged. The production release and owner-browser acceptance are pending.
+is unchanged. The production release is active; owner-browser acceptance is
+pending as described below.
 
 Vendor references: [App Service V2 cookie expiration](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/sites/config-authsettingsv2),
 [Microsoft browser-session cookies](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-web-browser-cookies),
 and [App Service sign-in/sign-out](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-customize-sign-in-out).
+
+### Deployment verification — 5 December 2026
+
+Application commits `273d991` and `3c3cf3f` are pushed to
+`reconcile/azure-sql-blob`. Verification-only CI [47506468755](https://github.com/avtokakhiani/transcendental-meditation/actions/runs/47506468755)
+passed for the exact released source `3c3cf3fa709fb9f4ae57982edf3b17566a3cd83f`.
+The fresh build required a narrow `Route` annotation for Azure's fixed `/.auth`
+endpoint, which is outside Next's generated application-route list. No route
+validation or lint rules were disabled.
+
+The fresh Linux standalone ZIP is **189,831,146 bytes / 13,768 files**, SHA-256
+`ecc06a0b8e9c8dd004426a12d8644a5760d2b1cb74c2164d96ca7fc40e93b346`;
+manifest SHA-256
+`3b03d8fae3876ca9eddcbbacd05276be65aee5251f937c61e95a691d3ee66748`.
+ZIP integrity, allowlisted contents and known-private-value checks passed.
+The packaged administrator entry, retry, approved-owner form and negative gate
+checks passed in a disposable network-isolated container without database access.
+Existing successful qualifications were reused; no dependency upgrades, schema
+changes or migrations were performed.
+
+OneDeploy `98fa6090-39bb-47a9-8fcd-e1e46b48caeb` completed successfully at
+**10:17:00 UTC**. The existing checksum synchronization corrected **118** stale
+Next files, then verified all **13,768** files, including **2,794** optimized root
+dependency entries. Only qualified `.next` files were synchronized. The approved
+Easy Auth lifetime was saved and read back as `14.00:00:00`; all other auth
+properties and all 28 application settings match their snapshots. The web
+configuration's mirrored auth lifetime was accounted for explicitly; networking,
+SCM restrictions, identity, TLS, managed Node 24 LTS and Health Check are unchanged.
+
+After the controlled restart, Azure recorded the site started at **10:23:43 UTC**.
+Three consecutive requests confirmed the new login redirect, and at **10:24:43
+UTC** live `/admin` entry reached Microsoft sign-in, the expired-session return
+restarted that flow, and dependency health returned **200**. Automated production
+checks submitted no credentials or writes. The existing owner-browser acceptance
+is requested to confirm the posts list, application logout/relogin, newly issued
+cookie attributes/expiry and browser-reopen outcome; it is not yet recorded as
+passed. No fourteen-day natural-expiry observation is claimed.
+
+Protected evidence and the qualified artifact are retained in
+`%LOCALAPPDATA%/learnTM/prelaunch/admin-session-release-20261205`. The previous
+hero release ZIP (SHA-256
+`098f83fe2791b42e3ba26776f05f72629c631dd6ab37ed98c33bfafab00d1830`)
+and the pre-change eight-hour auth snapshot remain available for controlled
+rollback. Rollback needs no password reset or data restore. Export/test containers
+were removed, and the completed upload's stalled CLI client was stopped only
+after authoritative deployment and full file verification. Persistent services,
+local data, media/privacy state and recovery artifacts were preserved.
