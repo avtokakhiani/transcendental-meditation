@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { LoginFormFields } from '@/components/admin/login-form-fields';
@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: 'შესვლა', robots: { index
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const requestHeaders = await headers();
   if (productionAdminSignInRequired(requestHeaders)) {
-    redirect('/.auth/login/aad?post_login_redirect_uri=/admin/login');
+    // Azure serves this fixed platform endpoint outside Next's generated routes.
+    redirect('/.auth/login/aad?post_login_redirect_uri=/admin/login' as Route);
   }
   if (!productionAdminAllowed(requestHeaders)) notFound();
   if ((await getCurrentUser()) !== null) redirect('/admin/posts');
