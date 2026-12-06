@@ -550,3 +550,526 @@ failure/heartbeat monitoring readiness; separately approved release plus actual
 Linux WebJob execution qualification; controlled production acceptance and explicit
 independent activation approval. OAuth consent and local email/Calendar acceptance
 are complete and must not be repeated as preliminary audits. No deployment today.
+
+### Remaining production preparation — 6 December 2026
+
+Resumed clean checkpoint `87f0b7d` on `reconcile/azure-sql-blob`. The accepted
+production-status encrypted OAuth grant, approved Georgian wording/designs,
+completed local qualification, live email/Calendar acceptance and cleanup are
+reused. No repeat authorization, refresh qualification, email or Calendar call.
+
+**Cancellation correction prepared and qualified:** new forward migration
+`20261206000000_meeting_cancellation` transactionally replaces only
+`introductory_meetings_status_check`, preserving `draft/open/closed` and adding
+the application's existing `cancelled` status. `WITH CHECK` validates existing
+rows and keeps the constraint trusted. Failure rolls back the replacement.
+Historical migration SQL, defaults and records are unchanged. A fresh disposable
+local SQL database reproduced the old rejection, deployed the correction through
+Prisma and verified row/history preservation, unchanged other constraints,
+availability exclusion, registration rejection, both queued-mail suppressions,
+mocked ETag-bound/idempotent cancellation and failed-DDL rollback. No working
+database migration or production migration was applied.
+
+**Essential monitoring prepared:** a separate additive migration
+`20261206010000_meeting_worker_health` adds one bounded operational row, with no
+contact data or message bodies. Successful enabled worker passes record database
+time and health, including when there is no mail. The existing generic
+`/api/health` probe checks it only while `MEETING_WORKER_ENABLED=true`: absent,
+unhealthy or older-than-five-minute completion, uncertain/blocked sends,
+interrupted sends older than five minutes, or enabled-scope work overdue ten
+minutes fail health. A crashed worker cannot refresh the row. Disabling the
+worker skips this probe entirely. The existing SQL dependency probe remains.
+Focused disposable-SQL checks passed for these new cases and the singleton bound.
+This separate row is needed because an empty queue cannot prove scheduler liveness;
+no new compute, monitoring service, package, mailbox scope or application
+administrative permission is introduced.
+
+Read-only Azure inspection confirms existing Always On, independent SCM
+default-Deny, `/api/health`, and enabled `learntm-dependency-health` routed to
+the already verified `learntm-ops-owner` action group. Existing worker, delivery
+and privacy gates are closed. Reuse that alert and its verified receiver; no
+replacement alert/action group or repeated notification test is needed. Actual
+Linux scheduler execution, heartbeat visibility and fault-to-alert behavior must
+still be proved after an approved deployment, with public gates closed. Native
+health metrics have evaluation/detection delay; this is operational failure
+notification, not a guarantee that a reminder can be recovered within its grace.
+
+#### Prepared production change set — do not execute without explicit approval
+
+From `apps/web` under the existing Node 24 runtime:
+
+```powershell
+# Read-only preparation, already completed. No Google network calls.
+pnpm.cmd exec tsx scripts/workspace-production.ts --inspect-azure
+
+# Only after explicit production provisioning approval:
+pnpm.cmd exec tsx scripts/workspace-production.ts --apply-secrets-and-settings
+```
+
+The operator tool verifies the encrypted grant's SHA-256 against the accepted
+checkpoint and decrypts it only in memory with existing local custody. It uses
+the same OAuth client/sole organizer and existing MFA-backed Azure CLI session,
+checks tenant/subscription, preserves existing settings, and provisions only
+`google-workspace-client-secret` and `google-workspace-refresh-token` in
+`kv-learntm-prod`. Values never enter CLI arguments, source, output or plaintext
+files. An existing different secret fails closed rather than rotating silently.
+Only the two versionless Key Vault references, matching client ID, disabled
+integration/worker/delivery/privacy flags and required
+`WEBSITE_SKIP_RUNNING_KUDUAGENT=false` are merged into App Service settings.
+That setting change can restart the app; it is a production change. No RBAC,
+firewall, ingress, identity, SQL or deployment change is part of this command.
+It does not enable public forms or perform production consent. Inspect/reconcile
+any partial approved secret writes on failure; never broaden access to make a
+blocked call succeed. Versionless references still need resolved-status proof
+after approved configuration; do not assume storage means runtime resolution.
+
+Protected, secret-free proposal/evidence:
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-production-20261206/`
+`proposed-appsettings.json`, `workspace-preparation.json`.
+The original grant, old encrypted recovery grant and accepted evidence remain
+in their existing private custody; no duplicate secret export was created.
+
+Reviewed migration order (production currently retains its seven original migrations):
+
+1. `20261205000000_meeting_workspace`
+2. `20261205010000_corporate_workspace`
+3. `20261206000000_meeting_cancellation`
+4. `20261206010000_meeting_worker_health`
+
+Before execution record the current recoverable production point, independent
+ledger checkpoint and reviewed migration-file hashes. Use the existing owner-only
+`kv-learntm-ops/learntm-migrator-password` custody procedure: retrieve via
+authenticated HTTPS into process memory, build a validated encrypted SQL URL for
+`learntm_migrator` and `learntm`, and pass `DATABASE_URL` only to the short-lived
+Prisma deploy process. Run `pnpm.cmd --filter @tm/web prisma:deploy` from the root
+with that child environment. Do not run `migrate dev`, reset, db push or seed.
+Require successful history entries and an empty unexpected schema diff; preserve
+all existing production records/media and prior migration checksums.
+
+Then execute [the narrow runtime grants](../scripts/release/workspace-runtime-grants.sql)
+as the existing Entra database-owner operator, against `learntm`. The SQL migration
+user cannot delegate permissions. The script grants DML only on
+`meeting_deliveries`, and SELECT/INSERT/UPDATE only on `meeting_worker_health`,
+then checks effective runtime permissions and migration-history/DDL denials in
+the same transaction. No new principal, schema-wide grant, runtime password,
+secret-write permission or access to `kv-learntm-ops`. Existing object grants
+already cover the added meeting columns. Production execution has not occurred.
+
+Deploy only the qualified allowlisted release, preserving the documented
+OneDeploy checksum/manifest invariant. Keep both public source gates false and
+all worker/delivery/privacy flags false in the initial release. Approved later
+execution qualification must establish Kudu agent/Always On, executable launcher,
+singleton minute schedule, authenticated loopback, runtime Key Vault resolution,
+SQL grants and heartbeat/alert visibility. Use controlled production acceptance
+only with separately approved synthetic records/recipients and cleanup. Local
+live email/Calendar tests are complete and are not repeated as prerequisites.
+
+#### Feature-specific owner/controller decisions still required
+
+The published Georgian policy and emails are unchanged. Policy sections 6–8
+already describe retention, electronic-communication providers and international
+processing in general terms; this preparation does not certify their legal
+sufficiency for the new Google processing.
+
+| Owner/account evidence | Exact scope and reason |
+| --- | --- |
+| Google processing terms and scoped use evidenced | Owner confirms direct Google Business Starter, active since 10 April 2026, Flexible plan, customer TM Georgia. The applicable standard direct-purchase terms incorporate the CDPA; separate Admin opt-in is unnecessary merely to change Not accepted. The owner also confirms existing account-use permission expressly covers professional TM teaching/outreach, prospective-student communication, learnTM.ge transactional emails and meeting scheduling. No new contract or signature is required merely to establish that scoped permission. No agreement was accepted or changed, and no blanket privacy approval is implied. Formal external reviewer sign-off is not established as a blanket legal/provider requirement. Approved Georgian text remains unchanged. |
+| Confirm mailbox retention and holds | For `avtokakhiani@tmgeorgia.ge`, record actual Sent/received-message retention, applicable Workspace/Vault holds and export/forwarded copies. Decide how owner-controlled copies follow the existing meeting-record period (12 months from meeting) and corporate period (12 months from last business contact), or document justified different treatment. No new mailbox period or exceptions have been approved. Calendar organizer events contain no participant attendee list; document their separate schedule/event retention. A blanket organization-wide auto-delete rule could destroy unrelated mail and is not proposed. No Vault purchase or mailbox API scope is needed for preparation. |
+| Assign external erasure/reconciliation | Existing privacy administration removes SQL/jobs and retains minimal Gmail receipts or uncertain-send references for external deletion. The authorized mailbox operator searches Sent with the displayed `rfc822msgid:learntm-<job-id>@tmgeorgia.ge`, resolves uncertainty before explicit retry, and handles matching owner-controlled messages/copies and any retention hold using the supported mailbox/provider UI. Record completion in the existing protected deletion workflow only after actual action. SQL deletion never establishes Gmail deletion. Handle bounces/recipient failure notices in the same monitored mailbox. |
+| Incident/rights staffing confirmed by owner | Avtandil is the sole operator; no deputy is planned. He aims to respond to automated alerts as soon as reasonably possible, ordinarily within 24 hours, without guaranteeing that interval. Routine transient failures use the existing safe automatic retries; manual intervention is for uncertainty, persistent failures and stalled processing. Privacy requests follow applicable statutory deadlines. No daily manual infrastructure-check commitment or fixed delivery-response SLA is assumed. Recipient correction/manual retry follows existing protected administration; uncertain jobs are never automatically resent. |
+
+Do not set any of the six privacy attestations until their actual evidence is
+approved. Existing retention/security/recovery audits remain accepted; review
+only changes caused by this integration. No generic flags can replace the
+controller's evidence-based decision or actual mailbox/hold status. Historical
+checklist demands for a deputy, formal external reviewer or guaranteed 24-hour
+delivery response are project safeguards, not established universal legal/provider
+requirements; the owner's latest instructions above govern this integration.
+
+Official references checked 6 December 2026:
+[Linux WebJobs prerequisites](https://learn.microsoft.com/en-us/azure/app-service/quickstart-webjobs),
+[native health check and alerts](https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check),
+[Workspace processor records](https://knowledge.workspace.google.com/admin/compliance/privacy-compliance-and-records-for-google-workspace-and-cloud-identity),
+[Gmail deletion](https://support.google.com/mail/answer/7401?hl=en),
+[Vault retention and holds](https://knowledge.workspace.google.com/vault/retention/how-retention-works).
+Gmail Trash and applicable Vault preservation/holds can extend effective deletion;
+do not claim that moving mail to Trash permanently erases every provider copy.
+
+**Current boundary:** source/preparation only; Azure resources/settings/secrets,
+production SQL/data and the public informational site remain unchanged. Both
+public source gates and worker/delivery flags remain false. Production readiness
+and explicit deployment/activation approvals are still required.
+
+#### CDPA incorporation and scoped account-use permission established
+
+Owner reports **Not accepted** at the optional Admin CDPA dialog and has not
+accepted or changed anything. The representation required there is authority
+to bind **TM Georgia**, not merely the organizer's status as a certified teacher.
+Do not click acceptance to remove uncertainty or treat administrator/OAuth access
+as evidence of that legal authority.
+
+Owner subsequently confirms **Google direct Business Starter**, active since
+**10 April 2026**, Flexible plan, seven assigned licenses, named organization
+**TM Georgia (tmgeorgia.org)**. Next billing date: **1 January 2027**; no specific
+acceptance date/contract link is displayed. These facts identify the normal direct
+online-purchase arrangement, rather than a reseller or legacy/free plan. No
+separately negotiated offline agreement has been reported.
+
+The standard [24 March 2026 terms](https://workspace.google.com/terms/premier_terms-20260324/)
+effective for new customers then contain the required incorporation: section 14.15
+incorporates URL Terms, their definition includes the CDPA, and section 5.2 expressly
+governs Google's processing under it. The later standard terms preserve this
+structure. Google's [own instructions](https://knowledge.workspace.google.com/admin/compliance/privacy-compliance-and-records-for-google-workspace-and-cloud-identity)
+say separate opt-in is needed only when the governing agreement does not already
+incorporate the CDPA/DPA. **Conclusion on the confirmed standard direct-purchase
+facts: the CDPA is already incorporated; do not require a redundant manual
+acceptance or a green dashboard status as an activation gate.** This is a
+contract-incorporation finding, not a new signature or blanket privacy approval.
+If evidence of an overriding offline agreement later appears, assess that actual
+document; do not demand such an investigation without an indication it exists.
+The next billing date alone is not proof of a particular contract's acceptance
+date; the conclusion does not depend on treating it as such.
+
+The existing narrow OAuth grant has no contract, billing or Admin SDK access;
+it is not a reason to request broader scopes or repeat authorization. No Google
+support inquiry, extra agreement acceptance, billing change, new subscription,
+new account/project/client, or declaration of European-law applicability is needed
+merely to resolve this incorporation question. No message was sent by the agent.
+
+**Coverage is a separate fact.** Under the standard terms, Customer Data includes
+data submitted/stored/sent/received through the customer's Workspace services by
+its permitted users. A different public website domain does not by itself exclude
+data from that definition. The [CDPA](https://cloud.google.com/terms/data-processing-addendum/)
+allows the customer to be a controller or processor; section 5.1 addresses a
+customer processing for a separate controller. It does not automatically create
+the necessary relationship/authority between that controller and TM Georgia.
+The published learnTM.ge policy identifies Avtandil as controller. The owner has
+now explicitly confirmed that the assigned corporate account is provided for
+professional activities as a certified TM teacher and that existing permission
+includes TM teaching/outreach, prospective-student communication, learnTM.ge
+transactional emails and meeting scheduling. This is factual evidence of existing
+scoped permission, not a new signature for TM Georgia. Do not silently substitute
+TM Georgia as website controller. Google-side Workspace protection also does not
+cover the site's separate Azure/application processing by itself.
+
+Authority to use the assigned account does not require authority to sign a new
+organization-wide contract. For this scoped professional use, the confirmed
+standard processing terms and owner's account-use evidence resolve the proposed
+extra acceptance/use-permission actions. No additional contract search, support
+confirmation, signature or configuration change is required merely to turn the
+Admin opt-in status green. This does not certify every legal role or the remaining
+processing/transfer/retention obligations, nor remove any applicable requirement
+for written controller/processor terms if the actual arrangement requires them.
+
+No blanket processor attestation, new legal acceptance, production change or activation
+follows from these findings. The previously identified narrow disclosure,
+mailbox-retention/deletion and international-transfer questions remain separate.
+Public policy/retention wording and all six privacy flags remain unchanged.
+Checked 6 December 2026; no general privacy audit was repeated.
+
+#### Three remaining privacy items — proportionate approach, 6 December 2026
+
+This replaces the longer proposal. The owner subsequently authorized its local
+implementation, including the concise wording, explicit consent and manual
+deletion workflow. This section records that implemented scope.
+Scope: a single teacher's small educational site, basic contact data and requested
+meeting/corporate communications. No new framework, staff, service, paid product,
+general assessment or mandatory outside sign-off. Agreement coverage and account
+use remain settled. The local policy source now has only the three additions
+below; the previous qualified ZIP is retained and the separate changed release
+has passed packaging/readback verification. OAuth, mailbox retention settings, production and all
+activation/attestation flags remain unchanged.
+
+**Transfer basis — distinguish the two lawful routes.**
+[Current Georgian law](https://matsne.gov.ge/ka/document/view/5827307),
+articles 3(m)–(n), 32 and 37(2)(d), expressly allows informed written consent,
+including electronic expression. The permit requirement in 37(3) applies to
+37(2)(b)'s contractual-safeguards route, not automatically to 37(2)(d).
+The earlier recommendation made pursuing a permit sound like the necessary next
+step; that was too broad. Neither small scale nor a CDPA removes transfer duties,
+but a qualifying consent route does not require buying services or seeking a
+contractual-route permit as well.
+
+Important qualification: the [regulator's official FAQ](https://pdp.sao.ge/ka/content/976/FREQUENTLY-ASKED-QUESTIONS)
+calls international-transfer consent an exception and prioritizes contractual
+safeguards. It does not establish a blanket ban on specific electronic consent
+for requested services. The statute does not state a GDPR-style occasional-only
+test for this paragraph; do not import one as Georgian law. Our recommendation
+is a narrow, per-person/per-request consent route for these basic-data activities,
+with genuine choice and proof, not generalized consent to all Google processing.
+This is an assessment of the published rules, not a regulator approval.
+If those conditions cannot be met for a flow, consent is not a shortcut for it;
+use a covering alternative basis, including 37(2)(b) plus permit where selected.
+
+Existing [adequacy-list research](https://matsne.gov.ge/ka/document/view/6838610)
+stands: France/Ireland are listed; the US, India, Singapore and Taiwan are not.
+[Google's CDPA](https://cloud.google.com/terms/data-processing-addendum/),
+[processing arrangements](https://workspace.google.com/intl/en/terms/subprocessors/)
+and [facilities](https://datacenters.google/locations/) permit relevant non-listed
+processing; Business Starter cannot establish EU-only handling. Conditional
+support access is not proof every record reaches every support country. Existing
+Azure/control evidence is reusable; it does not establish a Google transfer
+permit. CDPA/SCCs are safeguards, not a substitute for the chosen Georgian basis.
+
+**Minimum consent conditions (legal substance, simple implementation).**
+Show the specific notice before submission, use a separate unchecked checkbox,
+and validate acceptance on the server before queuing Google-bound personal data.
+Keep only consent time, exact notice version and (if withdrawn) withdrawal time
+on the existing record for its existing retention period; no IP/device tracking
+or consent platform. Both public submission schemas and storage services now
+validate the explicit current choice. The worker also refuses legacy/unconsented,
+withdrawn and restricted records. No consent is backfilled. A generic acknowledgement, organizer OAuth or
+the teacher's own consent does not consent for a participant or another person.
+Retain existing minor/representative safeguards; do not expand their assessment.
+
+Offer the existing telephone contact for a real manual/in-person alternative
+without Gmail/Meet processing. Without consent, decline this automated route,
+not all access to the teacher's service. Do not send non-consent submissions or
+third-party personal details to Gmail for manual handling. Ask corporate enquirers
+for their own contact information, not staff lists or sensitive personal details.
+The alternative is necessary to support voluntary choice in this design; a
+separate new online application is not required.
+
+Explain withdrawal before consent. Use the existing electronic contact/rights
+workflow and phone channel; make electronic withdrawal simple and no harder than
+giving it. On withdrawal, promptly restrict queued Google delivery and handle
+relevant copies under existing rights deadlines; do not promise reversal of
+messages already delivered or continue transfers solely because SQL retention
+has time left. An online-only Meet service can become unavailable without that
+processing; explain that and offer the manual alternative. General service
+processing and transfer consent are separate bases.
+
+**Implemented concise Georgian policy additions — all other text preserved.**
+
+Section 6:
+> შესაბამისი წერილები და პასუხები Gmail-ში ინახება იმავე ვადებით: შეხვედრის თარიღიდან 12 თვე ან ბოლო საქმიანი კომუნიკაციიდან 12 თვე. ჩვენი კონტროლის ქვეშ არსებული ასლები იშლება ვადის გასვლისას ან დასაბუთებული მოთხოვნის საფუძველზე, თუ სხვა კანონიერი საფუძველი არ არსებობს. Google-ის სისტემებიდან საბოლოო ტექნიკური წაშლა შეიძლება 180 დღემდე გაგრძელდეს; მასზე ვებსაიტის სარეზერვო ასლების ჩვეულებრივი 30-დღიანი ვადა არ ვრცელდება.
+
+Section 7:
+> მოთხოვნილი დადასტურებების, შეხსენებებისა და საქმიანი მიმოწერისთვის ვიყენებთ Google Workspace-ის Gmail-ს, ხოლო შეხვედრის დაგეგმვისა და ონლაინბმულისთვის — Calendar-სა და Meet-ს. Google ამუშავებს საჭირო საკონტაქტო მონაცემებს, წერილის შინაარსსა და შეხვედრის დეტალებს; Meet-ში ჩართვისას — ასევე ტექნიკურ მონაცემებსა და თქვენ მიერ გაზიარებულ სახელს, ხმასა და ვიდეოს. Calendar-ში მონაწილეთა სია არ იტვირთება. OAuth-ავტორიზაციას გადის მხოლოდ ორგანიზატორი, თავისი კალენდრის მოვლენების სამართავად და წერილების გასაგზავნად; მომხმარებლის Google ანგარიშზე წვდომას არ ვითხოვთ. ამ ინტეგრაციას საფოსტო ყუთის წაკითხვისა და წაშლის ნებართვა არ აქვს.
+
+Section 8 (for the proposed consent route):
+> Google-ის მიერ მონაცემები შეიძლება დამუშავდეს აშშ-სა და სხვა ქვეყნებში, მათ შორის ქვეყნებში, რომლებიც საქართველოს მიერ სათანადო გარანტიების მქონედ არ არის აღიარებული. ამ გადაცემისთვის ვითხოვთ თქვენს ცალკე ინფორმირებულ ელექტრონულ თანხმობას, შესაძლო რისკების განმარტებით. თანხმობის გამოხმობა შეგიძლიათ პოლიტიკაში მითითებული საკონტაქტო საშუალებებით. Google-ის გამოყენების გარეშე მოთხოვნის შეთანხმება შესაძლებელია ტელეფონით. მიმწოდებლებისა და ქვეყნების ინფორმაცია: [Google Workspace](https://workspace.google.com/intl/en/terms/subprocessors/).
+
+**Implemented separate form notice and unchecked consent label.**
+
+Notice:
+> ავტომატური წერილებისა და შეხვედრის ორგანიზებისთვის Google-ს გადაეცემა თქვენი საჭირო საკონტაქტო მონაცემები და მოთხოვნის ან შეხვედრის დეტალები. დამუშავება შესაძლებელია აშშ-სა და სხვა ქვეყნებში, სადაც საქართველოს კანონით გათვალისწინებული სათანადო გარანტიები შეიძლება არ იყოს უზრუნველყოფილი. შესაძლო რისკებია სახელმწიფო ორგანოების წვდომა და უფლებების დაცვის ან სამართლებრივი დაცვის საშუალებების შეზღუდვა. თანხმობის გარეშე შეგიძლიათ დაგვიკავშირდეთ ტელეფონით. თანხმობის გამოხმობა ნებისმიერ დროს შეგიძლიათ პოლიტიკაში მითითებულ ელექტრონულ მისამართზე; ამ შემთხვევაში Google-ის მეშვეობით შემდგომი კომუნიკაცია შეწყდება.
+
+Unchecked checkbox label:
+> გავეცანი ზემოაღნიშნულ ინფორმაციას და შესაძლო რისკებს; ვეთანხმები ჩემი მონაცემების Google-ის მეშვეობით აღწერილ საერთაშორისო გადაცემას ჩემი მოთხოვნისა და შესაბამისი შეხვედრის ორგანიზებისთვის.
+
+Link the existing policy/contact details beside this notice. Link Google's current
+subprocessor/country information from the policy. The notice must cover the
+actual relevant destinations/onward processing, not claim a specific country's
+absence of protection means Google has no contractual/security safeguards.
+The notice is not permission for marketing, unrelated processing or other
+people's details. No historical record is deemed consented by this change.
+
+**Manual mailbox procedure — existing periods and notifications.**
+The teacher handles his own learnTM mail; no deputy, Vault, extra Gmail scope,
+global mailbox rule or daily manual check. Keep meeting correspondence no later
+than meeting date +12 calendar months; corporate correspondence no later than
+last genuine business contact +12 months. Existing lawful holds remain exceptions,
+with their existing reasons/review dates. Renew corporate contact dates through
+the existing protected action when actual further correspondence occurs.
+
+Reuse existing privacy maintenance, independent ledger, external-deletion tasks,
+rights requests and owner notification channel. Connect manual deletion work to
+that existing channel so the owner is prompted instead of checking daily. A
+grouped advance prompt can allow early disposal of correspondence no longer
+needed; it does not grant an extra retention period. Exact advance-warning
+intervals, maintenance dashboards and a guaranteed 24-hour response are not legal
+requirements or independent activation gates.
+
+On the prompt/request, search the relevant Gmail conversation and any controlled
+copies, check a documented hold, delete relevant Sent/received/archived messages,
+then use Delete forever for those messages in Trash. Leave unrelated mail intact.
+Acknowledge the existing task only after actual deletion action; Google backend
+expiry is separate, and recipient-controlled copies cannot be remotely erased.
+After a necessary recovery, reapply deletion instructions before ordinary use.
+[Google Trash behavior](https://support.google.com/mail/answer/7401?hl=en) and
+[backend deletion](https://workspace.google.com/learn-more/security/security-whitepaper/data-recovery/)
+justify the concise retention clarification above. No mailbox setting is changed.
+
+The two existing-workflow adjustments are implemented: pending external-deletion
+tasks feed the existing generic health check and owner action group while the
+worker is enabled; sent messages retain opaque job/RFC Message-ID references
+alongside existing receipts in the protected erasure task/ledger. Provider IDs
+alone are not RFC Message-IDs. The protected privacy screen displays the existing
+search `rfc822msgid:learntm-<job-id>@tmgeorgia.ge`; add no addresses/content to alerts
+or ledger. No broad mailbox automation or special monitoring project is needed.
+Automatic historical Calendar cleanup is not an additional activation gate;
+organizer-only schedule records have no participant list.
+
+Withdrawal is an explicit action in the existing protected privacy workflow after
+identity/authority verification. It preserves the original consent proof, records
+withdrawal, restricts the record and removes queued jobs even if a lawful hold
+prevents erasure. A minimal optional withdrawal marker in the existing independent
+ledger replays that suppression after restore. Actual erasure supersedes that
+marker and starts its own existing 90-day restore-protection period. Neither
+withdrawal nor restriction is silently reversed by duplicate submission, manual
+retry or removing a general processing restriction. Finish actual record/copy
+erasure through existing controls when no lawful hold applies.
+
+New additive migration: `20261206020000_workspace_consent`, after the four already
+reviewed pending migrations. Three nullable consent columns on each existing
+record table; external-reference capacity widens to NVARCHAR(1000). Existing rows
+remain unconsented and retention/defaults are unchanged. Existing table grants
+cover these columns; no new identity, service or mailbox permission is needed.
+
+Compatibility boundary: once a production withdrawal marker exists, do not roll
+privacy processing back to a pre-consent reader. The old Azure reader rejects the
+new marker rather than understanding held-record suppression. Preserve the ledger,
+keep collection/delivery closed and use compatible code/forward repair; never
+remove a withdrawal marker merely to make an older artifact run.
+
+Remaining production work follows the prepared sequence, still awaiting explicit
+production approval: secure provisioning, ordered migrations/grants, new release deployment,
+then actual runtime secret/scheduler/health verification with gates closed.
+Opening the public source gates remains a separate reviewed activation change.
+No new formal privacy sign-off is imposed. Completed OAuth, live mail, Calendar,
+security and recovery qualification is reused; no production approval is implied.
+
+Focused verification passed: three new unit tests; disposable SQL migration/data
+preservation, service and worker consent guards, held withdrawal/replay/erasure,
+receipt retention and health attention; filesystem/Azurite journal merging;
+native checkbox and actual running local policy/phone alternatives; TypeScript
+and changed-file lint. Local-only migration preserved existing contact/meeting
+counts without seeds. No live Google calls or previous qualification suites.
+
+Qualified changed candidate: `meeting-consent-20261206/web-release.zip` in the
+existing owner-private prelaunch custody, **13,796 files**, **365,201,595 bytes**
+uncompressed; ZIP **190,007,343 bytes**, SHA-256
+`92ab9f80930c7a5b0dcade6c3b1a283fc8e81328cb4bec7ff3747b711f715ced`.
+Linux compilation, TypeScript/static pages, trace/private-file checks, dependency
+closure, network-disabled native runtime, ZIP integrity, host readback, known
+credential scan and reviewed source/context matching passed. Reports:
+`affected-qualification.json`, `reviewed-migrations.json`,
+`release-candidate.json`, `release.manifest.json`,
+`azure-package-verification.json`. Five production migrations remain unapplied;
+original eleven migration bytes and prior artifacts are retained. The export
+container was inert and removed; no Docker web server was started.
+
+#### Previous closed-gate release candidate retained — 6 December 2026
+
+The existing allowlisted Linux build/package process passed with the qualified
+Node 24 OS base, frozen dependencies, existing public origin/indexing and unchanged
+public source gates. Compilation, TypeScript, page generation, directory/security
+boundary checks, runtime dependency closure, network-disabled Sharp/Prisma/SQL
+runtime checks and ZIP integrity checks passed. The copied archive was read back
+on the host, checked against its manifest and known local credential values in
+memory, and matched to the reviewed source inputs. No credentials were logged,
+written into the build context or included in the candidate.
+
+Candidate: **13,796 files**, uncompressed **365,139,481 bytes**; ZIP SHA-256
+`c649f1e5b8d00b26d97d4f9eebac5d9c9fa7c7c32002288327d15046473ec167`.
+Private custody: `meeting-production-20261206/web-release.zip`, external
+`release.manifest.json`, `release-candidate.json`, build/package reports and logs.
+The candidate includes the reviewed working-tree changes on checkpoint `87f0b7d`;
+source/context hashes are in the report. No completed application qualification,
+OAuth authorization, real email or Calendar test was repeated. No production
+runtime/scheduler proof is implied. The inert artifact-export container was
+removed; no Docker web server was started. Existing host development stays intact.
+
+The action plan records the prior deployed admin-session artifact's rollback
+hash and the required production recovery/settings checkpoint. No commit, push,
+deployment, migration, secret provisioning, new contractual acceptance, public
+policy/retention edit, privacy attestation or activation was performed.
+
+### Approved production execution — 6 December 2026
+
+The owner subsequently approved the prepared provisioning, five migrations,
+narrow runtime grants and deployment. These operations are now complete; the
+preceding preparation-only statements remain historical evidence.
+
+The consent-qualified ZIP (`92ab9f80930c7a5b0dcade6c3b1a283fc8e81328cb4bec7ff3747b711f715ced`)
+is deployed through OneDeploy `fa83733b-8a50-4f01-94f4-8eaf24c285b5`.
+All 13,796 payload files were verified against the qualified manifest after the
+existing checksum sync corrected 143 retained Next files. The new process started
+at 14:14:31 UTC. Production health/SQL access, published Workspace disclosure,
+telephone alternative and both public-route disabled responses passed.
+
+Both Workspace Key Vault references are Resolved. All twelve migration entries
+are successful, original checksums/existing row counts are preserved, production
+schema diff is empty, and the reviewed runtime grant/denial checks passed.
+Existing web/auth/identity configuration and the authoritative ledger checkpoint
+are unchanged. No infrastructure, mailbox permission, retention setting, OAuth
+authorization, email/Calendar test, seed or data restore was introduced.
+
+The existing minute/singleton WebJob has a successful actual scheduled run;
+Always On/Kudu agent and the existing healthy dependency metric/owner alert route
+are verified. Worker-disabled runs exit before loopback, so they do not prove
+authenticated application execution or a SQL heartbeat. All six readiness flags,
+the worker, both delivery flags and local authorization remain false. Both public
+source gates remain false. Scheduler-only configuration approval was requested
+to finish heartbeat/loopback verification without opening forms or delivery;
+no additional legal review is being imposed and no unresolved attestation was set.
+
+Protected deployment evidence and encrypted rollback baseline:
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-deployment-20261206/`.
+See the current action-plan checkpoint for the completed sequence and remaining
+specific verification. Public activation remains separately unauthorized.
+
+#### Scheduler-only approval and completed production proof
+
+The owner subsequently approved enabling the scheduler and six existing privacy
+readiness flags, while preserving both disabled public source gates and false
+`GOOGLE_WORKSPACE_ENABLED`, `MEETING_DELIVERY_ENABLED` and
+`CORPORATE_DELIVERY_ENABLED`. Only those seven approved settings changed, at
+14:40:07 UTC; the pre-change encrypted settings remain in private custody.
+Web/auth/identity configuration and the authoritative ledger checkpoint remain
+unchanged. No additional legal review or public activation is implied.
+
+Actual scheduled executions `202612061445006948` and `202612061446001416` both
+succeeded, with healthy SQL heartbeats at 14:45:04.488 and 14:46:02.579 UTC inside
+their respective execution intervals. These consecutive runs establish real
+singleton minute scheduling, authenticated loopback and runtime SQL writes.
+The earlier worker-disabled proof limitation is resolved. The scheduler remains
+enabled with delivery disabled; no provider test or synthetic data was needed.
+
+Post-change production health, resolved secret references, both public disabled
+403 responses and internal unauthenticated 404 passed. Evidence is in the same
+protected deployment directory, including `scheduler-heartbeat-verification.json`
+and `scheduler-boundary-verification.json`. Deployment verification is complete;
+only separately approved public-form/delivery activation remains.
+
+#### Final activation and acceptance completed - 6 December 2026
+
+The owner's explicit final activation approval has been executed. This replaces
+all earlier pending activation statements. Both public source gates are enabled;
+`GOOGLE_WORKSPACE_ENABLED`, `MEETING_DELIVERY_ENABLED` and
+`CORPORATE_DELIVERY_ENABLED` are true, alongside the verified worker and six
+existing readiness flags. A fresh settings read at 18:57:46 UTC confirmed these
+values, all four Resolved Key Vault references and production health HTTP 200.
+
+The corrected qualified ZIP
+`a09c532fdfe9962c0f78d6f8331d0fabdd6bb55b1d00342499c8a9ac3eacb040`
+was deployed through OneDeploy `94ac9da0-a04b-4f15-95b4-316fb6a17fe3`.
+All 13,796 files match the qualified manifest. Its two public origin guards use
+configured canonical `SITE_URL` behind Azure's internal proxy, preserving strict
+foreign-origin rejection. The resumed acceptance required no rebuild,
+redeployment, restart, configuration change or repeated integration tests.
+
+Both public submission APIs reach validation with canonical-origin empty input
+(400); foreign origins remain 403. Browser acceptance on the actual corporate
+page confirmed required unchecked separate consent and the telephone option.
+Meeting registration is activated and its page/list API work, but there are no
+published upcoming meetings, so visitors see the approved empty state. Publish
+an eligible meeting through the existing administrator workflow to offer a
+selectable registration form. No synthetic meeting or registration was created.
+The production organizer OAuth POST and unauthenticated worker POST remain 404;
+GET on the POST-only organizer route correctly returns 405.
+
+Actual singleton minute WebJob runs `202612061859001279` and
+`202612061900000368` succeeded with matching healthy SQL heartbeats at
+18:59:02.535 and 19:00:00.695 UTC. Automatic confirmations, reminders and owner
+notifications are enabled for eligible consented records. Existing retries,
+monitoring, alerts, security boundaries, templates, privacy withdrawal/deletion
+workflow and twelve-month retention remain in force. No new provider test or
+notification test was repeated; completed qualification evidence is retained.
+There is no remaining activation blocker. Production does not depend on the
+operator computer remaining powered on.
+
+The action plan contains the final deployment/acceptance evidence locations and
+compatible rollback constraints. Preserve production data and the independent
+privacy ledger during any rollback; do not reapply migrations or broaden grants.

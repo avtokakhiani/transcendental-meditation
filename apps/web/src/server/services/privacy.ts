@@ -1,7 +1,46 @@
-import type { PrismaClient } from '../../generated/prisma/client.ts';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client.ts';
 import { PRIVACY_LOG_DAYS, type PrivateRecordScope } from '@/lib/privacy-retention';
 import { appendErasure, readErasureLedger, type ErasureEntry } from '@/server/privacy-files';
 import { meetingDeliveryReceipts } from '../meeting-delivery';
+
+async function externalDeletionTask(tx: Prisma.TransactionClient, entry: ErasureEntry, receipts: string[]) {
+  const task = await tx.privacyErasure.findFirst({ where: { scope: entry.scope, targetId: entry.targetId } });
+  if (!task) await tx.privacyErasure.create({ data: { scope: entry.scope, targetId: entry.targetId,
+    createdAt: new Date(entry.deletedAt), externalEmailIds: receipts.length ? JSON.stringify(receipts) : null } });
+  else if (receipts.length) {
+    const existing = task.externalEmailIds ? JSON.parse(task.externalEmailIds) as string[] : [];
+    if (receipts.some(id => !existing.includes(id))) await tx.privacyErasure.update({ where: { id: task.id }, data: {
+      externalEmailIds: JSON.stringify([...new Set([...existing, ...receipts])]), externalDoneAt: null,
+    } });
+  }
+}
+
+async function restrictWithdrawnRecord(tx: Prisma.TransactionClient, entry: ErasureEntry) {
+  const data = { workspaceConsentWithdrawnAt: new Date(entry.deletedAt), processingRestrictedAt: new Date(entry.deletedAt) };
+  if (entry.scope === 'registration') await tx.meetingRegistration.updateMany({ where: { id: entry.targetId }, data });
+  else await tx.corporateInquiry.updateMany({ where: { id: entry.targetId }, data });
+}
+
+export async function withdrawWorkspaceConsent(db: PrismaClient, scope: PrivateRecordScope, id: string,
+  options: { actorId?: string; now?: Date; journal?: (entry: ErasureEntry) => Promise<void> } = {}) {
+  const now = options.now || new Date();
+  return db.$transaction(async tx => {
+    if (scope === 'registration') await tx.$queryRaw`SELECT [id] FROM [dbo].[meeting_registrations] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${id}`;
+    else await tx.$queryRaw`SELECT [id] FROM [dbo].[corporate_inquiries] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${id}`;
+    const record = scope === 'registration' ? await tx.meetingRegistration.findUnique({ where: { id } }) : await tx.corporateInquiry.findUnique({ where: { id } });
+    if (!record) return false;
+    const receipts = [...new Set([...(await meetingDeliveryReceipts(tx, id, scope)), record.adminEmailId,
+      'participantEmailId' in record ? record.participantEmailId : null].filter((value): value is string => !!value))];
+    const entry: ErasureEntry = { scope, targetId: id, deletedAt: now.toISOString(), kind: 'withdrawal', externalEmailIds: receipts };
+    // Durable before SQL commit; restore replays withdrawal even for a lawful hold.
+    await (options.journal || appendErasure)(entry);
+    await restrictWithdrawnRecord(tx, entry);
+    await externalDeletionTask(tx, entry, receipts);
+    await tx.meetingDelivery.deleteMany({ where: { scope, targetId: id } });
+    await tx.privacyAudit.create({ data: { scope, targetId: id, actorId: options.actorId, action: 'withdraw_workspace_consent', createdAt: now } });
+    return true;
+  });
+}
 
 export async function reapplyErasureLedger(db: PrismaClient) {
   for (const entry of await readErasureLedger()) {
@@ -18,17 +57,9 @@ export async function reapplyErasureLedger(db: PrismaClient) {
       const googleReceipts = await meetingDeliveryReceipts(tx, entry.targetId, entry.scope);
       const receipts = [...new Set([...(entry.externalEmailIds || []), ...googleReceipts, record?.adminEmailId,
         record && 'participantEmailId' in record ? record.participantEmailId : null].filter((id): id is string => !!id))];
-      const task = await tx.privacyErasure.findFirst({ where: { scope: entry.scope, targetId: entry.targetId } });
-      if (!task) {
-        await tx.privacyErasure.create({ data: { scope: entry.scope, targetId: entry.targetId,
-          createdAt: new Date(entry.deletedAt), externalEmailIds: receipts.length ? JSON.stringify(receipts) : null } });
-      } else if (receipts.length) {
-        const existing = task.externalEmailIds ? JSON.parse(task.externalEmailIds) as string[] : [];
-        if (receipts.some(id => !existing.includes(id))) await tx.privacyErasure.update({ where: { id: task.id }, data: {
-          externalEmailIds: JSON.stringify([...new Set([...existing, ...receipts])]), externalDoneAt: null,
-        } });
-      }
+      await externalDeletionTask(tx, entry, receipts);
       await tx.meetingDelivery.deleteMany({ where: { scope: entry.scope, targetId: entry.targetId } });
+      if (entry.kind === 'withdrawal') { await restrictWithdrawnRecord(tx, entry); return; }
       if (entry.scope === 'registration') {
         await tx.meetingRegistration.deleteMany({ where: { id: entry.targetId } });
       }
@@ -55,7 +86,7 @@ export async function erasePrivateRecord(db: PrismaClient, scope: PrivateRecordS
     const googleReceipts = await meetingDeliveryReceipts(tx, id, scope);
     const ids = [...new Set([...googleReceipts, record.adminEmailId, 'participantEmailId' in record ? record.participantEmailId : null].filter((value): value is string => !!value))];
     await (options.journal || appendErasure)({ scope, targetId: id, deletedAt: now.toISOString(), ...(ids.length ? { externalEmailIds: ids } : {}) });
-    await tx.privacyErasure.create({ data: { scope, targetId: id, createdAt: now, externalEmailIds: ids.length ? JSON.stringify(ids) : null } });
+    await externalDeletionTask(tx, { scope, targetId: id, deletedAt: now.toISOString() }, ids);
     await tx.privacyAudit.create({ data: { scope, targetId: id, actorId: options.actorId, action: options.expiredOnly ? 'retention_erasure' : 'requested_erasure', createdAt: now } });
     await tx.meetingDelivery.deleteMany({ where: { scope, targetId: id } });
     if (scope === 'registration') {

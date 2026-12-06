@@ -42,7 +42,7 @@ function RecordControls({ record }: { record: PrivateRecordView }) {
       <label className="text-sm">გამონაკლისის მიზეზი<select name="holdReason" defaultValue="" className={inputStyle}><option value="">აირჩიე დასაბუთებული მიზეზი</option><option value="legal_obligation">სამართლებრივი ვალდებულება</option><option value="security_incident">უსაფრთხოების ინციდენტი</option></select></label>
       <label className="flex items-start gap-3 text-sm"><input name="confirmed" type="checkbox" value="yes" required />{confirmation}</label>
       <div className="flex flex-wrap gap-3">{([
-        ['update', 'შესწორება'], ['export', 'ასლის მომზადება'], ['restrict', 'დამუშავების შეზღუდვა'], ['unrestrict', 'შეზღუდვის მოხსნა'],
+        ['update', 'შესწორება'], ['export', 'ასლის მომზადება'], ['withdraw_consent', 'Google-ის გადაცემაზე თანხმობის გამოხმობა'], ['restrict', 'დამუშავების შეზღუდვა'], ['unrestrict', 'შეზღუდვის მოხსნა'],
         ['hold', 'გამონაკლისის აღრიცხვა'], ['release_hold', 'გამონაკლისის მოხსნა'], ['notify', 'შეტყობინების ხელახალი მცდელობა'],
         ...(record.scope === 'corporate' ? [['mark_contact', 'დღევანდელი კომუნიკაციის აღრიცხვა']] : []), ['delete', 'ჩანაწერის წაშლა'],
       ]).map(([operation, label]) => <button key={operation} type="submit" name="operation" value={operation} disabled={pending} className={buttonStyle}>{label}</button>)}</div>

@@ -1,3 +1,4 @@
+import { acceptedConsent } from './workspace-consent-fixture';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -20,7 +21,7 @@ async function main() {
   try {
     await admin.$executeRawUnsafe(`CREATE DATABASE [${database}]`);
     execFileSync(process.execPath, [path.resolve('node_modules/prisma/build/index.js'), 'migrate', 'deploy'], { env: { ...process.env, DATABASE_URL: url }, stdio: 'pipe' });
-    const now = new Date(), input = { name: 'Synthetic Person', organization: 'Synthetic Org', email: 'synthetic@example.invalid', phone: '', contactMethod: 'ელფოსტით' as const, message: 'Synthetic inquiry', website: '', startedAt: now.getTime() - 5000 };
+    const now = new Date(), input = { ...acceptedConsent, name: 'Synthetic Person', organization: 'Synthetic Org', email: 'synthetic@example.invalid', phone: '', contactMethod: 'ელფოსტით' as const, message: 'Synthetic inquiry', website: '', startedAt: now.getTime() - 5000 };
     const results = await Promise.all(Array.from({ length: 6 }, () => storeCorporateInquiry(db, input, 'synthetic-secret', now)));
     assert.equal(new Set(results.map(value => value.id)).size, 1); assert.equal(await db.corporateInquiry.count(), 1); assert.equal(await db.meetingDelivery.count(), 2);
     const acrossBoundary = new Date((Math.floor(now.getTime() / 600000) + 1) * 600000 + 1);
@@ -52,7 +53,7 @@ async function main() {
     await deliverMeetingJob(db, google, remaining.id); assert.equal(requests, 3);
     assert.equal((await db.meetingDelivery.findUniqueOrThrow({ where: { id: remaining.id } })).state, 'cancelled');
     await erasePrivateRecord(db, 'corporate', inquiry.id); assert.equal(await db.meetingDelivery.count({ where: { corporateInquiryId: inquiry.id } }), 0);
-    const ledger = await readErasureLedger(); assert.equal(ledger[0]!.externalEmailIds!.length, 2);
+    const ledger = await readErasureLedger(); assert.equal(ledger[0]!.externalEmailIds!.length, 4);
     await db.corporateInquiry.create({ data: inquiry });
     await db.meetingDelivery.create({ data: { scope: 'corporate', targetId: inquiry.id, corporateInquiryId: inquiry.id, kind: 'confirmation', dueAt: now } });
     await reapplyErasureLedger(db); assert.equal(await db.corporateInquiry.findUnique({ where: { id: inquiry.id } }), null); assert.equal(await db.meetingDelivery.count({ where: { targetId: inquiry.id } }), 0);

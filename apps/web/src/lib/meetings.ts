@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { workspaceConsentFields } from './workspace-consent';
 
 export const registrationSchema = z.object({
   meetingId: z.uuid(),
@@ -9,6 +10,7 @@ export const registrationSchema = z.object({
     .refine(value => value.replace(/\D/g, '').length >= 7 && value.replace(/\D/g, '').length <= 15, 'შეიყვანე სწორი ტელეფონის ნომერი.'),
   website: z.string().max(0).optional(),
 });
+export const registrationSubmissionSchema = registrationSchema.extend(workspaceConsentFields);
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;
 export const meetingConfirmationSchema = z.object({

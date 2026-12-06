@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { listMeetings, MeetingUnavailable, registerForMeeting } from '../src/server/services/meetings';
-import { registrationSchema } from '../src/lib/meetings';
+import { registrationSchema, registrationSubmissionSchema } from '../src/lib/meetings';
+import { acceptedConsent } from './workspace-consent-fixture';
 import { qualifyWorkspaceStorage } from './workspace-storage';
 
 async function main() {
@@ -26,7 +27,7 @@ try {
   const meeting = await db.introductoryMeeting.create({ data: {
     startsAt: tomorrow, endsAt: new Date(tomorrow.getTime() + 3600000), calendarState: 'ready', meetUrl: 'https://meet.google.com/abc-defg-hij', format: 'online', status: 'open', capacity: 2, joiningInstructions: 'PRIVATE TEST INSTRUCTIONS',
   } });
-  const input = (email: string) => registrationSchema.parse({ meetingId: meeting.id, firstName: 'Test', lastName: 'Participant', email, phone: '+995511111111' });
+  const input = (email: string) => registrationSubmissionSchema.parse({ ...acceptedConsent, meetingId: meeting.id, firstName: 'Test', lastName: 'Participant', email, phone: '+995511111111' });
   const submissions = await Promise.allSettled(Array.from({ length: 6 }, (_, i) => registerForMeeting(db, input(`person${i}@example.invalid`))));
   assert.equal(submissions.filter(result => result.status === 'fulfilled').length, 2, 'Concurrent requests must not overbook.');
   assert.equal(await db.meetingRegistration.count({ where: { meetingId: meeting.id } }), 2);

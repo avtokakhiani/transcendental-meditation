@@ -5,6 +5,7 @@ import { LoaderCircle } from 'lucide-react';
 import { corporate } from '@/content/corporate';
 import { corporateContactMethods, corporateDeliveryError } from '@/lib/corporate-inquiry';
 import { corporateMessages } from '@/lib/meeting-messages';
+import { WorkspaceConsent } from '@/components/workspace-consent';
 import styles from './corporate.module.css';
 
 export function CorporateForm() {
@@ -75,6 +76,8 @@ export function CorporateForm() {
       </fieldset>
       <p className={styles.privacy}>{corporate.form.privacy}</p>
       <p className={styles.privacy}><a href="/privacy-policy" className="underline underline-offset-4">კონფიდენციალურობის პოლიტიკა</a></p>
+      <p className={styles.privacy}>გთხოვთ, მიუთითოთ მხოლოდ თქვენი საკონტაქტო მონაცემები და არ გამოგზავნოთ სხვა პირების ან ჯანმრთელობის შესახებ ინფორმაცია.</p>
+      <WorkspaceConsent id="corporate-workspace" disabled={status === 'pending'} />
       {status === 'error' && <p role="alert" id="corporate-error" className={styles.error}>{error}</p>}
       <button className={styles.button} type="submit" disabled={status === 'pending'} aria-describedby={status === 'error' ? 'corporate-error' : undefined}>
         {status === 'pending' && <LoaderCircle aria-hidden="true" className="mr-2 size-5 animate-spin motion-reduce:animate-none" />}

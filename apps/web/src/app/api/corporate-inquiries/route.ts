@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { corporateDeliveryError, corporateInquirySchema } from '@/lib/corporate-inquiry';
+import { corporateDeliveryError, corporateSubmissionSchema } from '@/lib/corporate-inquiry';
 import { publicCorporateInquiryEnabled } from '@/lib/corporate-registration-policy';
 import { corporateDeliveryEnabled } from '@/server/meeting-workspace-policy';
 import { prisma } from '@/server/db';
@@ -18,7 +18,8 @@ export async function POST(request: Request) {
   if (!publicCorporateInquiryEnabled()) return Response.json({ error: 'მოთხოვნების ონლაინ გაგზავნა დროებით მიუწვდომელია.', code: 'CORPORATE_INQUIRY_DISABLED' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   if (!corporateDeliveryEnabled() || process.env.MEETING_WORKER_ENABLED !== 'true') return fail(503);
   const origin = request.headers.get('origin');
-  if (!origin || origin !== new URL(request.url).origin) return fail(403);
+  const expectedOrigin = process.env.NODE_ENV === 'production' ? process.env.SITE_URL : new URL(request.url).origin;
+  if (!expectedOrigin || origin !== expectedOrigin) return fail(403);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail(415);
   if (Number(request.headers.get('content-length')) > 20_000) return fail(413);
 
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
 
   let payload: unknown;
   try { payload = JSON.parse(raw); } catch { return fail(400); }
-  const parsed = corporateInquirySchema.safeParse(payload);
+  const parsed = corporateSubmissionSchema.safeParse(payload);
   if (!parsed.success) return fail(400, 'გთხოვთ, შეამოწმოთ შევსებული ველები.');
   const inquiry = parsed.data;
   const now = Date.now();

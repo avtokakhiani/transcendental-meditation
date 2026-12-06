@@ -3,6 +3,7 @@ import { prepareMeetingCalendar } from './meeting-calendar';
 import { deliverMeetingJob } from './meeting-delivery';
 import { corporateDeliveryEnabled, meetingDeliveryEnabled, meetingPrivacyBlocked } from './meeting-workspace-policy';
 import type { WorkspaceGoogle } from './google-workspace';
+import { recordMeetingWorkerHealth } from './meeting-worker-health';
 
 export async function runMeetingWorker(db: PrismaClient, google: WorkspaceGoogle, options: { now?: Date; settings?: NodeJS.ProcessEnv } = {}) {
   const settings = options.settings || process.env, now = options.now || new Date();
@@ -25,6 +26,7 @@ export async function runMeetingWorker(db: PrismaClient, google: WorkspaceGoogle
     for (const job of jobs) { await deliverMeetingJob(db, google, job.id, { now }); checked++; }
   }
   const attention = await db.meetingDelivery.count({ where: { state: { in: ['uncertain', 'blocked'] } } });
+  await recordMeetingWorkerHealth(db, calendarFailures === 0 && attention === 0);
   return { enabled: true, calendarChecked: meetings.length, calendarFailures, deliveryChecked: checked, operatorAttention: attention,
     deliveryEnabled: meetingDeliveryEnabled(settings) };
 }

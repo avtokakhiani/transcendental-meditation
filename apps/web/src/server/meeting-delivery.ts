@@ -5,6 +5,7 @@ import { GoogleRequestFailure, type WorkspaceGoogle } from './google-workspace';
 import { meetingLinks, reminderDue, reminderIsCurrent, WORKSPACE_ACCOUNT, MEETING_ZONE } from './meeting-workspace-policy';
 
 import { renderCommunication, gmailMessage as encodeGmail, type EmailContent } from './communication-email';
+import { hasWorkspaceConsent } from '@/lib/workspace-consent';
 
 type Transaction = Prisma.TransactionClient;
 export async function enqueueMeetingDelivery(tx: Transaction, registration: { id: string; createdAt: Date; participantNotifiedAt?: Date | null }, startsAt: Date) {
@@ -82,7 +83,7 @@ export async function deliverMeetingJob(db: PrismaClient, google: WorkspaceGoogl
         if (!job.corporateInquiryId) throw new Error('Invalid corporate job');
         await tx.$queryRaw`SELECT [id] FROM [dbo].[corporate_inquiries] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${job.corporateInquiryId}`;
         const inquiry = await tx.corporateInquiry.findUnique({ where: { id: job.corporateInquiryId } });
-        if (!inquiry || inquiry.processingRestrictedAt || inquiry.retentionExpiresAt <= now) {
+        if (!inquiry || !hasWorkspaceConsent(inquiry) || inquiry.processingRestrictedAt || inquiry.retentionExpiresAt <= now) {
           await tx.meetingDelivery.update({ where: { id }, data: { state: 'cancelled', lastError: 'no_longer_eligible' } }); return;
         }
         try { message = renderCorporateEmail(inquiry, job.kind); } catch {
@@ -101,7 +102,7 @@ export async function deliverMeetingJob(db: PrismaClient, google: WorkspaceGoogl
       if (!registration) return;
       const meeting = registration.meeting;
       const staleReminder = job.kind === 'reminder' && !reminderIsCurrent(meeting.startsAt, registration.createdAt, now);
-      const prohibited = registration.processingRestrictedAt || registration.retentionExpiresAt <= now || meeting.startsAt <= now
+      const prohibited = !hasWorkspaceConsent(registration) || registration.processingRestrictedAt || registration.retentionExpiresAt <= now || meeting.startsAt <= now
         || !['open', 'closed'].includes(meeting.status) || staleReminder;
       if (prohibited) {
         await tx.meetingDelivery.update({ where: { id }, data: { state: 'cancelled', lastError: 'no_longer_eligible' } }); return;
@@ -152,6 +153,6 @@ export async function deliverMeetingJob(db: PrismaClient, google: WorkspaceGoogl
 
 export async function meetingDeliveryReceipts(tx: Transaction, targetId: string, scope = 'registration') {
   const jobs = await tx.meetingDelivery.findMany({ where: { scope, targetId } });
-  return jobs.flatMap(job => job.providerId ? [job.providerId]
+  return jobs.flatMap(job => job.providerId ? [job.providerId, `gmail_message_${job.id}`]
     : ['sending', 'uncertain'].includes(job.state) ? [`gmail_pending_${job.id}`] : []);
 }

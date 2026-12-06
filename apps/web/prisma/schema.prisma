@@ -39,6 +39,9 @@ model IntroductoryMeeting {
 
 /// Never included in public meeting responses. Legacy notification receipts remain for recovery.
 model MeetingRegistration {
+  workspaceConsentAt     DateTime? @db.DateTime2
+  workspaceConsentVersion String? @db.VarChar(50)
+  workspaceConsentWithdrawnAt DateTime? @db.DateTime2
   id                     String   @id @default(uuid()) @db.UniqueIdentifier
   meetingId              String   @db.UniqueIdentifier
   firstName              String   @db.NVarChar(100)
@@ -89,6 +92,9 @@ model MeetingDelivery {
 
 /// Private correspondence; owner notifications include only the approved submitted response fields.
 model CorporateInquiry {
+  workspaceConsentAt     DateTime? @db.DateTime2
+  workspaceConsentVersion String? @db.VarChar(50)
+  workspaceConsentWithdrawnAt DateTime? @db.DateTime2
   deliveries             MeetingDelivery[]
   id                     String   @id @default(uuid()) @db.UniqueIdentifier
   deduplicationKey       String   @unique @db.VarChar(64)
@@ -127,7 +133,7 @@ model PrivacyErasure {
   id              String   @id @default(uuid()) @db.UniqueIdentifier
   scope           String   @db.NVarChar(30)
   targetId        String   @db.UniqueIdentifier
-  externalEmailIds String?  @db.NVarChar(500)
+  externalEmailIds String?  @db.NVarChar(1000)
   externalDoneAt  DateTime?
   createdAt       DateTime @default(now())
   @@index([createdAt])
@@ -304,6 +310,15 @@ model HomepageSettings {
   featuredBook   Book?   @relation(fields: [featuredBookId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@map("homepage_settings")
+}
+
+/// Single operational heartbeat. No contact data or delivery bodies.
+model MeetingWorkerHealth {
+  id          Int      @id
+  completedAt DateTime @db.DateTime2
+  healthy     Boolean
+
+  @@map("meeting_worker_health")
 }
 
 /// Images uploaded by editors, served publicly through /api/media/[id].

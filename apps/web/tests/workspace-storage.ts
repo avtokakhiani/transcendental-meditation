@@ -6,6 +6,7 @@ import { GoogleRequestFailure, type WorkspaceGoogle } from '../src/server/google
 import { deliverMeetingJob, enqueueMeetingDelivery } from '../src/server/meeting-delivery';
 import { registerForMeeting } from '../src/server/services/meetings';
 import { WORKSPACE_ACCOUNT } from '../src/server/meeting-workspace-policy';
+import { acceptedConsent } from './workspace-consent-fixture';
 
 /** Only called with the existing harness's validated throwaway SQL database. No Google requests. */
 export async function qualifyWorkspaceStorage(db: PrismaClient) {
@@ -26,7 +27,7 @@ export async function qualifyWorkspaceStorage(db: PrismaClient) {
   assert.equal(creates, 1, 'Lost create response/concurrent workers must reuse one event/conference.');
   const ready = await db.introductoryMeeting.findUniqueOrThrow({ where: { id: meeting.id } });
   assert.equal(ready.calendarEventId, eventIdForMeeting(meeting.id)); assert.equal(ready.calendarState, 'ready');
-  const input = (email: string) => ({ meetingId: meeting.id, firstName: 'Synthetic', lastName: 'Participant', email, phone: '+995511111111' });
+  const input = (email: string) => ({ ...acceptedConsent, meetingId: meeting.id, firstName: 'Synthetic', lastName: 'Participant', email, phone: '+995511111111' });
   const registrationId = await registerForMeeting(db, input('workspace@example.invalid'));
   const confirmation = await db.meetingDelivery.findUniqueOrThrow({ where: { scope_targetId_kind: { scope: 'registration', targetId: registrationId, kind: 'confirmation' } } });
   let sends = 0;

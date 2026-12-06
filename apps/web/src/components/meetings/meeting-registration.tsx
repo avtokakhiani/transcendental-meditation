@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, MapPin, Video } from 'lucide-react';
-import { formatCompactMeetingDate, meetingConfirmationSchema, registrationError, registrationSchema, type PublicMeeting, type MeetingConfirmation } from '@/lib/meetings';
+import { formatCompactMeetingDate, meetingConfirmationSchema, registrationError, registrationSubmissionSchema, type PublicMeeting, type MeetingConfirmation } from '@/lib/meetings';
+import { TelephoneAlternative, WorkspaceConsent } from '@/components/workspace-consent';
 import { noUpcomingMeetingsNotice, publicMeetingRegistrationEnabled } from '@/lib/meeting-registration-policy';
 import { meetingMessages } from '@/lib/meeting-messages';
 import styles from './meetings.module.css';
@@ -44,6 +45,7 @@ export function MeetingRegistration({ titleId, standalone = false }: { titleId: 
   return (
     <div className={styles.content}>
       <Heading id={titleId} className={styles.title}>გაცნობითი შეხვედრები</Heading>
+      <TelephoneAlternative />
       {upcoming.length > 0 && <p className={styles.subtitle}>აირჩიე შენთვის სასურველი შეხვედრა და გაიარე რეგისტრაცია.</p>}
       {registrationEnabled && loading ? <p role="status" className={styles.notice}>შეხვედრები იტვირთება…</p> : registrationEnabled && error ? (
         <div className={styles.notice}><p role="alert">{error}</p><button type="button" className={styles.retry} onClick={() => { setLoading(true); setVersion(value => value + 1); }}>სცადე ხელახლა</button></div>
@@ -91,7 +93,7 @@ function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: s
     if (sending.current || !available || !publicMeetingRegistrationEnabled()) return;
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
-    const parsed = registrationSchema.safeParse({ ...data, meetingId });
+    const parsed = registrationSubmissionSchema.safeParse({ ...data, meetingId });
     if (!parsed.success) {
       const errors: Record<string, string> = {};
       for (const issue of parsed.error.issues) errors[String(issue.path[0])] = issue.message;
@@ -132,6 +134,7 @@ function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: s
     <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <p className={styles.privacy}>შეყვანილი მონაცემები გამოიყენება შეხვედრაზე რეგისტრაციისა და შენთან დაკავშირებისთვის.</p>
     <p className={styles.privacy}><a href="/privacy-policy" className="underline underline-offset-4">კონფიდენციალურობის პოლიტიკა</a></p>
+    <WorkspaceConsent id={id} disabled={pending} />
     {error && <p ref={feedback as React.RefObject<HTMLParagraphElement>} tabIndex={-1} role="alert" className={styles.error}>{error}</p>}
     {!available && <p role="status" className={styles.error}>ამ შეხვედრაზე რეგისტრაცია აღარ არის ხელმისაწვდომი.</p>}
     <button className={styles.submit} type="submit" disabled={pending || !available}>{pending ? 'იგზავნება…' : 'რეგისტრაცია'}</button>

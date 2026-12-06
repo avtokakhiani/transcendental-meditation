@@ -15,8 +15,8 @@ import { prepareMeetingCalendar, eventIdForMeeting } from '../src/server/meeting
 import type { PrismaClient } from '../src/generated/prisma/client';
 import { GoogleRequestFailure, type WorkspaceGoogle } from '../src/server/google-workspace';
 
-test('approved wording does not enable public registration or delivery', () => {
-  assert.equal(publicMeetingRegistrationEnabled(), false);
+test('activated public registration still requires independent delivery readiness', () => {
+  assert.equal(publicMeetingRegistrationEnabled(), true);
   assert.equal(meetingEmailTemplates.approved, true);
   assert.equal(meetingMessages.approved, true);
   assert.equal(meetingDeliveryEnabled({ NODE_ENV: 'production', MEETING_DELIVERY_ENABLED: 'true' }), false);

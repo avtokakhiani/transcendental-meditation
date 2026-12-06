@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { registrationError, registrationSchema } from '@/lib/meetings';
+import { registrationError, registrationSubmissionSchema } from '@/lib/meetings';
 import { prisma } from '@/server/db';
 import { MeetingUnavailable, registerForMeeting } from '@/server/services/meetings';
 import { meetingDeliveryEnabled, meetingLinks } from '@/server/meeting-workspace-policy';
@@ -17,7 +17,8 @@ export async function POST(request: Request) {
     });
   }
   if (!meetingDeliveryEnabled() || process.env.MEETING_WORKER_ENABLED !== 'true') return fail(503);
-  if (request.headers.get('origin') !== new URL(request.url).origin) return fail(403);
+  const expectedOrigin = process.env.NODE_ENV === 'production' ? process.env.SITE_URL : new URL(request.url).origin;
+  if (!expectedOrigin || request.headers.get('origin') !== expectedOrigin) return fail(403);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail(415);
   if (Number(request.headers.get('content-length')) > 8192) return fail(413);
   let input: unknown;
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     }
     input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch { return fail(400); }
-  const parsed = registrationSchema.safeParse(input);
+  const parsed = registrationSubmissionSchema.safeParse(input);
   if (!parsed.success) return fail(400, 'გთხოვ, სწორად შეავსო ყველა სავალდებულო ველი.');
   const now = Date.now();
   for (const [key, attempt] of attempts) if (attempt.expires <= now) attempts.delete(key);

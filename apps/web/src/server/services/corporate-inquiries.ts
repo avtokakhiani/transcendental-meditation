@@ -4,8 +4,10 @@ import type { z } from 'zod';
 import type { corporateInquirySchema } from '@/lib/corporate-inquiry';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';
 import { enqueueCorporateDelivery } from '../meeting-delivery';
+import { hasWorkspaceConsent, requireWorkspaceConsent, WORKSPACE_CONSENT_VERSION, type WorkspaceConsentInput } from '@/lib/workspace-consent';
 
-export async function storeCorporateInquiry(db: PrismaClient, input: z.infer<typeof corporateInquirySchema>, secret: string, now = new Date()) {
+export async function storeCorporateInquiry(db: PrismaClient, input: z.infer<typeof corporateInquirySchema> & Partial<WorkspaceConsentInput>, secret: string, now = new Date()) {
+  requireWorkspaceConsent(input);
   const content = { name: input.name, organization: input.organization, email: input.email.toLowerCase(), phone: input.phone, contactMethod: input.contactMethod, message: input.message };
   const bucket = Math.floor(now.getTime() / 600000);
   const keyFor = (value: number) => createHmac('sha256', secret).update(`${value}:${JSON.stringify(content)}`).digest('hex');
@@ -17,8 +19,10 @@ export async function storeCorporateInquiry(db: PrismaClient, input: z.infer<typ
   const recent = await tx.corporateInquiry.findFirst({ where: { deduplicationKey: { in: [deduplicationKey, previousKey] }, createdAt: { gte: new Date(now.getTime() - 600000) } } });
   const saved = recent || await tx.corporateInquiry.upsert({
     where: { deduplicationKey }, update: {},
-    create: { ...content, deduplicationKey, lastBusinessContactAt: now, retentionExpiresAt: twelveMonthsAfter(now) },
+    create: { ...content, deduplicationKey, lastBusinessContactAt: now, retentionExpiresAt: twelveMonthsAfter(now),
+      workspaceConsentAt: now, workspaceConsentVersion: WORKSPACE_CONSENT_VERSION },
   });
+  if (!hasWorkspaceConsent(saved) || saved.processingRestrictedAt) throw new Error('Existing record does not permit Google processing');
   await enqueueCorporateDelivery(tx, saved);
   return { id: saved.id };
   }, { maxWait: 10000, timeout: 15000 });

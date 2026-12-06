@@ -1,9 +1,11 @@
 import { lstat, mkdir, open, opendir, readFile, rename, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { PRIVACY_BACKUP_DAYS, PRIVACY_LOG_DAYS, type PrivateRecordScope } from '@/lib/privacy-retention';
+import { PRIVACY_BACKUP_DAYS, PRIVACY_LOG_DAYS } from '@/lib/privacy-retention';
 import { resolvePrivacyStorageDirectory } from './privacy-storage-path';
 import { azurePrivacyEnabled, azurePrivacyStore } from './privacy-azure';
+import { mergePrivacyEntry, type ErasureEntry } from './privacy-journal';
+export type { ErasureEntry } from './privacy-journal';
 
 export function privacyStorageDirectory() {
   return resolvePrivacyStorageDirectory({
@@ -12,7 +14,6 @@ export function privacyStorageDirectory() {
   });
 }
 
-export interface ErasureEntry { scope: PrivateRecordScope; targetId: string; deletedAt: string; externalEmailIds?: string[] }
 export async function appendErasure(entry: ErasureEntry) {
   if (azurePrivacyEnabled()) return azurePrivacyStore().append(entry);
   const directory = privacyStorageDirectory();
@@ -33,18 +34,18 @@ export async function appendErasure(entry: ErasureEntry) {
     try {
       existing = JSON.parse(await file.readFile('utf8'));
       if (existing.scope !== entry.scope || existing.targetId !== entry.targetId || !Number.isFinite(Date.parse(existing.deletedAt))) throw new Error('Invalid existing erasure journal', { cause: error });
+      if (existing.kind !== undefined && existing.kind !== 'withdrawal') throw new Error('Invalid privacy journal kind', { cause: error });
       if (existing.externalEmailIds !== undefined && (!Array.isArray(existing.externalEmailIds) || existing.externalEmailIds.length > 8 || !existing.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid existing erasure receipts', { cause: error });
       await file.sync();
     } finally { await file.close(); }
     // A prior SQL transaction may have failed after journaling. Preserve receipt
     // IDs acquired before a later retry without resetting the original expiry.
-    const ids = [...new Set([...(existing.externalEmailIds || []), ...(entry.externalEmailIds || [])])];
-    if (ids.length > 8) throw new Error('Erasure receipt history requires operator review', { cause: error });
-    if (ids.length > (existing.externalEmailIds?.length || 0)) {
+    const merged = mergePrivacyEntry(existing, entry);
+    if (merged !== existing) {
       const pending = `${target}.${randomUUID()}.pending`;
       try {
         const replacement = await open(pending, 'wx', 0o600);
-        try { await replacement.writeFile(JSON.stringify({ ...existing, externalEmailIds: ids })); await replacement.sync(); }
+        try { await replacement.writeFile(JSON.stringify(merged)); await replacement.sync(); }
         finally { await replacement.close(); }
         await rename(pending, target);
       } finally { await unlink(pending).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
@@ -73,6 +74,7 @@ export async function readErasureLedger(): Promise<ErasureEntry[]> {
       if (!/^(registration|corporate)-[a-f\d-]{36}\.json$/i.test(name)) continue;
       const entry = JSON.parse(await readFile(path.join(ledger, name), 'utf8'));
       if (!['registration', 'corporate'].includes(entry.scope) || !/^[a-f\d-]{36}$/i.test(entry.targetId) || !Number.isFinite(Date.parse(entry.deletedAt))) throw new Error('Invalid erasure ledger');
+      if (entry.kind !== undefined && entry.kind !== 'withdrawal') throw new Error('Invalid privacy journal kind');
       if (entry.externalEmailIds !== undefined && (!Array.isArray(entry.externalEmailIds) || entry.externalEmailIds.length > 8 || !entry.externalEmailIds.every((id: unknown) => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid erasure receipts');
       entries.push(entry);
     }

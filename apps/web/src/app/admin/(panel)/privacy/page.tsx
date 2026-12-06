@@ -20,8 +20,10 @@ export default async function PrivacyAdministration() {
     <details className="rounded-xl border border-cream-300 p-5"><summary>ბოლო ჩანაწერები — კონფიდენციალური</summary><ul className="mt-4 space-y-3 text-sm">{recent.map(record => <li key={record.id} id={`${record.scope}-${record.id}`}>{record.scope}: {record.email} — მოძებნე ელფოსტით ზემოთ.</li>)}</ul></details>
     <section><h2 className="mb-4 text-xl">გარე ასლების წაშლის დავალებები</h2>
       <p className="mb-4 text-sm leading-7">მონაცემთა ბაზიდან წაშლა პროვაიდერისა და საფოსტო ყუთის ასლებს ავტომატურად არ შლის. შეასრულე წაშლა პროვაიდერთან/საფოსტო ყუთში და მხოლოდ შემდეგ დაადასტურე. დაუმთავრებელი დავალებები გაშვების ბლოკერია.</p>
+      <p className="mb-4 text-sm leading-7">Gmail-ში მოძებნე ქვემოთ მითითებული წერილი და შესაბამისი მიმოწერა, გადაამოწმე კანონიერი შენახვის გამონაკლისი და წაშალე შესაბამისი ასლები, მათ შორის სანაგვიდან სამუდამოდ. Google-ის საბოლოო ტექნიკური წაშლა ცალკე ციკლია.</p>
       {tasks.length === 0 ? <p>მიმდინარე დავალებები არ არის.</p> : tasks.map(task => <form action={acknowledgeExternalDeletion} key={task.id} className="mb-4 rounded-xl border border-cream-300 p-5 text-sm">
         <input type="hidden" name="id" value={task.id} /><p>შეტყობინებების იდენტიფიკატორები: {task.externalEmailIds}</p>
+        {(JSON.parse(task.externalEmailIds!) as string[]).filter(value => /^gmail_(message|pending)_[a-f\d-]{36}$/i.test(value)).map(value => <p key={value}>ძიება Gmail-ში: <code>in:anywhere rfc822msgid:learntm-{value.replace(/^gmail_(message|pending)_/, '')}@tmgeorgia.ge</code></p>)}
         <label className="my-4 flex items-start gap-3"><input type="checkbox" name="confirmed" value="yes" required />გარე ასლები წაშლილია და შესრულება გადამოწმებულია.</label>
         <button className="rounded-full bg-mist-300 px-5 py-3">შესრულების აღრიცხვა</button>
       </form>)}

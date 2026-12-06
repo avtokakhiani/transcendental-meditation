@@ -2401,3 +2401,299 @@ remain false. CI is verification-only; Vercel deployment suppression remains int
 No production resource/data/configuration change or migration was performed.
 The authorization grant and evidence are persisted; no local observer, automatic
 worker or unfinished integration operation requires the computer to remain on.
+
+### Remaining production preparation — 6 December 2026
+
+Resumed `87f0b7d` on `reconcile/azure-sql-blob`; previous OAuth authorization,
+local qualification, live mail/Calendar acceptance and cleanup are reused.
+
+- **Cancellation prerequisite prepared/qualified:** forward migration
+  `20261206000000_meeting_cancellation` adds `cancelled` to the existing trusted
+  status CHECK without changing rows/defaults/historical migration SQL. Focused
+  disposable-SQL verification passed; no working or production migration applied.
+- **Secret/settings preparation complete, not applied:** operator-only
+  `apps/web/scripts/workspace-production.ts` verifies accepted encrypted-grant
+  custody and prepares existing-vault references with every activation/privacy
+  gate false. Read-only Azure evidence confirms Always On, independent SCM deny,
+  `/api/health` and the existing enabled owner dependency-health alert. No Google
+  call, secret provisioning, Azure setting change or access expansion.
+- **Essential monitoring prepared/qualified:** separate additive singleton
+  `20261206010000_meeting_worker_health` plus disabled-aware health probe detects
+  stopped workers even with an empty queue and persistent/manual-attention work.
+  Focused SQL checks, TypeScript and targeted lint passed; running host dev health
+  returned 200. Existing transient retries and ambiguous-send quarantine remain.
+  Runtime grants are prepared in `scripts/release/workspace-runtime-grants.sql`:
+  queue object DML and heartbeat SELECT/INSERT/UPDATE only, using the existing
+  database-owner operator after approved migrations. Runtime gets no DDL/history
+  access, migration password or operator-vault access.
+- **Owner operation clarified:** sole operator, no deputy; best-effort response
+  aiming within 24 hours, not a guaranteed SLA. Privacy requests follow statutory
+  deadlines. No daily manual infrastructure review. A formal external reviewer
+  and a deputy are not established blanket legal/provider prerequisites.
+- **CDPA incorporation resolved on confirmed direct-purchase facts:** owner
+  confirms direct Google Business Starter, active since 10 April 2026, Flexible
+  plan, seven licenses, TM Georgia (tmgeorgia.org), next bill 1 January 2027. The
+  standard direct agreement incorporates CDPA through URL Terms and its processing
+  clause. Google says separate opt-in is unnecessary where already incorporated.
+  Not accepted remains displayed; no agreement/settings were changed. Owner also
+  explicitly confirms existing professional account permission includes TM
+  teaching/outreach, prospective-student communications, learnTM.ge transactional
+  emails and meeting scheduling. Do not require a redundant signature, support
+  inquiry, extra scoped-use approval or green dialog status. No blanket legal
+  approval or processor attestation is implied. Exact clause references, owner
+  evidence and scope distinction are in the integration report.
+
+The existing production sequence continues: finish source/release preparation;
+resolve the remaining narrow disclosure, transfer and mailbox-operation gaps;
+obtain explicit production-change approval; provision existing-vault references,
+apply reviewed additive migrations/narrow grants, deploy and prove actual Linux
+WebJob/loopback/heartbeat behavior with public gates closed. Controlled production
+acceptance and independent activation still require explicit approval. Do not
+repeat completed audits, authorization or local real-mail/Calendar tests.
+
+**Closed-gate release candidate prepared and retained:** isolated Linux Node 24 /
+Next build, TypeScript, page generation, directory boundaries, runtime dependency
+closure, network-disabled native checks and actual Azure ZIP checks passed.
+The retained ZIP has **13,796 files**, SHA-256
+`c649f1e5b8d00b26d97d4f9eebac5d9c9fa7c7c32002288327d15046473ec167`.
+Host disk readback, manifest verification, known-local-credential scan and reviewed
+source/context matching passed. No current grant/secret was sent to the builder;
+the credential scan read local values only in the final operator process and
+logged/stored no values. No completed OAuth, local mail/Calendar or application
+qualification suite was repeated. The inert export container was removed; host
+development and persistent SQL/Azurite data/media are preserved.
+
+Protected evidence/candidate:
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-production-20261206/`
+`web-release.zip`, `release.manifest.json`, `release-candidate.json`,
+`azure-package-verification.json`, `reviewed-migrations.json`,
+`google-processing-terms.json`, `workspace-preparation.json`, `linux-build.log`.
+The candidate includes reviewed working-tree changes on `87f0b7d`; it is not
+represented as a committed-only artifact. No commit/push/deployment was performed.
+Actual Azure WebJob/loopback/heartbeat behavior remains unproved until approved
+production execution; artifact checks do not close that prerequisite.
+
+The last deployed qualified admin-session ZIP remains the code rollback artifact:
+`admin-session-release-20261205/web-release.zip`, SHA-256
+`ecc06a0b8e9c8dd004426a12d8644a5760d2b1cb74c2164d96ca7fc40e93b346`.
+For any later approved deployment, capture its actual pre-change settings/recovery
+point first. Code rollback leaves additive tables/columns/data intact and keeps
+worker/delivery/public gates closed; never restore local qualification SQL over
+production or remove new production receipts to roll back code. Follow the
+existing deployment manifest/checksum invariant for either artifact.
+
+No policy text, mailbox-retention setting, privacy attestation, production
+data/resource/configuration, public gate or automatic delivery changed.
+
+#### Proportionate privacy implementation — 6 December 2026
+
+The owner authorized implementation of [the proportionate approach](meeting-workspace-integration.md#three-remaining-privacy-items--proportionate-approach-6-december-2026).
+Local policy now contains only the three authorized Georgian additions; all
+original policy paragraphs, contacts and periods are preserved exactly. Both forms
+have the separate unchecked choice and existing telephone alternative. Public
+source gates remain false, independently of worker/delivery/privacy flags.
+Article 37(2)(d) permits qualifying informed written/electronic consent without
+the permit required for 37(2)(b). The regulator treats consent as an exception
+and prefers contractual safeguards; the narrow per-request route must
+therefore provide genuine choice, specific risk disclosure, retained evidence
+and effective withdrawal. A generic policy checkbox is insufficient. Do not
+require a contractual-route permit as well merely because that route exists.
+No permit or blanket consent approval is asserted. Settled agreement/account-use
+findings remain settled.
+
+Implemented public-schema and storage-service consent enforcement, server-issued
+timestamp/version and optional withdrawal time on the existing records. Legacy
+rows receive no consent backfill. Worker/manual-retry guards suppress missing or
+withdrawn consent. Existing privacy controls now withdraw consent durably through
+the independent ledger, preserve lawful holds and suppress replayed delivery;
+actual erasure supersedes withdrawal. Sent-job RFC Message-IDs survive SQL erasure
+and appear in protected manual-deletion tasks. Pending tasks use the existing
+health/owner-alert route when the worker is enabled. Twelve-month periods,
+manual deletion, independent recovery boundaries and the sole operator remain.
+No new services, mailbox scopes,
+outside reviewer, deputy, fixed 24-hour SLA or new approval ceremony. Advance
+warning intervals and historical Calendar cleanup are not independent gates.
+
+Focused verification passed: three new unit tests; disposable SQL migration over
+existing synthetic data, consent/delivery/withdrawal/hold/replay/task-attention
+checks; filesystem and existing Azurite ledger behavior; native browser checkbox
+and running local policy/phone alternatives; TypeScript and changed-file lint.
+Local-only additive migrations preserved existing meeting/contact counts, with
+no seeds. Existing fixtures were adapted to the explicit consent contract, not
+used to repeat old qualification suites. OAuth/live mail/Calendar/security/recovery
+evidence is reused. Original eleven migration bytes and prior qualified ZIP are
+preserved. No production setting/data, mailbox rule or attestation changed.
+
+Append `20261206020000_workspace_consent` after the four pending reviewed
+migrations. Existing table permissions cover its nullable columns; the narrow
+runtime-grant script checks that this migration is present. No new principal or
+permission scope. Follow the documented compatible-reader rollback boundary
+once withdrawal markers exist; never strip privacy truth for an old release.
+
+Separate changed release is qualified at
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-consent-20261206/`.
+`affected-qualification.json` and `reviewed-migrations.json` record the affected
+checks, five pending migrations and unchanged prior evidence. ZIP SHA-256:
+`92ab9f80930c7a5b0dcade6c3b1a283fc8e81328cb4bec7ff3747b711f715ced`;
+13,796 files, 365,201,595 uncompressed bytes, 190,007,343 ZIP bytes. Linux
+build/static pages, artifact boundaries/closure/native runtime, ZIP integrity,
+host readback, known-credential scan and reviewed source/context matching passed.
+The original qualified ZIP remains retained; the inert export container was
+removed. No production WebJob/secret-resolution proof is claimed.
+
+Remaining owner action: explicit approval for the prepared production secret/
+settings provisioning, five migrations, runtime grants and deployment. After that
+approval, verify actual runtime Key Vault resolution, SQL access, scheduler/
+heartbeat and existing owner-monitoring wiring with collection/delivery closed.
+Do not repeat mail/Calendar integration tests or invent a new privacy approval
+process. Public activation still requires established runtime readiness and an
+explicitly authorized activation scope; no production action has occurred.
+
+### Approved production deployment — 6 December 2026
+
+The owner explicitly approved the prepared Workspace secrets/App Service settings,
+all five additive migrations, narrow runtime grants and qualified release
+deployment. This checkpoint supersedes the preceding statements that those
+production operations are pending. Public collection and automatic delivery are
+still not authorized.
+
+Executed against the existing production resources, with protected evidence in
+`%LOCALAPPDATA%/learnTM/prelaunch/meeting-deployment-20261206/`:
+
+- Captured encrypted pre-change settings, web/auth/identity configuration, the
+  prior completed deployment, Azure SQL recovery availability, original seven
+  migration entries/checksums, table counts and independent ledger checkpoint.
+- Provisioned the two reviewed Workspace secrets in `kv-learntm-prod`; merged
+  only the prepared settings. Azure reports both Workspace references and the
+  existing authentication references **Resolved**. No OAuth authorization or
+  provider delivery/Calendar tests were repeated.
+- Applied the five reviewed migrations through `learntm_migrator`, then the
+  reviewed runtime grant script through the existing Entra database owner.
+  All twelve history entries succeeded; original checksums and existing row
+  counts were preserved. Production schema diff is empty. Runtime permission
+  and DDL/history-denial assertions passed.
+- OneDeploy **`fa83733b-8a50-4f01-94f4-8eaf24c285b5`** completed successfully
+  at **14:08:37 UTC**. Deployed ZIP SHA-256 remains
+  **`92ab9f80930c7a5b0dcade6c3b1a283fc8e81328cb4bec7ff3747b711f715ced`**.
+  The existing manifest/checksum procedure corrected 143 retained Next files;
+  all **13,796 files**, including **2,794 optimized root dependencies**, matched
+  the qualified manifest. No rebuild or new candidate was substituted.
+- Restarted after manifest verification. Azure recorded the new site started
+  at **14:14:31 UTC**; the old process was subsequently stopped. Final-domain
+  health/SQL checks passed; the published Workspace disclosure and existing
+  telephone alternative are present. Both public submission routes return
+  **403** with their disabled codes; unauthenticated worker requests return 404.
+- The existing singleton minute WebJob is registered and has an actual
+  successful scheduled execution. Always On is enabled and the Kudu agent is
+  enabled. The initial worker-disabled launcher exits without provider calls.
+  Existing dependency monitoring reports healthy metrics and routes to the
+  enabled owner action group; no notification test was repeated.
+
+The prepared initial settings intentionally leave the worker and all six privacy
+readiness flags false, alongside both delivery flags and local authorization.
+Consequently authenticated application-worker execution and the SQL heartbeat
+have **not** been established: the heartbeat table is empty by design, and the
+disabled launcher does not call loopback. Scheduler-only configuration approval
+has been requested to finish that specific verification while keeping both public
+source gates and automatic delivery closed. This is an existing code/configuration
+constraint, not a new legal-review requirement or permission to activate forms.
+
+The prior deployed ZIP and encrypted baseline remain retained. Additive schema
+and existing production data must remain in place during application rollback;
+the documented compatible-reader restriction still applies once any withdrawal
+marker exists. Never replace the independent ledger with an old SQL snapshot.
+
+### Approved scheduler-only verification completed — 6 December 2026
+
+The owner explicitly approved scheduler/readiness configuration for verification,
+with public forms, Google authorization and automatic delivery kept disabled.
+At **14:40:07 UTC**, enabled only `MEETING_WORKER_ENABLED` and the six existing
+privacy readiness flags. The encrypted pre-scheduler settings are retained in
+the existing protected deployment directory. All other settings, web/auth
+configuration, managed identity and authoritative ledger checkpoint are unchanged.
+These flags record the approved scoped readiness state, not an external legal
+review or permission to activate collection.
+
+Two consecutive actual singleton minute executions succeeded:
+
+| Scheduled execution | Healthy SQL heartbeat (UTC) |
+| --- | --- |
+| `202612061445006948` | `2026-12-06T14:45:04.488Z` |
+| `202612061446001416` | `2026-12-06T14:46:02.579Z` |
+
+Each heartbeat falls within its successful WebJob execution interval. This proves
+the executable launcher, real minute scheduling, authenticated loopback and
+runtime SQL heartbeat write, with freshness across consecutive runs. No synthetic
+record, email, OAuth authorization or Calendar test was introduced. The scheduler
+is left enabled in this approved non-delivering configuration.
+
+After the change, production health (including active heartbeat checks) passes;
+Workspace/authentication secret references remain Resolved; both public routes
+return their disabled **403** responses and unauthenticated internal requests
+return **404**. `GOOGLE_WORKSPACE_ENABLED`, `MEETING_DELIVERY_ENABLED` and
+`CORPORATE_DELIVERY_ENABLED` remain false; both public source gates remain false.
+Existing owner monitoring remains in place. Protected evidence:
+`scheduler-settings-execution.json`, `scheduler-boundary-verification.json`,
+`scheduler-heartbeat-verification.json`, and the final public/runtime checks in
+`meeting-deployment-20261206/`.
+
+The deployment and scheduler verification blockers are closed. The remaining
+owner action is **separate explicit approval for public-form and delivery
+activation**. Activation must still use the reviewed source-gate change/release
+and settings sequence; environment flags alone cannot open the public forms.
+
+### Final owner-approved activation completed - 6 December 2026
+
+This checkpoint supersedes the pending activation status above. The owner
+explicitly approved Workspace authorization, both public forms and automatic
+confirmations, reminders and administrator notifications.
+
+- The corrected qualified ZIP is
+  `a09c532fdfe9962c0f78d6f8331d0fabdd6bb55b1d00342499c8a9ac3eacb040`;
+  OneDeploy `94ac9da0-a04b-4f15-95b4-316fb6a17fe3` completed successfully.
+  All **13,796 files** match its qualified manifest after the existing checksum
+  procedure corrected 121 retained Next files. The deployment client's failure
+  exit was not retried: successful authoritative SCM status and payload evidence
+  establish completion. No rebuild, redeployment or restart was repeated when
+  resuming the interrupted final acceptance.
+- The narrow origin correction uses configured production `SITE_URL` for both
+  public submission guards behind Azure's proxy. Foreign origins remain denied;
+  forwarded headers do not establish trust. Only the affected guards were
+  qualified; all completed privacy, delivery and Calendar evidence is reused.
+- The three final activation settings were enabled at **18:20:20 UTC**.
+  Actual settings read at **18:57:46 UTC** confirm Workspace, both delivery flags,
+  the worker and all six existing readiness flags are true. All four Key Vault
+  references are Resolved. Existing web/auth/identity boundaries, Always On,
+  owner monitoring and independent privacy ledger protections remain preserved.
+- Both canonical-origin submission routes reach validation (**400** for empty
+  input); foreign-origin requests return **403**. Production health is **200**.
+  Actual production browser acceptance confirms the corporate form, required
+  unchecked separate consent and telephone alternative. The meeting page and
+  meeting-list API are available, with **zero upcoming meetings**: registration
+  is enabled, but no selectable meeting form appears until the owner publishes
+  an eligible meeting through the existing administrator workflow.
+- Production organizer OAuth remains inaccessible (**404** for its supported
+  POST method); an unauthenticated internal worker POST remains **404**. The
+  interrupted check's GET returned **405** because this OAuth route is POST-only;
+  correcting the acceptance method required no application change.
+- Fresh actual singleton minute executions `202612061859001279` and
+  `202612061900000368` succeeded. Healthy SQL heartbeats at
+  `2026-12-06T18:59:02.535Z` and `2026-12-06T19:00:00.695Z` fall inside those
+  execution intervals. This confirms active authenticated loopback and runtime
+  SQL writes with automatic delivery enabled. No manual trigger, valid test
+  submission, synthetic record, OAuth authorization or provider test was added.
+
+No deployment or activation blocker remains. Automatic delivery is enabled for
+eligible consented records; existing retries and owner alerts remain in use.
+Existing production data, approved templates, twelve-month retention and manual
+mailbox deletion safeguards are preserved. The five reviewed migrations and
+runtime permissions were already applied and were not repeated. Retain the
+compatible consent-qualified rollback release and encrypted settings; never
+restore an old SQL snapshot over the independent privacy ledger.
+
+Final protected evidence: `current-activation-state.json`,
+`public-activation-verification.json`, `active-scheduler-verification.json` and
+`activation-boundary-verification.json` in the existing private
+`meeting-activation-origin-20261206/` deployment directory. Production runs in
+Azure independently of the operator computer; it is safe to shut down the
+computer after the intended repository changes are pushed and synchronized.

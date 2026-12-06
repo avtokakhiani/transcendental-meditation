@@ -1,3 +1,4 @@
+import { acceptedConsent } from './workspace-consent-fixture';
 import { createPrismaClient } from '../src/server/sql-client.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes, createHash } from 'node:crypto';
@@ -49,7 +50,7 @@ async function main() {
     ] });
     const pendingReceipt = await db.meetingDelivery.findFirstOrThrow({ where: { targetId: expired.id, registrationId: expired.id, kind: 'reminder' } });
     const held = await db.meetingRegistration.create({ data: { ...base, email: 'held@example.invalid', holdUntil: new Date(now.getTime() + 86400000), holdReason: 'security_incident' } });
-    const inquiry = { name: 'Corporate Test', organization: 'Test', email: 'corporate@example.invalid', phone: '', contactMethod: 'ელფოსტით' as const, message: 'Private enquiry', website: '', startedAt: now.getTime() };
+    const inquiry = { ...acceptedConsent, name: 'Corporate Test', organization: 'Test', email: 'corporate@example.invalid', phone: '', contactMethod: 'ელფოსტით' as const, message: 'Private enquiry', website: '', startedAt: now.getTime() };
     const corporate = await storeCorporateInquiry(db, inquiry, 'test-secret', new Date('2025-11-22T12:00:00Z'));
     const duplicate = await storeCorporateInquiry(db, inquiry, 'test-secret', new Date('2025-11-22T12:00:00Z'));
     assert.equal(corporate.id, duplicate.id);
@@ -64,7 +65,9 @@ async function main() {
     await assert.rejects(erasePrivateRecord(db, 'registration', held.id, { now }));
     assert.equal(await db.privacyAudit.count({ where: { action: 'old_test' } }), 0);
     const removal = await db.privacyErasure.findFirstOrThrow({ where: { targetId: expired.id } });
-    assert.deepEqual(JSON.parse(removal.externalEmailIds || '[]').sort(), ['provider-test-receipt', 'gmail_syntheticconfirmation', `gmail_pending_${pendingReceipt.id}`].sort());
+    const references = JSON.parse(removal.externalEmailIds || '[]') as string[];
+    assert.deepEqual(references.filter(value => !value.startsWith('gmail_message_')).sort(), ['provider-test-receipt', 'gmail_syntheticconfirmation', `gmail_pending_${pendingReceipt.id}`].sort());
+    assert(references.some(value => value.startsWith('gmail_message_')));
     assert.equal(await db.meetingDelivery.count({ where: { registrationId: expired.id } }), 0);
     assert.equal((await readErasureLedger()).length, 2);
     // Simulate an old backup restoring an already deleted row, then apply the independent ledger.

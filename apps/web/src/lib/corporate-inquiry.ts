@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { workspaceConsentFields } from './workspace-consent';
 
 export const corporateContactMethods = ['ორივე ფორმა მისაღებია', 'ელფოსტით', 'ტელეფონით'] as const;
 
@@ -14,3 +15,4 @@ export const corporateInquirySchema = z.object({
 }).refine(value => value.contactMethod !== 'ტელეფონით' || value.phone.replace(/\D/g, '').length >= 5, { path: ['phone'] });
 
 export const corporateDeliveryError = 'მოთხოვნა ვერ გაიგზავნა. გთხოვთ, სცადოთ მოგვიანებით.';
+export const corporateSubmissionSchema = corporateInquirySchema.safeExtend(workspaceConsentFields);

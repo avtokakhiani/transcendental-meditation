@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { ContainerClient } from '@azure/storage-blob';
 import { PRIVACY_LOG_DAYS } from '@/lib/privacy-retention';
-import type { ErasureEntry } from './privacy-files';
+import { mergePrivacyEntry, type ErasureEntry } from './privacy-journal';
 import { azureBlobClient } from './azure-storage-client';
 
 export const AZURE_LEDGER = 'erasures/ledger-v1.json';
@@ -15,7 +15,8 @@ function validateEntry(value: unknown): asserts value is ErasureEntry {
     || !Number.isFinite(Date.parse(e.deletedAt))) throw new Error('Invalid erasure entry');
   if (e.externalEmailIds !== undefined && (!Array.isArray(e.externalEmailIds) || e.externalEmailIds.length > 8
     || !e.externalEmailIds.every(id => typeof id === 'string' && /^[\w-]{1,100}$/.test(id)))) throw new Error('Invalid erasure receipts');
-  if (Object.keys(e).some(k => !['scope', 'targetId', 'deletedAt', 'externalEmailIds'].includes(k))) throw new Error('Unexpected private journal fields');
+  if (e.kind !== undefined && e.kind !== 'withdrawal') throw new Error('Invalid privacy journal kind');
+  if (Object.keys(e).some(k => !['scope', 'targetId', 'deletedAt', 'externalEmailIds', 'kind'].includes(k))) throw new Error('Unexpected private journal fields');
 }
 function encode(storeId: string, generation: number, entries: Ledger['entries']): Ledger {
   return { version: 1, storeId, generation, entries, sha256: digest(entries) };
@@ -62,10 +63,9 @@ export function createAzurePrivacyStore(container: ContainerClient, storeId: str
       await mutate(entries => {
         const existing = entries[key(entry)];
         if (!existing) { entries[key(entry)] = { ...entry }; return true; }
-        const ids = [...new Set([...(existing.externalEmailIds ?? []), ...(entry.externalEmailIds ?? [])])];
-        if (ids.length > 8) throw new Error('Erasure receipt history requires operator review');
-        if (ids.length === (existing.externalEmailIds?.length ?? 0)) return false;
-        entries[key(entry)] = { ...existing, externalEmailIds: ids }; return true;
+        const merged = mergePrivacyEntry(existing, entry);
+        if (merged === existing) return false;
+        entries[key(entry)] = merged; return true;
       });
     },
     async prune(now = new Date()) {

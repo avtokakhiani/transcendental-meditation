@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { prisma } from '@/server/db';
 import { requirePrivacyAdministrator } from '@/server/auth';
-import { enforcePrivacyRetention, erasePrivateRecord } from '@/server/services/privacy';
+import { enforcePrivacyRetention, erasePrivateRecord, withdrawWorkspaceConsent } from '@/server/services/privacy';
 import { prunePrivacyFiles } from '@/server/privacy-files';
 import { twelveMonthsAfter, type PrivateRecordScope } from '@/lib/privacy-retention';
 import { corporateInquirySchema } from '@/lib/corporate-inquiry';
@@ -39,10 +39,14 @@ export async function searchPrivacyRecords(_previous: PrivacyActionState, data: 
 
 export async function changePrivacyRecord(_previous: PrivacyActionState, data: FormData): Promise<PrivacyActionState> {
   const actor = await requirePrivacyAdministrator();
-  const parsed = z.object({ id: z.uuid(), scope: z.enum(['registration', 'corporate']), operation: z.enum(['delete', 'restrict', 'unrestrict', 'hold', 'release_hold', 'mark_contact', 'update', 'export', 'notify']), confirmed: z.literal('yes') }).safeParse(Object.fromEntries(data));
+  const parsed = z.object({ id: z.uuid(), scope: z.enum(['registration', 'corporate']), operation: z.enum(['withdraw_consent', 'delete', 'restrict', 'unrestrict', 'hold', 'release_hold', 'mark_contact', 'update', 'export', 'notify']), confirmed: z.literal('yes') }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: 'დაადასტურე მოთხოვნისა და ვინაობის გადამოწმება.' };
   const { id, scope, operation } = parsed.data, now = new Date();
   try {
+    if (operation === 'withdraw_consent') {
+      await withdrawWorkspaceConsent(prisma, scope, id, { actorId: actor.id });
+      return { message: 'თანხმობა გამოხმობილია და Google-ის მეშვეობით შემდგომი გაგზავნა შეჩერებულია. შეასრულე გარე ასლების წაშლა და ჩანაწერის წაშლა არსებული წესით; კანონიერი შენახვის გამონაკლისი ცალკე გადაამოწმე.' };
+    }
     if (operation === 'delete') {
       await erasePrivateRecord(prisma, scope, id, { actorId: actor.id });
       return { message: 'აქტიური ჩანაწერი წაშლილია. გარე ასლების დავალებები შეამოწმე ქვემოთ; სარეზერვო ასლების ციკლი მაქსიმუმ 30 დღეა.', removed: true };
