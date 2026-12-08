@@ -488,3 +488,37 @@
     transition: none;
   }
 }
+
+@media (width < 64rem) {
+  .courseGrid { grid-template-columns: 1fr; margin-top: 2.95rem; }
+  .courseBlock, .courseBlock + .courseBlock {
+    container: course-stage / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem .5rem;
+    border-left: 0;
+    border-top: 1px solid var(--color-cream-300);
+    padding: 1.5rem 0;
+  }
+  .courseBlock:last-child { padding-bottom: 0; }
+  .courseBlock .label { grid-column: 2; grid-row: 1; padding: .4rem .5rem; gap: .3rem; white-space: nowrap; }
+  .courseBlock .label svg { flex-shrink: 0; }
+  .courseBlock .dayMarkers { grid-column: 1; grid-row: 1; margin: 0; }
+  .courseBlock h3, .courseBlock p { grid-column: 1 / -1; }
+  .courseBlock p { margin-top: 0; }
+  .dayMarkers span { width: 2rem; height: 2rem; flex-shrink: 0; }
+  .dayMarkers span + span { margin-left: .5rem; }
+  .dayMarkers span + span::before { width: .5rem; }
+}
+@container course-stage (width < 17rem) {
+  .courseBlock .label { grid-column: 1 / -1; grid-row: 2; justify-self: start; white-space: normal; }
+}
+@media (width < 24rem) {
+  .dayMarkers span { width: 1.75rem; height: 1.75rem; }
+}
+/* Allow enlarged text to reflow instead of forcing the normal-size single row. */
+@media (width < 20rem) {
+  .courseBlock { grid-template-columns: minmax(0, 1fr); }
+  .courseBlock .label { grid-column: 1; grid-row: 2; justify-self: start; white-space: normal; }
+}

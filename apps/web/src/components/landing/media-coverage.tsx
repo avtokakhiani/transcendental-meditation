@@ -15,7 +15,7 @@ const PUBLICATIONS = [
     logoWidth: 140,
     logoHeight: 38,
     description:
-      'Forbes-ის სტატია ტრანსცენდენტული მედიტაციის მზარდი პოპულარობის, მისი გავრცელებისა და დევიდ ლინჩის ფონდის საქმიანობის შესახებ.',
+      'ტრანსცენდენტული მედიტაციის მზარდი პოპულარობა, მისი გავრცელება და დევიდ ლინჩის ფონდის საქმიანობა.',
     href: 'https://www.forbes.com/sites/alicegwalton/2015/04/27/transcendental-meditation-makes-a-comeback-with-the-aim-of-giving-back/',
   },
   {
@@ -24,7 +24,7 @@ const PUBLICATIONS = [
     logoWidth: 130,
     logoHeight: 33,
     description:
-      'Axios-ის სტატია ტრანსცენდენტული მედიტაციის შესწავლის გამოცდილებისა და სტრესთან დაკავშირებული კვლევების შესახებ.',
+      'ტრანსცენდენტული მედიტაციის შესწავლის გამოცდილება და სტრესთან დაკავშირებული სამეცნიერო კვლევები.',
     href: 'https://www.axios.com/2022/04/21/transcendental-meditation-mental-health-wellness',
   },
   {
@@ -33,13 +33,15 @@ const PUBLICATIONS = [
     logoWidth: 190,
     logoHeight: 30,
     description:
-      'Cleveland Clinic-ის სამედიცინო მიმოხილვა ტრანსცენდენტული მედიტაციის ტექნიკის, სწავლების პროცესისა და მისი სარგებლის შესახებ.',
+      'ტრანსცენდენტული მედიტაციის ტექნიკის, მისი შესწავლის პროცესისა და ჯანმრთელობისთვის სარგებლის სამედიცინო მიმოხილვა.',
     href: 'https://my.clevelandclinic.org/health/treatments/22292-transcendental-meditation',
   },
 ] as const;
 
 export function MediaCoverage() {
   const viewport = useRef<HTMLUListElement>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
   const viewportId = useId();
   const [active, setActive] = useState(0);
   const measure = useCallback(() => {
@@ -75,7 +77,13 @@ export function MediaCoverage() {
         </h2>
         <div aria-hidden="true" className="mx-auto mt-3 h-0.5 w-12 bg-saffron-500" />
 
-        <ul ref={viewport} id={viewportId} className={`${styles.cards} mt-5 gap-4 lg:gap-6`} onScroll={measure} tabIndex={0} aria-label="მედიის ბარათები" onKeyDown={event => {
+        <ul ref={viewport} id={viewportId} className={`${styles.cards} mt-5 gap-4 lg:gap-6`} onScroll={measure} tabIndex={0} aria-label="მედიის ბარათები"
+          onPointerDown={event => { gesture.current = { x: event.clientX, y: event.clientY }; suppressClick.current = false; }}
+          onPointerMove={event => { const start = gesture.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) suppressClick.current = true; }}
+          onPointerUp={() => { gesture.current = null; }}
+          onPointerCancel={() => { gesture.current = null; suppressClick.current = true; }}
+          onClickCapture={event => { if (suppressClick.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
+          onKeyDown={event => {
           if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
           event.preventDefault();
           select(event.key === 'Home' ? 0 : event.key === 'End' ? PUBLICATIONS.length - 1 : Math.max(0, Math.min(PUBLICATIONS.length - 1, active + (event.key === 'ArrowRight' ? 1 : -1))));
@@ -108,7 +116,7 @@ export function MediaCoverage() {
                   className="mt-auto flex items-center gap-2 pt-4 text-sm text-plum-700 underline decoration-plum-300 underline-offset-4 group-hover:decoration-plum-700"
                 >
                   <span>
-                    სტატიის წაკითხვა <span aria-hidden="true">→</span>
+                    სტატიის წაკითხვა
                   </span>
                   <ExternalLink aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
                   <span className="sr-only">(იხსნება ახალ ჩანართში)</span>

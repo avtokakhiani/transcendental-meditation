@@ -3,11 +3,12 @@
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
 Latest documentation update: **8 December 2026**, Asia/Tbilisi. The latest deployed
-production checkpoint is the **8 December consolidated release** (build
-`mwK3zbF37g_gpA4H6MZTK`, based on `507aef2`): **public site and approved Workspace intake/delivery LIVE**,
+production checkpoint is the **8 December approved post-release UI/content release** (build
+`RwiIH5yQQU5D75-6ZvQGu`, source baseline `e02e459`): **public site and approved Workspace intake/delivery LIVE**,
 with final health **200**, a healthy worker and an empty delivery queue.
-This is the fully accepted production checkpoint; the previous baseline was
-**6 December 2026** (`507aef2`)
+This is the fully accepted production checkpoint; the preceding release was the
+**8 December consolidated release** (`e02e459`), following the original
+**6 December 2026** baseline (`507aef2`)
 at **https://www.learntm.ge**; apex HTTPS also serves the site. The final public
 promotion checkpoint below governs current status. Domain/TLS, public main-site
 ingress, public-domain indexing, live dependencies and final-domain owner-only
@@ -32,6 +33,142 @@ the [consolidated release plan](consolidated-release-20261207.md) for current st
 Public indexing has a separate control. Historical collection/editor checklists and earlier NO-GO
 snapshots below are not current blanket public-reading gates. Recovery evidence
 remains protected through its **30 December 2026** review.
+
+## Post-release UI/content production activation — 8 December 2026
+
+Owner-approved activation is complete at **2026-12-08T14:50:34.881Z**. This checkpoint
+supersedes the artifact-only/local-only holds recorded below.
+
+- Deployed the exact qualified ZIP without rebuilding: SHA-256
+  `884f4617b9434f675be9ab7565537075a25ed0c0bd40e0c5d5a8b26bf86e0ceb`;
+  build `RwiIH5yQQU5D75-6ZvQGu`; OneDeploy
+  `be25d561-a9ba-4f97-8455-7aa04c8247b9`.
+- All **13,817** installed files match the qualified manifest, including 2,794
+  optimized dependency files. The established checksum repair corrected **84**
+  retained Next files. The completed Azure CLI waiter was stopped only after
+  authoritative deployment success and integrity verification; no resubmission.
+- Published exactly the two approved article card-description revisions through
+  the existing version/conflict-protected publication service. No separate draft
+  existed. Content, metadata, publication dates, URLs and previous immutable
+  revisions are preserved. Both descriptions are visible on homepage/blog.
+- No new migrations, grants, test fixtures, test communications, infrastructure
+  changes or permanent configuration changes. Original app settings, worker and
+  delivery flags, web/auth configuration and identity are restored unchanged.
+  The established controlled restart refreshed the paused worker environment;
+  Azure completed warm-up and normal scheduling resumed without another deploy.
+- Essential health **200**, affected public pages **200**, private admin boundary,
+  invalid-form validation and a fresh normal worker execution passed. A single
+  390px deployed hero smoke check confirms approved padding, white/light text and
+  no overflow. Completed feature/responsive/integration verification is reused.
+- Health research card #5's approved accessibility fallback remains accepted.
+  No remaining release blocker. No additional feature work is started.
+
+Compatible rollback is the preceding consolidated ZIP
+`18fbfae1e5c0e2a637dacd011efe3532823abdfcb4133093081f3351e379dbf1`,
+using the existing cutover/recovery procedure without reversing migrations or
+replacing production data. The two editorial changes retain reversible history.
+Protected evidence and encrypted original settings are in
+`%LOCALAPPDATA%/learnTM/prelaunch/post-release-ui-20261208/activation/`:
+`deployment-status.json`, `manifest-repair.json`,
+`article-descriptions-published.json`, `public-acceptance.json`,
+`targeted-browser-acceptance.json`, `settings-restored.json`,
+`final-acceptance.json` and final `git-publication.json`.
+The deployed source/documentation are published on
+`reconcile/azure-sql-blob`; the exact final commit is recorded in that protected
+publication receipt (a commit cannot contain its own final hash).
+
+## Local post-release UI/content refinement cycle — 8 December 2026
+
+Owner-approved local refinements start from deployed commit
+`e02e459556ce02a6bf634e04660af7d1685910f6`. Homepage copy and responsive content,
+shared CTAs, research citation fitting, course stages, corporate page, article
+listing/related carousel and About spacing are implemented locally. FAQ,
+footer, internal hero sizing and production resources/data remain unchanged.
+The two approved database-managed article card descriptions use normal local
+editorial revisions; their exact later production procedure is recorded in
+`article-management-guide.md`. No schema migration is needed. The owner has now
+approved all local UI/content changes and **one isolated Linux production build
+and qualified deployment artifact**. Reuse completed verification. Stop when the
+artifact is ready: no production changes, deployment, commit or push are authorized.
+
+- Focused browser checks cover mobile 320/390px, tablet 768/820/1023px and
+  desktop 1440px as relevant. No horizontal page overflow was found. Homepage
+  media cards retain equal heights; latest-article counts and bottom links adapt
+  correctly. Course marker/format rows fit at 320px, and reflow at 200% text size.
+- Native media/related carousel swipes, ordinary vertical scrolling, accidental
+  link suppression, whole-card mouse/keyboard activation, visible focus, arrows
+  and pagination dots passed. Desktop geometry retains the existing arrangements
+  and typography, apart from approved copy/link changes. FAQ/footer are untouched.
+- All 34 research records, including Georgian titles, authors, official titles
+  and destinations, remain byte-identical. All checked cards fit the existing
+  shared heights **except Health #5 at 390px**: the title
+  **„კორონარული დაავადების მქონე პაციენტებში გულის შეტევის, ინსულტისა და სიკვდილის ერთობლივი რისკის 48%-ით შემცირება“**
+  requires approximately **251px instead of 232px**, even with one English line,
+  one author line and 8px minimum text gaps. Its existing intrinsic-size safety
+  fallback preserves readability. The owner explicitly accepted this exception;
+  no title was shortened, font/padding reduced or shared card heights increased.
+  Other checked widths (320/768/1023/1440px) fit. Enlarged text remains unclipped.
+- A temporary, locally published standard article verified shared CTA rendering
+  at mobile/tablet/desktop widths and automatic related-content selection with
+  current-article exclusion. Its record and all revisions were removed afterward;
+  no test media was uploaded. The two approved local description revisions remain.
+- Review evidence is outside the checkout at
+  `%LOCALAPPDATA%/learnTM/post-release-ui-20261208/`, including responsive metrics,
+  future-article cleanup, link/accessibility results and the Health #5 screenshot.
+  Final TypeScript checking and focused ESLint for all changed TS/TSX files passed.
+  At the local visual-verification checkpoint, no production build/artifact or
+  production mutation had been performed; the later artifact approval below
+  supersedes that local-only hold. No source commit/push has occurred. The local Next.js development server remains on
+  `http://localhost:31997` for owner review.
+
+### Approved post-release artifact preparation — 8 December 2026
+
+The final mobile hero composition includes the latest additional 12px downward
+adjustment, retains the approved description and original production white text
+styling, and preserves production height and unchanged tablet/desktop layouts.
+Focused local checks are retained under `%LOCALAPPDATA%/learnTM/hero-12px-review/`
+and the preceding hero review directories. No feature checks need repeating.
+
+Prepare the approved working tree based on `e02e459` using the existing allowlisted
+source freeze, qualified Linux base, frozen lockfile, build-time production origin/
+indexing settings and existing assembly/ZIP verification scripts. Preserve the
+candidate under `%LOCALAPPDATA%/learnTM/prelaunch/post-release-ui-20261208/`.
+The two exact `cardExcerpt` updates are a separate editorial payload, not runtime
+configuration or database migrations; apply only at the later authorized release
+through the existing versioned editor/publication mechanism, preserving any new
+unpublished drafts. Production remains unchanged throughout artifact preparation.
+
+### Qualified post-release artifact checkpoint
+
+Qualified at **2026-12-08T14:21:16.5067672Z**. Exactly **one** isolated Linux production
+build succeeded using the unchanged established recipe, qualified OS base, locked
+dependencies, production origin and indexing settings, and synthetic credentials.
+Compilation, integrated TypeScript, all 37 static pages, standalone dependency
+closure, offline Sharp/Prisma loading, private-file/content exclusions and ZIP
+CRC/per-entry hash checks passed. Completed feature verification was reused.
+
+- Artifact: `%LOCALAPPDATA%/learnTM/prelaunch/post-release-ui-20261208/web-release.zip`
+- ZIP SHA-256: `884f4617b9434f675be9ab7565537075a25ed0c0bd40e0c5d5a8b26bf86e0ceb`
+- ZIP size: **190102306 bytes**; build ID: `RwiIH5yQQU5D75-6ZvQGu`.
+- Source: `reconcile/azure-sql-blob`, baseline `e02e459556ce02a6bf634e04660af7d1685910f6`,
+  including the complete approved uncommitted UI/content changes.
+- Runtime manifest SHA-256: `f87933dda03e8e577cd7b022038fa0eed0eee7af67c58d2a18909c0b5c9b3bf3`.
+- Source freeze SHA-256: `ee7b62915e6b77d2427fa290600d3aa54fa556b8d5444e3bf0ba80536c7b73f4`.
+- New database migrations: **none**. Prepare the **two card-description editorial
+  revisions** from the adjacent `article-description-updates.json`, SHA-256
+  `9bfac19c033cd0840788f35525832d7b81fb26da667464c5c0413b3f3674ed16`. These are not carried in the runtime ZIP.
+  Their guarded existing-editor publication procedure is in
+  `article-management-guide.md`; no production record has been modified.
+- Health research card #5's existing intrinsic-height exception is owner-accepted
+  and is not a release blocker. No genuine artifact blocker remains.
+
+The ZIP, manifests and editorial payload are retained read-only. Detailed evidence
+is in `release-candidate.json`, `release-ready.json`, `reused-verification.json`
+and the existing build/package reports in that directory. Only this final status
+record was updated after qualification; application source and qualified bytes are
+unchanged. **Stop here:** no deployment, production pause/settings/data/migration
+change, commit or push. Reuse the exact qualified ZIP after separate activation
+approval; do not rebuild.
 
 ## Production activation — 8 December 2026
 

@@ -13,11 +13,14 @@ import {
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import styles from './related-articles-carousel.module.css';
+import { CarouselControls } from './landing/carousel-controls';
 
 export function RelatedArticlesCarousel({ children }: { children: ReactNode }) {
   const cards = Children.toArray(children);
   const viewport = useRef<HTMLDivElement>(null);
   const requestedIndex = useRef<number | null>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
   const viewportId = useId();
   const [navigation, setNavigation] = useState({
     first: 0,
@@ -117,7 +120,7 @@ export function RelatedArticlesCarousel({ children }: { children: ReactNode }) {
     <section
       aria-labelledby="related-articles-heading"
       aria-roledescription="კარუსელი"
-      className="bg-cream-100 py-12 sm:py-14 lg:py-16"
+      className={`${styles.section} bg-cream-100 py-12 sm:py-14 lg:py-16`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -127,7 +130,7 @@ export function RelatedArticlesCarousel({ children }: { children: ReactNode }) {
           >
             სხვა საინტერესო სტატიები
           </h2>
-          <div className="ml-auto flex shrink-0 items-center gap-4">
+          <div className={`${styles.headingNavigation} ml-auto flex shrink-0 items-center gap-4`}>
             {navigation.overflow ? (
               <div className="flex shrink-0 gap-2">
                 <button
@@ -169,15 +172,27 @@ export function RelatedArticlesCarousel({ children }: { children: ReactNode }) {
           role="group"
           aria-label="სტატიები — გამოიყენე ისრიანი ღილაკები გადასაადგილებლად"
           onScroll={measure}
-          onPointerDown={() => {
+          onPointerDown={event => {
+            gesture.current = { x: event.clientX, y: event.clientY };
+            suppressClick.current = false;
             requestedIndex.current = null;
           }}
+          onPointerMove={event => { const start = gesture.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) suppressClick.current = true; }}
+          onPointerUp={() => { gesture.current = null; }}
+          onPointerCancel={() => { gesture.current = null; suppressClick.current = true; }}
+          onClickCapture={event => { if (suppressClick.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
           onWheel={() => {
             requestedIndex.current = null;
           }}
           onKeyDown={onKeyDown}
         >
           {cards}
+        </div>
+        <div className={styles.bottomNavigation}>
+          {navigation.overflow && <CarouselControls active={navigation.first} labels={Array.from({ length: Math.max(1, cards.length - navigation.visible + 1) }, (_, index) => `სტატია ${index + 1}`)} select={index => move(index - (requestedIndex.current ?? navigation.first))} controls={viewportId} label="სტატიების ნავიგაცია" />}
+          <Link href="/blog" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-plum-300 px-6 py-2 text-[15px] text-plum-700 hover:text-plum-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700">
+            ყველა სტატია <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
         <p className="sr-only" aria-live="polite" aria-atomic="true">
           სტატიები {navigation.first + 1}–

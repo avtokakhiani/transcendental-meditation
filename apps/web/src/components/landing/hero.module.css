@@ -50,4 +50,15 @@
 @media (max-width: 539px) {
   .actions { flex-direction: column; align-items: stretch; }
 }
+@media (width < 40rem) {
+  /* Move the group 12px lower without changing the combined vertical padding. */
+  .content { padding-block: calc(15rem + 12px) calc(4rem - 12px); }
+  .description { margin-top: 1.25rem; }
+  .actions { margin-top: 1.5rem; }
+}
+@media (335px <= width < 375px), (474px <= width < 551px) {
+  /* The production description wraps onto one extra line at these widths.
+     Preserve that height below the group, rather than between its elements. */
+  .content { padding-bottom: calc(4rem + 1.9rem - 12px); }
+}
 @media (max-width: 399px) { .content { padding-inline: 1rem; } }

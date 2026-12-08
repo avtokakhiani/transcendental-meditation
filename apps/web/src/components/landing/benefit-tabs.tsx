@@ -11,7 +11,7 @@ import styles from './benefit-tabs.module.css';
 const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: ArtworkVariant; href?: Route; image?: string; imageAlt?: string; imageWidth?: number; imageHeight?: number }> = [
   {
     label: 'ნაკლები სტრესი',
-    text: 'TM-ის რეგულარული პრაქტიკა ხელს უწყობს სტრესის შემცირებას, ღრმა დასვენებასა და ყოველდღიურ ცხოვრებაში შინაგანი სიმშვიდის შენარჩუნებას.',
+    text: 'TM-ის რეგულარული პრაქტიკა ხელს უწყობს სტრესის შემცირებასა და შინაგანი სიმშვიდის შენარჩუნებას ყოველდღიურ ცხოვრებაში.',
     cta: 'გაიგე მეტი',
     art: 'mountains',
     href: '/blog/meditatsia-stresis-shesamtsireblad' as Route,
@@ -22,7 +22,7 @@ const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: Artwo
   },
   {
     label: 'გულის ჯანმრთელობა',
-    text: 'კვლევების თანახმად, ტრანსცენდენტული მედიტაციის პრაქტიკა ხელს უწყობს არტერიული წნევის შემცირებას და გულ-სისხლძარღვთა ჯანმრთელობის გაუმჯობესებას.',
+    text: 'TM-ის რეგულარული პრაქტიკა ხელს უწყობს არტერიული წნევის შემცირებასა და გულ-სისხლძარღვთა ჯანმრთელობის გაუმჯობესებას.',
     cta: 'გაიგე მეტი',
     art: 'heart',
     href: '/blog/gulis-janmrteloba-da-meditatsia' as Route,
@@ -33,7 +33,7 @@ const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: Artwo
   },
   {
     label: 'უკეთესი ძილი',
-    text: 'TM-ის რეგულარული პრაქტიკა ხელს უწყობს სტრესის შემცირებას, ძილის ხარისხის გაუმჯობესებასა და სრულფასოვან დასვენებას.',
+    text: 'TM-ის რეგულარული პრაქტიკა ხელს უწყობს ძილის ხარისხის გაუმჯობესებასა და სრულფასოვან დასვენებას.',
     cta: 'გაიგე მეტი',
     art: 'moon',
     href: '/blog/meditatsia-uketesi-dzilistvis' as Route,
@@ -44,7 +44,7 @@ const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: Artwo
   },
   {
     label: 'უკეთესი ურთიერთობები',
-    text: 'სტრესის შემცირება და შინაგანი სიმშვიდის განვითარება ხელს უწყობს უკეთეს კომუნიკაციას, ურთიერთგაგებასა და ჰარმონიულ ურთიერთობებს.',
+    text: 'შინაგანი სიმშვიდე და სტრესის შემცირება ხელს უწყობს უკეთეს კომუნიკაციას, ურთიერთგაგებასა და ჰარმონიულ ურთიერთობებს.',
     cta: 'გაიგე მეტი',
     art: 'circles',
     href: '/relationships',
@@ -52,7 +52,7 @@ const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: Artwo
   },
   {
     label: 'გონებრივი სიცხადე',
-    text: 'ტრანსცენდენტული მედიტაციის პრაქტიკა ხელს უწყობს ყურადღების, გონებრივი სიცხადისა და შემოქმედებითი უნარების განვითარებას.',
+    text: 'TM-ის რეგულარული პრაქტიკა ხელს უწყობს ყურადღების გაუმჯობესებას, გონებრივ სიცხადესა და შემოქმედებითი უნარების განვითარებას.',
     cta: 'გაიგე მეტი',
     art: 'horizon',
     href: '/brain-function',

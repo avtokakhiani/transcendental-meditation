@@ -9,6 +9,7 @@
 .prose a, .caption a, .references a { text-decoration: underline; text-underline-offset: .2em; }
 .references { max-width: 800px; margin: 3rem auto; padding-inline: 1.5rem; overflow-wrap: anywhere; }
 @media (width < 64rem) {
+  .standard > .references { margin-bottom: 32px; }
   .prose > .figure {
     margin-block: 32px;
   }

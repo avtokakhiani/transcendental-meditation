@@ -113,7 +113,6 @@ export function ResearchCarousel({ research = RESEARCH, idPrefix = 'stress' }: R
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       for (const card of cards) {
         card.style.setProperty('--source-lines', '1');
-        card.style.setProperty('--citation-gap', '.25rem');
       }
       const layouts = cards.map(card => {
         const title = card.querySelector<HTMLElement>(`.${styles.title}`)!;
@@ -128,13 +127,13 @@ export function ResearchCarousel({ research = RESEARCH, idPrefix = 'stress' }: R
         const available = height - parseFloat(cardStyle.paddingTop) - parseFloat(cardStyle.paddingBottom)
           - title.getBoundingClientRect().height - authors.getBoundingClientRect().height - indicator.getBoundingClientRect().height;
         const lineHeight = parseFloat(sourceStyle.lineHeight);
-        const preferredGap = rem * .5;
-        const gap = Math.min(preferredGap, Math.max(0, available - lineHeight));
-        const lines = Math.max(1, Math.min(Number(sourceStyle.getPropertyValue('--source-limit')), Math.floor((available - gap) / lineHeight)));
-        return { card, gap, lines };
+        // Reserve all three minimum gaps: title/authors, authors/source and
+        // source/indicator. The two outer group gaps share any surplus equally.
+        const gaps = parseFloat(cardStyle.rowGap) * 2 + parseFloat(getComputedStyle(authors.parentElement!).rowGap);
+        const lines = Math.max(1, Math.min(2, Math.floor((available - gaps) / lineHeight)));
+        return { card, lines };
       });
-      for (const { card, gap, lines } of layouts) {
-        card.style.setProperty('--citation-gap', `${gap}px`);
+      for (const { card, lines } of layouts) {
         card.style.setProperty('--source-lines', String(lines));
       }
     };

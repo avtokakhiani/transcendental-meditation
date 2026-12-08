@@ -24,3 +24,13 @@
   background-position: center;
   background-repeat: no-repeat;
 }
+.light { --closing-padding: 5.09375rem; }
+@media (min-width: 40rem) { .light { --closing-padding: 5.60546875rem; } }
+@media (width < 64rem) {
+  .light { padding-block: calc(var(--closing-padding) * .65); }
+  .light > div { padding-block: 0; }
+  .light h2 { margin-top: .875rem; min-height: 0; }
+  .light p { margin-top: 1rem; min-height: 0; }
+  .light p + div { margin-top: 1.25rem; }
+  .light .withoutSymbol > h2 { margin-top: 0; }
+}

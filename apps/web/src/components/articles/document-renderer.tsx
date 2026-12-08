@@ -4,7 +4,7 @@ import { articleDocumentSchema, type ArticleDocument } from '@/lib/articles/docu
 import { visualAssets } from '@/lib/articles/visual-assets';
 import { assetUrl } from '@/server/services/article-revisions';
 import { RichContent } from '../rich-content';
-import { ArticleContent, ArticleText, articleProseClassName } from '../article-layout';
+import { ArticleContent, ArticleCta, ArticleText, articleProseClassName } from '../article-layout';
 import { InteractiveVisual } from './interactive-visual';
 import styles from './document-renderer.module.css';
 import { PreservedSection, PreservedVisual } from './presets';
@@ -53,7 +53,7 @@ export function RevisionArticle({ revision }: { revision: PostRevision }) {
   }
   const crop = ['top', 'bottom'].includes(presentation.coverCrop) ? presentation.coverCrop : 'center';
   const standardHero = revision.layoutKey === 'standard-v1' && Boolean(revision.coverImageUrl);
-  return <article data-article-revision={revision.id} className={revision.layoutKey === 'legacy-v1' ? 'mx-auto max-w-4xl px-6' : ''}>
+  return <article data-article-revision={revision.id} className={revision.layoutKey === 'legacy-v1' ? 'mx-auto max-w-4xl px-6' : revision.layoutKey === 'standard-v1' ? styles.standard : ''}>
     {standardHero ? <ArticleHero image={revision.coverImageUrl!} alt={revision.coverImageAlt ?? ''}
       title={revision.displayHeading ?? revision.title} byline={[revision.editorialByline, revision.category].filter(Boolean).join(' · ')}
       crop={crop} overlay={presentation.heroOverlay} /> : <>
@@ -61,5 +61,6 @@ export function RevisionArticle({ revision }: { revision: PostRevision }) {
     {revision.coverImageUrl ? <div className="mx-auto mt-10 max-w-5xl px-6"><img src={revision.coverImageUrl} alt={revision.coverImageAlt ?? ''} className="aspect-[16/9] w-full rounded-3xl object-cover" style={{ objectPosition: crop }} /></div> : null}
     </>}
     {revision.document ? <StructuredDocument document={JSON.parse(revision.document)} /> : <ArticleContent><ArticleText><RichContent content={revision.content} format={revision.contentFormat} className={articleProseClassName} /></ArticleText></ArticleContent>}
+    {revision.layoutKey === 'standard-v1' ? <ArticleCta /> : null}
   </article>;
 }

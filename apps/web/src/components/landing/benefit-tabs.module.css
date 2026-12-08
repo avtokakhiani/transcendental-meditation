@@ -5,6 +5,13 @@
 .image { grid-row: 2; }
 .navigation { grid-row: 3; margin-bottom: 1.25rem; }
 .copy { grid-row: 4; }
+@media (width < 48rem) {
+  .copy > :is(a, button) { justify-self: center; }
+}
+@media (width < 40rem) {
+  .image { aspect-ratio: 100 / 78; }
+  .copy > p { font-size: 1.125rem; }
+}
 @media (min-width: 48rem) {
   .panels { grid-template-rows: auto 1fr auto; }
   .panel { grid-area: 1 / 1 / 4 / 2; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }

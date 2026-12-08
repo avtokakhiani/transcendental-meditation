@@ -1,7 +1,7 @@
 import { tmCenterLocation } from '@/content/location';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
-import { MapPin, Phone } from 'lucide-react';
+import { ExternalLink, MapPin, Phone } from 'lucide-react';
 import { LogoMark } from '@/components/site/logo';
 import benefitHero from '@/components/site/benefit-hero.module.css';
 import introduction from '../blog/[slug]/what-is-tm-intro.module.css';
@@ -109,7 +109,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               className={styles.locationLink}
             >
-              Google Maps-ზე ნახვა
+              Google Maps-ზე ნახვა <ExternalLink aria-hidden="true" size={15} className={styles.mapsIcon} />
             </a>
           </div>
           <div className={styles.locationMapFrame}>

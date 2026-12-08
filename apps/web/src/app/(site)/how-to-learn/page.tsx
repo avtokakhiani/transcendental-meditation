@@ -101,7 +101,7 @@ export default function HowToLearnPage() {
       <section aria-labelledby="learn-course-heading" className={`${styles.section} ${styles.course}`}>
         <div className={styles.container}>
           <h2 id="learn-course-heading" className={styles.sectionHeading}>როგორ მიმდინარეობს სწავლება?</h2>
-          <p className={styles.introduction}>ტრანსცენდენტული მედიტაციის სწავლება ოთხდღიან კურსს მოიცავს. პირველი შეხვედრა ინდივიდუალურად, პირისპირ მიმდინარეობს, ხოლო მომდევნო სამი შეხვედრა შესაძლებელია როგორც პირისპირ, ისე ონლაინ.</p>
+          <p className={styles.introduction}>ტრანსცენდენტული მედიტაციის შესწავლა ოთხდღიანი კურსის ფარგლებში მიმდინარეობს. პირველი შეხვედრა ინდივიდუალურად, პირისპირ მიმდინარეობს, ხოლო მომდევნო სამი შეხვედრა შესაძლებელია როგორც პირისპირ, ისე ონლაინ.</p>
           <div className={styles.courseGrid}>
             <div className={styles.courseBlock}>
               <span className={styles.label}><UserRound aria-hidden="true" size={17} />პირისპირ</span>

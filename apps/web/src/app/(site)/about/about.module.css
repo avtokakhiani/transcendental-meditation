@@ -178,6 +178,16 @@
   text-decoration: underline;
   text-underline-offset: 0.3rem;
 }
+.mapsIcon { display: inline; vertical-align: middle; margin-left: .3rem; }
+
+@media (width < 64rem) {
+  .teachersGrid { margin-top: 3.325rem; row-gap: 2.4rem; }
+  .teacherDetails { margin-top: 1.0625rem; }
+  .locationAddress { margin-top: 1.5rem; }
+  .locationPhone { margin-top: 1.0625rem; }
+  .locationLink { margin-top: 1.2rem; }
+  .locationLayout { gap: 2rem; }
+}
 
 .locationPhone:hover {
   text-decoration: underline;

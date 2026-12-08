@@ -25,7 +25,7 @@
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0;
+  gap: .5rem;
   min-width: 0;
   /* Shared heights are based on the complete collection, never the current page/slide.
      Intrinsic minimums keep enlarged text readable without clipping. */
@@ -41,10 +41,10 @@
   cursor: pointer;
 }
 .title { flex-shrink: 0; color: var(--color-plum-700); font-size: 1rem; font-weight: 400; line-height: 1.55; }
-.citation { display: grid; flex-shrink: 0; gap: var(--citation-gap, .25rem); }
-.authors { flex-shrink: 0; color: var(--color-plum-700); font-size: .8125rem; font-weight: 500; line-height: 1.6; }
+.citation { display: grid; min-width: 0; flex-shrink: 0; gap: .5rem; }
+.authors { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; color: var(--color-plum-700); font-size: .8125rem; font-weight: 500; line-height: 1.6; }
 .source { --source-limit: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--source-lines, 1); line-clamp: var(--source-lines, 1); overflow: hidden; color: var(--color-plum-500); font-size: .8125rem; line-height: 1.65; }
-.indicator { display: flex; align-items: center; gap: .4rem; color: var(--color-plum-700); font-size: .8125rem; line-height: 1.6; text-decoration: underline; text-underline-offset: 3px; }
+.indicator { display: flex; flex-shrink: 0; align-items: center; gap: .4rem; white-space: nowrap; color: var(--color-plum-700); font-size: .8125rem; line-height: 1.6; text-decoration: underline; text-underline-offset: 3px; }
 .indicator svg { flex: none; }
 .card:hover .indicator { color: var(--color-plum-800); }
 .control { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-plum-300); border-radius: 50%; color: var(--color-plum-500); background: transparent; }
@@ -64,7 +64,6 @@
   .section { padding: 4rem 1.5rem; }
   .heading { font-size: 1.75rem; }
   .viewport { --visible-cards: 2; }
-  .source { --source-limit: 3; }
   .card { --card-height: 16rem; }
   @container (max-width: 20.5rem) { .card { --card-height: 17.5rem; } }
 }

@@ -24,6 +24,31 @@
 
 ## სათაურები, აღწერები და SEO
 
+### Approved post-release description updates — 8 December 2026
+
+The following **card description** (`cardExcerpt`) updates were published locally and, after owner approval, in
+production on 8 December 2026 through `loadArticleEditor` / `changeArticle(intent: 'publish')`.
+The existing content, layouts, article excerpts, SEO fields, URLs and publication
+dates are preserved; previous revisions remain available. Homepage, listing and
+related cards all read this same published revision field.
+
+| Article slug | Approved card description |
+| --- | --- |
+| `meditatsia-uketesi-dzilistvis` | როგორ უწყობს ხელს მედიტაცია სტრესის შემცირებას, ჩაძინების გამარტივებასა და ძილის ხარისხის გაუმჯობესებას. |
+| `gulis-janmrteloba-da-meditatsia` | როგორ უწყობს ხელს ტრანსცენდენტული მედიტაცია არტერიული წნევის შემცირებასა და გულის ჯანმრთელობის გაუმჯობესებას. |
+
+Production publication used a fresh read of both exact existing slugs, with no
+separate unpublished draft or legacy divergence. Only **ბარათის აღწერა** changed;
+normal version/conflict checks and old immutable revisions were retained. New
+published revision IDs are `39bd32f6-3c62-498e-a24a-272df2407edb` (sleep) and
+`51670eff-069b-4a83-b2bf-96946843aa5a` (heart), both version 2. The deployed
+homepage and blog render both approved descriptions. No migration, reseed,
+publication-date change or direct legacy-column update was used.
+
+New standard articles also inherit the shared introductory-meeting article CTA
+from the public revision renderer; related published articles continue to use the
+existing selection logic, excluding the current article.
+
 | ველი | დანიშნულება და ცარიელი ველის მნიშვნელობა |
 | --- | --- |
 | მთავარი სათაური | სტატიის ძირითადი სახელწოდება და სათაურების ნაგულისხმევი მნიშვნელობა |

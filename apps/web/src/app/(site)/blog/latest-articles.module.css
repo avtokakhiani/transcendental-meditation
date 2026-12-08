@@ -161,6 +161,9 @@
 .error { margin-top: 16px; font-size: 14px; line-height: 1.6; color: var(--color-plum-700); }
 
 @media (max-width: 1023px) {
+  .title { font-size: clamp(18.7px, 1.925vw, 23.65px); }
+  .description { margin-block: 12px 16px; }
+  .author { margin-bottom: 5px; }
   .section { padding-top: 32px; }
   .item:first-child .row { padding-top: 0; }
   .description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
@@ -188,12 +191,12 @@
   }
 
   .title {
-    font-size: 15px;
+    font-size: 16.5px;
   }
 
   .description {
     font-size: 14px;
-    margin-block: 12px 18px;
+    margin-block: 10px 14.4px;
   }
 
   .thumbnail .placeholder span {
