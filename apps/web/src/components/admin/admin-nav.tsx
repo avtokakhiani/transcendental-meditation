@@ -25,23 +25,25 @@ export function AdminNav() {
           <Link
             key={href}
             href={href}
+            aria-label={label}
             aria-current={active ? 'page' : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+            className={`flex items-center gap-2 rounded-xl px-2 py-2 text-xs transition sm:gap-3 sm:px-3 sm:py-2.5 sm:text-sm ${
               active ? 'bg-plum-800 text-cream-100' : 'text-plum-600 hover:bg-cream-200 hover:text-plum-900'
             }`}
           >
             <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-            <span className="hidden sm:inline">{label}</span>
+            <span>{label}</span>
           </Link>
         );
       })}
       <Link
         href="/"
         target="_blank"
-        className="ml-auto flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-plum-500 transition hover:bg-cream-200 lg:ml-0 lg:mt-4"
+        aria-label="საიტის ნახვა"
+        className="ml-auto flex items-center gap-2 rounded-xl px-2 py-2 text-xs text-plum-500 transition hover:bg-cream-200 sm:gap-3 sm:px-3 sm:py-2.5 sm:text-sm lg:ml-0 lg:mt-4"
       >
         <ExternalLink aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        <span className="hidden sm:inline">საიტის ნახვა</span>
+        <span>საიტის ნახვა</span>
       </Link>
     </nav>
   );

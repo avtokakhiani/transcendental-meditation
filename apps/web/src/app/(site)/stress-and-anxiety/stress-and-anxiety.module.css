@@ -97,6 +97,17 @@
   color: var(--color-plum-400);
 }
 
+@media (width < 64rem) {
+  .researchHeading,
+  .researchDescription {
+    text-align: left;
+  }
+
+  .researchHeading {
+    margin-inline: 0;
+  }
+}
+
 @media (min-width: 40rem) {
   .research {
     padding: 4rem 1.5rem;

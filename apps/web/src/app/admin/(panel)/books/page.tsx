@@ -37,6 +37,7 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] text-plum-900">{book.title}</p>
                     <p className="truncate text-xs text-plum-400">/books/{book.slug} · {book.pageCount} გვერდი</p>
+                    {book.hasDraftChanges ? <p className="mt-1 text-xs text-plum-500">არის გამოუქვეყნებელი ცვლილებები</p> : null}
                   </div>
                   <StatusBadge status={book.status} />
                   <span className="w-36 text-xs text-plum-400 sm:text-right">განახლდა {formatDateKa(book.updatedAt)}</span>

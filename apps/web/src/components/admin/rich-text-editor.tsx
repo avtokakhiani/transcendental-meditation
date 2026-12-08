@@ -18,6 +18,7 @@ import { buildSlashItems, filterSlashItems } from './editor/slash-items';
 import { SlashMenu, type SlashMenuState } from './editor/slash-menu';
 import { EditorToolbar } from './editor/toolbar';
 import { uploadImage } from './upload-image';
+import type { MediaOption } from './article-document-editor';
 
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 
@@ -37,6 +38,8 @@ export function RichTextEditor({
   minHeight = '28rem',
   onChange,
   submitContent = true,
+  media,
+  imageCaptions = false,
 }: {
   name: string;
   defaultValue?: string;
@@ -44,6 +47,8 @@ export function RichTextEditor({
   minHeight?: string;
   onChange?: (value: { content: string; format: 'html' | 'markdown' }) => void;
   submitContent?: boolean;
+  media?: MediaOption[];
+  imageCaptions?: boolean;
 }) {
   // Submitted untouched until the first edit, so opening and saving never rewrites old content.
   const [value, setValue] = useState({ content: defaultValue, format: defaultFormat === 'html' ? 'html' : 'markdown' });
@@ -172,7 +177,7 @@ export function RichTextEditor({
       <input type="hidden" name={`${name}Format`} value={value.format} /></> : null}
 
       <div className="sticky top-0 z-20 rounded-t-2xl border-b border-cream-300 bg-cream-50/95 px-2 py-1.5 backdrop-blur">
-        {editor === null ? <div className="h-8" /> : <EditorToolbar editor={editor} uploading={uploading} onPickImage={pickImage} />}
+        {editor === null ? <div className="h-8" /> : <EditorToolbar editor={editor} uploading={uploading} onPickImage={pickImage} media={media} />}
       </div>
       <input
         ref={fileInput}
@@ -196,7 +201,7 @@ export function RichTextEditor({
       ) : (
         <>
           <EditorContent editor={editor} />
-          <ImageBubbleMenu editor={editor} />
+          <ImageBubbleMenu editor={editor} captions={imageCaptions} />
           <TableBubbleMenu editor={editor} />
         </>
       )}

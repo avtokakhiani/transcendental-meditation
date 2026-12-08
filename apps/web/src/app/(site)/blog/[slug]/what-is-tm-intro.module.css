@@ -63,6 +63,12 @@
   white-space: nowrap;
 }
 
+@media (width < 64rem) {
+  .continuationCopy {
+    text-align: left;
+  }
+}
+
 @media (min-width: 64rem) {
   .heading {
     transform: translateY(-40px);

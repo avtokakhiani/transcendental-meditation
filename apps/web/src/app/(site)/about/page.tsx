@@ -1,3 +1,4 @@
+import { tmCenterLocation } from '@/content/location';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
 import { MapPin, Phone } from 'lucide-react';
@@ -97,13 +98,13 @@ export default function AboutPage() {
           <div className={styles.locationCopy}>
             <h2 id="location-heading" className="text-2xl font-normal leading-snug sm:text-3xl">სად გვიპოვით?</h2>
             <address className={styles.locationAddress}>
-              <p className={styles.locationCity}>თბილისი, ვერა</p>
-              <p>სოფიკო ჭიაურელის ქ. 16</p>
-              <p className={styles.locationDetail}>მეორე სადარბაზო</p>
+              <p className={styles.locationCity}>{tmCenterLocation.city}</p>
+              <p>{tmCenterLocation.street}</p>
+              <p className={styles.locationDetail}>{tmCenterLocation.entrance}</p>
               <a href="tel:+995511308939" className={styles.locationPhone}>+995 511 30 89 39</a>
             </address>
             <a
-              href="https://maps.app.goo.gl/W1US48i64FUsu7ps8"
+              href={tmCenterLocation.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.locationLink}
@@ -113,8 +114,8 @@ export default function AboutPage() {
           </div>
           <div className={styles.locationMapFrame}>
             <iframe
-              title="თბილისი, სოფიკო ჭიაურელის ქ. 16 — Google Maps"
-              src="https://www.google.com/maps?q=41.7101393,44.7803032&z=17&output=embed"
+              title={tmCenterLocation.mapTitle}
+              src={tmCenterLocation.embedUrl}
               className={styles.locationMap}
               loading="eager"
               allowFullScreen

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { workspaceConsentFields } from './workspace-consent';
+import { meetingMapsUrlSchema } from './meeting-location';
 
 export const registrationSchema = z.object({
   meetingId: z.uuid(),
@@ -10,14 +10,14 @@ export const registrationSchema = z.object({
     .refine(value => value.replace(/\D/g, '').length >= 7 && value.replace(/\D/g, '').length <= 15, 'შეიყვანე სწორი ტელეფონის ნომერი.'),
   website: z.string().max(0).optional(),
 });
-export const registrationSubmissionSchema = registrationSchema.extend(workspaceConsentFields);
+export const registrationSubmissionSchema = registrationSchema;
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;
 export const meetingConfirmationSchema = z.object({
   format: z.enum(['online', 'in_person']), startsAt: z.iso.datetime(),
   meetUrl: z.string().regex(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/).nullable(),
   address: z.string().nullable(),
-  mapsUrl: z.union([z.literal(''), z.string().startsWith('https://www.google.com/maps/search/?')]),
+  mapsUrl: meetingMapsUrlSchema,
   calendarUrl: z.string().startsWith('https://calendar.google.com/calendar/render?'),
 });
 export type MeetingConfirmation = z.infer<typeof meetingConfirmationSchema>;

@@ -196,6 +196,7 @@ button:disabled {
 
 /* Images. Public HTML is a bare <img data-align>; the editor wraps it in .rich-image. */
 .rich-content img[data-align],
+.rich-content figure[data-rich-image],
 .rich-content .rich-image {
   display: block;
   max-width: 100%;
@@ -205,25 +206,43 @@ button:disabled {
   width: 100%;
   margin: 0;
 }
+.rich-content figure[data-rich-image] > img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.rich-content figure[data-rich-image] > figcaption,
+.rich-content .rich-image > figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-plum-500);
+  font-size: 0.875em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 .rich-content img[data-align='center'],
+.rich-content figure[data-rich-image][data-align='center'],
 .rich-content .rich-image[data-align='center'] {
   margin-inline: auto;
 }
 .rich-content img[data-align='left'],
+.rich-content figure[data-rich-image][data-align='left'],
 .rich-content .rich-image[data-align='left'] {
   margin-right: auto;
 }
 .rich-content img[data-align='right'],
+.rich-content figure[data-rich-image][data-align='right'],
 .rich-content .rich-image[data-align='right'] {
   margin-left: auto;
 }
 .rich-content img[data-align='wrap-left'],
+.rich-content figure[data-rich-image][data-align='wrap-left'],
 .rich-content .rich-image[data-align='wrap-left'] {
   float: left;
   width: 40%;
   margin: 0.35em 1.75em 1em 0;
 }
 .rich-content img[data-align='wrap-right'],
+.rich-content figure[data-rich-image][data-align='wrap-right'],
 .rich-content .rich-image[data-align='wrap-right'] {
   float: right;
   width: 40%;
@@ -239,7 +258,8 @@ button:disabled {
   outline-offset: 2px;
 }
 @media (max-width: 639px) {
-  .rich-content img[data-align^='wrap'] {
+  .rich-content img[data-align^='wrap'],
+  .rich-content figure[data-rich-image][data-align^='wrap'] {
     float: none;
     width: 100% !important;
     margin: 1.5em 0;

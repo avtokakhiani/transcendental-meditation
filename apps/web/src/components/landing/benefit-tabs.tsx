@@ -1,10 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { Route } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Artwork, type ArtworkVariant } from '@/components/site/artwork';
+import { CarouselControls } from './carousel-controls';
+import styles from './benefit-tabs.module.css';
 
 const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: ArtworkVariant; href?: Route; image?: string; imageAlt?: string; imageWidth?: number; imageHeight?: number }> = [
   {
@@ -64,10 +66,10 @@ const TABS: ReadonlyArray<{ label: string; text: string; cta: string; art: Artwo
 export function BenefitTabs() {
   const [active, setActive] = useState(0);
   const baseId = useId();
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   function selectTab(index: number) {
     setActive(index);
-    document.getElementById(`${baseId}-tab-${index}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
 
   return (
@@ -76,7 +78,7 @@ export function BenefitTabs() {
         <div
           role="tablist"
           aria-label="რატომ TM"
-          className="flex justify-between gap-6 overflow-x-auto px-1 pt-1 pb-1 [scrollbar-width:thin] [scrollbar-color:var(--color-plum-300)_transparent] lg:gap-8"
+          className={`${styles.tabs} justify-between gap-8 px-1 pt-1 pb-1`}
           onKeyDown={(event) => {
             let next: number;
             switch (event.key) {
@@ -111,19 +113,30 @@ export function BenefitTabs() {
         </div>
 
         {/* Overlapping panels reserve the tallest panel's space without animating layout. */}
-        <div className="mt-6 grid grid-rows-[auto_auto] gap-y-8 sm:mt-7 md:grid-rows-1 md:gap-y-0 lg:mt-8">
+        <div id={`${baseId}-panels`} className={styles.panels} onTouchStart={event => {
+          const touch = event.touches[0];
+          touchStart.current = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+        }} onTouchCancel={() => { touchStart.current = null; }} onTouchEnd={event => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          const end = event.changedTouches[0];
+          if (!start || !end || event.touches.length || matchMedia('(min-width: 68.75rem)').matches) return;
+          const x = end.clientX - start.x, y = end.clientY - start.y;
+          if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) selectTab((active + (x < 0 ? 1 : TABS.length - 1)) % TABS.length);
+        }}>
           {TABS.map((tab, index) => (
             <div
               key={tab.label}
               id={`${baseId}-panel-${index}`}
               role="tabpanel"
-              aria-labelledby={`${baseId}-tab-${index}`}
+              aria-label={tab.label}
               aria-hidden={index !== active}
               inert={index !== active}
               tabIndex={index === active ? 0 : -1}
-              className={`col-start-1 row-[1/span_2] grid min-w-0 grid-rows-subgrid items-center gap-8 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700 md:row-[1/span_1] md:grid-cols-2 md:grid-rows-1 md:gap-10 lg:gap-16 ${index === active ? 'visible' : 'invisible'}`}
+              className={`${styles.panel} rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700 ${index === active ? 'visible' : 'invisible'}`}
             >
-              <div className="grid min-w-0 content-center gap-6 lg:gap-8">
+              <h2 className={`${styles.title} text-xl leading-relaxed font-normal text-plum-800 sm:text-2xl`}>{tab.label}</h2>
+              <div className={`${styles.copy} grid min-w-0 content-center gap-6 lg:gap-8`}>
                 <p className="max-w-[28rem] text-xl leading-[1.5] font-light text-plum-800 sm:text-[22px] lg:text-2xl lg:leading-[1.5]">{tab.text}</p>
                 {tab.href ? (
                   <Link
@@ -143,7 +156,7 @@ export function BenefitTabs() {
                 )}
               </div>
 
-              <div className="aspect-[100/89] w-full min-w-0 overflow-hidden rounded-2xl [&>img]:size-full [&>img]:object-cover [&>img]:object-center">
+              <div className={`${styles.image} aspect-[100/89] w-full min-w-0 overflow-hidden rounded-2xl [&>img]:size-full [&>img]:object-cover [&>img]:object-center`}>
                 {tab.image ? (
                   <Image
                     src={tab.image}
@@ -159,6 +172,7 @@ export function BenefitTabs() {
                   <Artwork variant={tab.art} label={tab.label} className="size-full" />
                 )}
               </div>
+              <div className={styles.navigation}><CarouselControls active={active} labels={TABS.map(item => item.label)} select={selectTab} controls={`${baseId}-panels`} label="სარგებლის ნავიგაცია" loop /></div>
             </div>
           ))}
         </div>

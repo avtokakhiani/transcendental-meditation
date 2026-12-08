@@ -207,6 +207,14 @@
   box-shadow: 0 0 28px 5px rgb(219 168 40 / 0.35);
 }
 
+@media (width < 64rem) {
+  .featureIntro p,
+  .featureHeading,
+  .featureDescription {
+    text-align: left;
+  }
+}
+
 @media (min-width: 40rem) {
   .nextStep {
     padding: 4rem 1.5rem;

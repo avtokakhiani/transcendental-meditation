@@ -31,6 +31,7 @@ export async function prepareMeetingCalendar(db: PrismaClient, google: Workspace
     if (event?.status === 'cancelled') throw new Error('Organizer event was deleted; operator reconciliation required');
     const body = { summary: 'learnTM.ge', start: { dateTime: meeting.startsAt.toISOString(), timeZone: MEETING_ZONE },
       end: { dateTime: meeting.endsAt.toISOString(), timeZone: MEETING_ZONE }, location: meeting.format === 'in_person' ? meeting.location : undefined,
+      ...(meeting.format === 'in_person' ? { description: meeting.mapsUrl || '' } : {}),
       visibility: 'private', guestsCanInviteOthers: false, guestsCanSeeOtherGuests: false,
       reminders: { useDefault: false, overrides: [] }, extendedProperties: { private: { learntmMeeting: id } },
       ...(meeting.format === 'online' ? { conferenceData: { createRequest: { requestId: `meet-${id}`, conferenceSolutionKey: { type: 'hangoutsMeet' } } } } : {}),
@@ -43,12 +44,13 @@ export async function prepareMeetingCalendar(db: PrismaClient, google: Workspace
     }
     const start = event.start as { dateTime?: string }, end = event.end as { dateTime?: string };
     if (Date.parse(start?.dateTime || '') !== meeting.startsAt.getTime() || Date.parse(end?.dateTime || '') !== meeting.endsAt.getTime()
-      || meeting.format === 'in_person' && (event.location !== meeting.location || Boolean(event.conferenceData))
+      || meeting.format === 'in_person' && (event.location !== meeting.location || Boolean(event.conferenceData) || (event.description || '') !== (meeting.mapsUrl || ''))
       || meeting.format === 'online' && event.location) {
       const count = await tx.meetingRegistration.count({ where: { meetingId: id } });
       if (count) throw new Error('Registered meeting changed; operator reconciliation required');
       await google.request(`${url}?conferenceDataVersion=1&sendUpdates=none`, 'PATCH', {
         ...body, location: meeting.format === 'online' ? '' : meeting.location,
+        ...(meeting.format === 'online' && event.location ? { description: '' } : {}),
         ...(meeting.format === 'in_person' ? { conferenceData: null } : {}),
       }, { 'If-Match': String(event.etag) });
       await tx.introductoryMeeting.update({ where: { id }, data: { calendarState: 'pending', calendarEventId: eventId } });

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { inputClass, labelClass } from './ui';
 
 /** Slug follows the title until the editor types into it, so renaming a published item never breaks its link. */
-export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix }: { defaultTitle?: string; defaultSlug?: string; urlPrefix: string }) {
+export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix, onTitleChange }: { defaultTitle?: string; defaultSlug?: string; urlPrefix: string; onTitleChange?: (title: string) => void }) {
   const [title, setTitle] = useState(defaultTitle);
   const [slug, setSlug] = useState(defaultSlug);
   const [slugTouched, setSlugTouched] = useState(defaultSlug.length > 0);
@@ -20,6 +20,7 @@ export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix
           value={title}
           onChange={(event) => {
             setTitle(event.target.value);
+            onTitleChange?.(event.target.value);
             if (!slugTouched) setSlug(slugify(event.target.value));
           }}
           className={`${inputClass} text-lg`}

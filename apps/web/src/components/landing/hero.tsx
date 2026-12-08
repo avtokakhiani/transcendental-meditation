@@ -15,7 +15,7 @@ export function Hero() {
       <link rel="preload" as="image" href={homeHero.src} fetchPriority="high" />
       <div className={styles.content}>
         <h1 id="hero-heading" className={`${styles.heading} font-normal text-plum-800`}>
-          ტრანსცენდენტული მედიტაცია
+          <span>ტრანსცენდენტული</span>{' '}<span>მედიტაცია</span>
         </h1>
         <p className={`${styles.description} font-light text-plum-700`}>
           მარტივი და ბუნებრივი ტექნიკა, რომელიც ხელს უწყობს ღრმა დასვენებას, სტრესის შემცირებასა და გონებრივ სიცხადეს.

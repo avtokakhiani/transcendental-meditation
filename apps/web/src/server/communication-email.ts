@@ -1,4 +1,5 @@
 import { WORKSPACE_ACCOUNT } from './meeting-workspace-policy';
+import { isGoogleMapsUrl } from '../lib/meeting-location';
 
 export type EmailContent = { subject: string; text: string; html?: string; replyTo?: string };
 export type EmailTemplate = { subject: string; text: string };
@@ -11,7 +12,7 @@ function variables(text: string, values: Record<string, string>, html = false) {
 }
 function safeLink(url: string) {
   const parsed = new URL(url);
-  if (parsed.protocol !== 'https:' || !['www.learntm.ge', 'learntm.ge', 'meet.google.com', 'calendar.google.com', 'www.google.com'].includes(parsed.hostname)) throw new Error('Unsupported email link');
+  if (parsed.protocol !== 'https:' || !(['www.learntm.ge', 'learntm.ge', 'meet.google.com', 'calendar.google.com', 'www.google.com'].includes(parsed.hostname) || isGoogleMapsUrl(url))) throw new Error('Unsupported email link');
   return escape(parsed.href);
 }
 function inline(raw: string, values: Record<string, string>): string {

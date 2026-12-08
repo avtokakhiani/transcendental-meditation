@@ -5,6 +5,7 @@ import { contentToText } from '@tm/shared';
 import {postSlugAliasSchema} from '../../lib/articles/revision-contract';
 import {validatePublicationLayout} from '../../lib/articles/layout-contract';
 import { articleInputSchema, INTRODUCTION_SLUG, type ArticleInput } from '../../lib/articles/authoring';
+import { articleHeroOverlay } from '../../lib/articles/hero';
 import { assetSchema, parseArticleDocument, referencedMedia, referencedComponentImages, type ArticleDocument } from '../../lib/articles/document';
 import { articleComponentRegistry } from '../../lib/articles/component-registry';
 import { visualAssets } from '../../lib/articles/visual-assets';
@@ -75,7 +76,7 @@ export function revisionInput(revision: PostRevision): ArticleInput {
   return { title: revision.title, slug: '', displayHeading: revision.displayHeading, cardTitle: revision.cardTitle,
     excerpt: revision.excerpt, cardExcerpt: revision.cardExcerpt, editorialByline: revision.editorialByline,
     category: revision.category, coverImageUrl: revision.coverImageUrl, coverImageAlt: revision.coverImageAlt,
-    coverCrop: presentation.coverCrop ?? 'center', seoTitle: revision.seoTitle, seoDescription: revision.seoDescription,
+    coverCrop: presentation.coverCrop ?? 'center', heroOverlay: articleHeroOverlay(presentation.heroOverlay), seoTitle: revision.seoTitle, seoDescription: revision.seoDescription,
     layoutKey: revision.layoutKey as ArticleInput['layoutKey'],
     body: { format: revision.document ? 'document' : revision.contentFormat as 'html' | 'markdown', serialized: revision.document ?? revision.content },
   };
@@ -216,7 +217,7 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       const meaningful = doc ? doc.blocks.some(block => block.type === 'prose' ? meaningfulProse(block.content, block.format) : block.type !== 'citation') : meaningfulProse(parsed.body.serialized, parsed.body.format);
       if (!meaningful) throw new ArticleValidation('გამოქვეყნებამდე დაამატეთ სტატიის შინაარსი.');
     }
-    const { slug: _slug, body: _body, coverCrop, ...metadata } = parsed;
+    const { slug: _slug, body: _body, coverCrop, heroOverlay, ...metadata } = parsed;
     void _slug; void _body;
     const last = await tx.postRevision.aggregate({ where: { postId: post.id }, _max: { number: true } });
     const legacyContent = doc ? '' : command.intent === 'reconcile' || protectedPage ? parsed.body.serialized : parsed.body.format === 'html' ? sanitizeRichHtml(parsed.body.serialized) : parsed.body.serialized;
@@ -229,7 +230,7 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       sourceHash: digest([parsed, randomUUID()]), sourceUpdatedAt: post.updatedAt,
       content: legacyContent,
       contentFormat: doc ? 'document' : parsed.body.format, document: doc ? JSON.stringify(doc) : null, documentVersion: doc ? 1 : null,
-      presentation: JSON.stringify({ ...provenance, version: 1, coverCrop, operation: command.intent, compatibilityFingerprint }), createdById: command.actorId,
+      presentation: JSON.stringify({ ...provenance, version: 1, coverCrop, heroOverlay: articleHeroOverlay(heroOverlay), operation: command.intent, compatibilityFingerprint }), createdById: command.actorId,
       mediaReferences: { create: mediaIds.map(mediaId => ({ mediaId })) },
     } });
     const pointers = { draftRevisionId: revision.id, draftRevisionPostId: post.id };

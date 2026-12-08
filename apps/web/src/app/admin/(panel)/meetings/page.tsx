@@ -29,7 +29,7 @@ export default async function MeetingsAdminPage() {
       <p className="mb-4 text-sm">Calendar: {calendarStateLabel(meeting.calendarState)}</p>
       <details><summary className="mb-5 cursor-pointer">შეხვედრის რედაქტირება</summary><MeetingEditor meeting={{
         id: meeting.id, startsAt: localInput(meeting.startsAt), endsAt: localInput(meeting.endsAt), registrationClosesAt: localInput(meeting.registrationClosesAt),
-        format: meeting.format, location: meeting.location, joiningInstructions: meeting.joiningInstructions,
+        format: meeting.format, location: meeting.location, mapsUrl: meeting.mapsUrl, joiningInstructions: meeting.joiningInstructions,
         status: meeting.status, capacity: meeting.capacity,
       }} /></details>
       <details className="mt-5"><summary className="cursor-pointer">მონაწილეები (კონფიდენციალური)</summary>

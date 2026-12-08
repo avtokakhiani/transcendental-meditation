@@ -104,7 +104,7 @@
 }
 
 .carousel:focus-visible,
-.link:focus-visible,
+.slide:focus-visible,
 .arrow:focus-visible {
   outline: 2px solid var(--color-plum-700);
   outline-offset: 5px;
@@ -146,6 +146,13 @@
   .cover {
     width: 11.25rem;
   }
+}
+
+@media (max-width: 63.999rem) {
+  .swipeSurface { touch-action: pan-y pinch-zoom; }
+  .slide { grid-template-columns: minmax(0, 1fr); }
+  .copy { text-align: left; }
+  .description { margin-inline: 0; }
 }
 
 @keyframes reveal {

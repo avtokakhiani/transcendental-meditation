@@ -5,7 +5,6 @@ import { prisma } from '@/server/db';
 import { listPublishedBooks } from '@/server/services/books';
 import hero from '../stress-and-anxiety/stress-and-anxiety.module.css';
 import styles from './books.module.css';
-import { PREVIEW_BOOKS } from './preview-books';
 import { BookCarousel } from './book-carousel';
 import { BookCatalog } from './book-catalog';
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BooksPage() {
-  const books = [...(await listPublishedBooks(prisma)), ...PREVIEW_BOOKS];
+  const books = await listPublishedBooks(prisma);
 
   return (
     <div className="bg-cream-100">

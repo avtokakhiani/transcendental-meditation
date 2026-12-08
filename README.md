@@ -103,10 +103,12 @@ Schema changes: edit `apps/web/prisma/schema.prisma`, then `pnpm db:migrate` (cr
 
 ## Content
 
-- Posts and book pages are Markdown. Raw HTML is escaped on render, so editor content cannot inject scripts.
+- Articles use validated, versioned documents and the existing rich-text editor. Book pages support rich HTML and legacy Markdown; HTML is sanitized on save and rendering.
 - Images are uploaded from the editor (button, paste or drag-and-drop) and embedded as `/api/media/<id>`.
-- A book is a list of numbered pages; pages with a title form the table of contents. The reader remembers
+- Articles and books have private drafts, authenticated previews, explicit publication and revision restoration. Book metadata/order and each chapter have independent revision histories and conflict protection. See [the editorial guide](docs/article-management-guide.md).
+- A book is a list of pages with permanent numbered URLs and separately editable reading order; pages with a title form the table of contents. The reader remembers
   font size, theme (light / sepia / dark) and the last page read, in the visitor's browser.
+- Media and corporate inquiry administration have search and pagination. Existing media selectors include older assets. Inquiry searches use authenticated POST bodies rather than contact details in URLs.
 
 ## Introductory meetings
 

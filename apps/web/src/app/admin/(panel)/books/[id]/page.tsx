@@ -15,9 +15,9 @@ export default async function EditBookPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; conflict?: string }>;
 }) {
-  const [{ id }, { saved }] = await Promise.all([params, searchParams]);
+  const [{ id }, { saved, conflict }] = await Promise.all([params, searchParams]);
   const book = await getBookForEdit(prisma, id).catch(() => null);
   if (book === null) notFound();
 
@@ -40,6 +40,7 @@ export default async function EditBookPage({
           ) : null}
           <form action={deleteBookAction}>
             <input type="hidden" name="id" value={book.id} />
+            <input type="hidden" name="version" value={book.version} />
             <ConfirmButton message="წავშალოთ წიგნი ყველა გვერდთან ერთად? ამ მოქმედების დაბრუნება შეუძლებელია.">
               <Trash2 aria-hidden="true" className="size-4" />
               წაშლა
@@ -48,9 +49,11 @@ export default async function EditBookPage({
         </div>
       </div>
 
-      <BookForm key={book.updatedAt.toISOString()} book={book} saved={saved === '1'} />
+      {conflict ? <p role="alert" className="mb-6 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">ჩანაწერი სხვა ფანჯარაში შეიცვალა. მოქმედება არ შესრულდა; გადაამოწმეთ მიმდინარე ვერსია.</p> : null}
+      <BookForm key={`${book.version}:${book.updatedAt.toISOString()}`} book={book} saved={saved === '1'} />
 
       <section className="mt-12">
+        <p className="mb-4 text-sm leading-6 text-plum-500">თანმიმდევრობის ცვლილება ინახება მონახაზში. საჯარო სარჩევის განახლებისთვის გამოაქვეყნეთ წიგნი. თავების მისამართები არ იცვლება.</p>
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-xl font-normal text-plum-900">გვერდები <span className="text-plum-400">({book.pages.length})</span></h2>
           <Link href={`/admin/books/${book.id}/pages/new`} className={primaryButton}>
@@ -65,14 +68,16 @@ export default async function EditBookPage({
           ) : (
             book.pages.map((page, index) => (
               <li key={page.id} className="flex items-center gap-3 border-b border-cream-300 px-4 py-3 last:border-b-0 sm:px-6">
-                <span className="w-8 shrink-0 font-serif text-lg text-saffron-600 italic tabular-nums">{page.number}</span>
+                <span className="w-8 shrink-0 font-serif text-lg text-saffron-600 italic tabular-nums">{index + 1}</span>
                 <Link href={`/admin/books/${book.id}/pages/${page.id}`} className="min-w-0 flex-1 rounded-lg py-1 hover:text-plum-500">
                   {page.title !== null ? <p className="truncate text-[15px] text-plum-900">{page.title}</p> : null}
                   <p className="truncate text-sm text-plum-400">{excerpt(page.content, 110, page.contentFormat === 'html' ? 'html' : 'markdown') || 'ცარიელი გვერდი'}</p>
+                  {page.draftRevisionId !== page.publishedRevisionId ? <p className="mt-1 text-xs text-plum-500">არის გამოუქვეყნებელი ცვლილებები</p> : null}
                 </Link>
                 <StatusBadge status={page.status} />
                 <form action={moveBookPageAction} className="flex shrink-0">
                   <input type="hidden" name="bookId" value={book.id} />
+                  <input type="hidden" name="version" value={book.version} />
                   <input type="hidden" name="pageId" value={page.id} />
                   <button type="submit" name="direction" value="up" disabled={index === 0} aria-label="ზემოთ" className={moveButton}>
                     <ArrowUp aria-hidden="true" className="size-4" />

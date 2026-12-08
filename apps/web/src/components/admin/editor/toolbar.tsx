@@ -143,10 +143,12 @@ export function EditorToolbar({
   editor,
   uploading,
   onPickImage,
+  media,
 }: {
   editor: Editor;
   uploading: boolean;
   onPickImage: () => void;
+  media?: { id: string; url: string; originalName: string }[];
 }) {
   const state = useEditorState({
     editor,
@@ -311,6 +313,15 @@ export function EditorToolbar({
       <ToolbarButton label="სურათი" disabled={uploading} onClick={onPickImage}>
         {uploading ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <ImagePlus aria-hidden="true" className="size-4" />}
       </ToolbarButton>
+      {media ? <select aria-label="სურათი მედიაბიბლიოთეკიდან" value="" disabled={!media.length}
+        className="h-8 max-w-40 rounded-lg border border-cream-300 px-2 text-xs text-plum-700 disabled:opacity-50"
+        onChange={event => {
+          const item = media.find(item => item.id === event.target.value);
+          if (item) editor.chain().focus().setImage({ src: item.url, alt: item.originalName.replace(/\.[^.]+$/, '') }).run();
+        }}>
+        <option value="">{media.length ? 'მედიაბიბლიოთეკა' : 'მედიაბიბლიოთეკა ცარიელია'}</option>
+        {media.map(item => <option key={item.id} value={item.id}>{item.originalName}</option>)}
+      </select> : null}
       <Dropdown label="ცხრილი" trigger={<Table aria-hidden="true" className="size-4" />}>
         {(close) => (
           <TableGridPicker

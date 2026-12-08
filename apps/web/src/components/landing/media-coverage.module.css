@@ -1,0 +1,12 @@
+.cards {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 100%; grid-auto-rows: 1fr;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; padding: 4px; margin-inline: -4px; scroll-padding-inline: 4px;
+}
+.cards::-webkit-scrollbar { display: none; }
+.cards > li { scroll-snap-align: start; scroll-snap-stop: always; }
+.cards:focus-visible { outline: 2px solid var(--color-plum-700); outline-offset: 3px; border-radius: .75rem; }
+@media (min-width: 51.25rem) {
+  .cards { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .navigation { display: none; }
+}

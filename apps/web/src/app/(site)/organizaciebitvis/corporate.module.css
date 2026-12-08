@@ -20,6 +20,9 @@
 .wellbeing h2 { max-width: var(--article-reading-width); margin-inline: auto; margin-bottom: 2rem; }
 .wellbeing > .body { max-width: var(--article-reading-width); margin-inline: auto; font-size: var(--research-copy-font-size); line-height: 1.7; }
 .wellbeing .body p + p { margin-top: var(--research-copy-paragraph-gap); }
+@media (width < 64rem) {
+  .wellbeing h2, .wellbeing > .body, .section .centerHeading { text-align: left; }
+}
 .links { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 1.125rem; margin-top: 1.75rem; font-size: .9375rem; }
 .links a { display: inline-flex; align-items: center; gap: .375rem; max-width: 100%; color: var(--color-plum-800); font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color 200ms ease; }
 .links a svg { flex-shrink: 0; transition: transform 200ms ease; }

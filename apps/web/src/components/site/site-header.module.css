@@ -1,3 +1,11 @@
+.desktopNav { display: none; }
+
+/* Measured logo, full navigation, contact controls and comfortable gaps need 1240px. */
+@media (min-width: 77.5rem) {
+  .desktopNav { display: flex; }
+  .compactNav.compactNav { display: none; }
+}
+
 .overlay.overlay {
   position: fixed;
   width: 100%;

@@ -8,7 +8,7 @@ const MIN_PERCENT = 10;
 /** Image node with drag handles; width is committed as a percentage of the text column. */
 export function ImageView({ node, updateAttributes, selected, editor }: NodeViewProps) {
   const wrapper = useRef<HTMLDivElement>(null);
-  const { src, alt, width, align } = node.attrs as { src: string; alt: string | null; width: number | null; align: string };
+  const { src, alt, width, align, caption } = node.attrs as { src: string; alt: string | null; width: number | null; align: string; caption?: string };
 
   function startResize(event: React.PointerEvent, side: 'left' | 'right') {
     event.preventDefault();
@@ -44,6 +44,7 @@ export function ImageView({ node, updateAttributes, selected, editor }: NodeView
 
   return (
     <NodeViewWrapper
+      as="figure"
       ref={wrapper}
       className={`rich-image ${selected ? 'is-selected' : ''}`}
       data-align={align}
@@ -51,6 +52,7 @@ export function ImageView({ node, updateAttributes, selected, editor }: NodeView
       data-drag-handle=""
     >
       <img src={src} alt={alt ?? ''} draggable={false} />
+      {caption ? <figcaption contentEditable={false}>{caption}</figcaption> : null}
       {selected && editor.isEditable ? (
         <>
           <span role="presentation" onPointerDown={(event) => startResize(event, 'left')} className={`${handle} -left-1.5`} />

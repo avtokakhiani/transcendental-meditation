@@ -2,7 +2,12 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest update: **4 December 2026**, Asia/Tbilisi. **Public-reading launch is LIVE**
+Latest documentation update: **8 December 2026**, Asia/Tbilisi. The latest deployed
+production checkpoint is the **8 December consolidated release** (build
+`mwK3zbF37g_gpA4H6MZTK`, based on `507aef2`): **public site and approved Workspace intake/delivery LIVE**,
+with final health **200**, a healthy worker and an empty delivery queue.
+This is the fully accepted production checkpoint; the previous baseline was
+**6 December 2026** (`507aef2`)
 at **https://www.learntm.ge**; apex HTTPS also serves the site. The final public
 promotion checkpoint below governs current status. Domain/TLS, public main-site
 ingress, public-domain indexing, live dependencies and final-domain owner-only
@@ -18,11 +23,211 @@ Node 24 LTS. Review disclosures on or after **9 December** and verify Azure's
 actual main-container patch level; that follow-up is not an unresolved launch
 approval or an automatically scheduled background job.
 
-Meeting registration, participant email and other deferred collection remain
-disabled, with all six privacy attestation flags false. Public indexing has a
-separate control. Historical collection/editor checklists and earlier NO-GO
+At that production checkpoint, meeting registration, corporate intake, automatic
+Workspace delivery and the singleton worker were activated with the existing
+privacy readiness settings. The 7 December release-preparation read-only check
+confirmed the active configuration and resolved secret references; it changed no
+production settings. See the final 6 December activation checkpoint below and
+the [consolidated release plan](consolidated-release-20261207.md) for current status.
+Public indexing has a separate control. Historical collection/editor checklists and earlier NO-GO
 snapshots below are not current blanket public-reading gates. Recovery evidence
 remains protected through its **30 December 2026** review.
+
+## Production activation — 8 December 2026
+
+The owner approved activation of the existing qualified artifact. OneDeploy
+`648e9899-a21c-4565-a3e8-aef59287aa4c` completed successfully without a rebuild;
+ZIP SHA-256 remains
+`18fbfae1e5c0e2a637dacd011efe3532823abdfcb4133093081f3351e379dbf1`.
+All three approved migrations and narrow runtime grants passed; exactly the
+approved sample book and seven chapters were removed. All 13,815 payload files
+were verified, with the established repair correcting 89 stale Next files.
+Original settings, identities/security, articles, unrelated records and media are
+preserved. Normal worker/delivery settings are restored.
+
+Bounded public/admin-boundary and publishing acceptance passed. Six owner-only
+messages were accepted by Gmail, including two reminders on the real clock and
+normal worker. Calendar/Meet/saved meeting details were read back. All temporary
+books, chapters, meetings, contacts, jobs and active Calendar events were cleaned
+up; minimal audit/erasure/receipt records and independent ledger updates remain.
+Cleanup used existing runtime authority, preserving the operator's read-only Blob
+boundary and all existing permissions. Full earlier editor/responsive evidence
+was reused. See the [consolidated execution record](consolidated-release-20261207.md#production-activation-checkpoint--8-december-2026-1354-asiatbilisi)
+for exact evidence and integration limits.
+
+**Final acceptance — 8 December 2026, 14:01 Asia/Tbilisi:** the owner confirmed permanent deletion of all six matching test messages. Exactly three receipt-matched erasure tasks were acknowledged atomically with three completion audit entries through the operator channel; no web-session identity was fabricated. Production health is now **200**, the worker is healthy, the queue is empty and no external-erasure tasks remain pending. Existing safeguards, minimal records and independent ledger truth are preserved. Gmail API send acceptance was verified; inbox placement was not independently checked and mailbox deletion is owner-attested, with no Gmail read/delete scope added.
+
+The consolidated release is complete. Deployed source and final documentation are committed/pushed together on `reconcile/azure-sql-blob`; the exact hash is recorded in Git and protected `activation/git-publication.json`. Final acceptance is in `activation/release-acceptance.json`. No remaining release blocker, rebuild or repeated feature verification is required. Dated build-only/local-only holds below are historical and superseded.
+
+## Local development completion — 7 December 2026
+
+This section records the development completed locally on 7 December, subsequently built and released under explicit owner approval on 8 December. The final production checkpoint above supersedes its former local-only hold. Older dated assessments remain historical evidence.
+
+- [x] Checkbox-free meeting and corporate forms with the approved Georgian
+  privacy notice and updated policy wording. Actual submissions and policy
+  versions are recorded without fabricated explicit-consent records. Historical
+  consent, withdrawal, retention and security safeguards remain intact.
+- [x] Remove temporary local transfer-reference gates; restore normal automatic
+  delivery eligibility using existing configuration and safeguards. No new legal
+  attestation or replacement application gate was introduced.
+- [x] New in-person meetings prefill editable address/Maps defaults from the
+  shared About Us location. Each meeting stores its own chosen location for
+  confirmations, reminders and Calendar; existing meetings retain their values.
+- [x] Unified article publishing is complete: private revisions/previews, explicit
+  publication, restoration, conflict checks, metadata, reusable registered visuals,
+  stable URLs/aliases and automatic public lists. Existing layouts are preserved.
+- [x] Remove all code-defined and database-managed sample books/chapters locally,
+  preserving the entire publishing/presentation system and appropriate empty states.
+- [x] Book/chapter private drafts and previews, explicit publication, independent
+  histories/restoration, concurrency protection, unsaved-change warnings, permanent
+  chapter URLs independent of order, redirect aliases and SEO/sharing metadata.
+  The approved continuous reader, design, preferences and reading position remain.
+- [x] Media filename/type/storage-name search and pagination; older assets remain
+  available through existing editorial selection controls.
+- [x] Corporate inquiry search by organization, contact name, email and phone,
+  with pagination and existing details/status controls preserved. Contact searches
+  remain in authenticated POST bodies, outside URLs and browser history.
+- [x] Compact visible mobile admin labels and accessible names; desktop layout
+  preserved. Workspace registration/intake status now uses the same activation
+  and privacy-readiness functions as the public endpoints, separately from delivery.
+- [x] Reconcile the existing [editorial guide](article-management-guide.md) and
+  README with completed article/book publishing and media reuse workflows.
+- [x] Approved responsive refinements for the homepage, informational pages,
+  articles, all five research carousels and reusable book-list/featured-book
+  components. Desktop preservation and focused mobile/tablet checks completed.
+- [x] Final consolidated release preparation: editorial capability confirmation,
+  temporary-artifact archival and read-only local/production inventory; migration,
+  narrow runtime-grant, sample-book cleanup, build/deployment and rollback plan.
+  Production build and execution still await explicit release approval; see the
+  [7 December release plan](consolidated-release-20261207.md).
+- [x] Final editorial capabilities: standard article image heroes reuse the
+  approved internal-page overlay and typography, with an independently saved
+  32–85% intensity slider, live preview, default reset and existing crop controls.
+  Original images and listing images remain undarkened; legacy layouts remain
+  unchanged. Chapter illustrations support existing-media selection, uploads,
+  multiple inline images, alt text and optional visible captions in previews and
+  the responsive continuous reader. Existing revision storage is reused; these
+  additions require no further database migration.
+
+Book publishing verification is retained locally under
+the protected verification archive recorded in the consolidated release plan
+(originally `apps/web/private/book-publishing-review/`): service and browser lifecycle,
+restoration/conflicts, navigation, remembered position, unsaved-change protection,
+desktop/mobile presentation and temporary-record cleanup passed. Admin list and
+navigation changes passed focused service/browser checks with 65 media assets
+and 105 inquiries, older-media selection, real local upload/copy, desktop/mobile
+presentation and configuration-derived status. The inquiry list uses a server-formatted
+date label to avoid browser/server locale hydration differences. TypeScript and
+focused lint (12 affected files, zero errors/warnings) passed. Evidence is retained
+in that archive (originally `apps/web/private/admin-list-review/`). All temporary records and blobs were
+removed, with original records verified unchanged. Prior audits and publishing
+tests were not repeated; no real-user messages or Google operations were performed.
+
+## First release stage completed — 8 December 2026
+
+The owner authorized the consolidated build only. The recorded branch and HEAD
+were confirmed, and the complete uncommitted source was frozen externally. The
+isolated Linux production build and artifact qualification passed at **12:57
+Asia/Tbilisi**, including production TypeScript, standalone dependency closure,
+offline native checks, ZIP/manifest integrity and known-credential exclusions.
+One production typed-route error required only a narrower return annotation in
+the existing blog pagination helper; runtime behavior is unchanged. The failed
+attempt and corrected final source/build manifests are retained.
+
+The qualified artifact is
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-release-20261208/web-release.zip`
+(190,095,183 bytes), SHA-256
+`18fbfae1e5c0e2a637dacd011efe3532823abdfcb4133093081f3351e379dbf1`;
+Next build ID `mwK3zbF37g_gpA4H6MZTK`. The
+[existing consolidated release plan](consolidated-release-20261207.md#qualified-build-checkpoint--8-december-2026)
+records the exact frozen source, build inputs, artifact manifest and verification
+evidence. These checkpoint documentation updates follow the source freeze;
+application source and artifact are unchanged after qualification.
+
+**Stopped before activation.** No production writes/workers were paused; no push,
+production migration, sample cleanup, resource/settings change or deployment was
+performed. No further build is needed. Reuse this exact artifact after the next
+owner instruction and follow the existing migration/grant/sample-cleanup,
+deployment, acceptance and rollback sequence. The dated handoff below is retained
+as history; its build/freeze steps are now completed, not tasks to repeat.
+
+## End-of-day handoff — 7 December 2026
+
+Development stopped at the owner's request. Checkpoint recorded at **23:50
+Asia/Tbilisi (UTC+04:00)** on branch **`reconcile/azure-sql-blob`**, with HEAD
+**`507aef22c3e5bc2d5ebc090210afb69218c67d1a`**. HEAD is the previous production
+baseline, **not the completed release source**: the accumulated tracked changes
+and untracked source, migrations, tests, operator SQL and documentation in this
+local working tree constitute the preserved release checkpoint. Nothing was
+committed, stashed, reset, pushed, built or deployed for this handoff.
+
+All completed tasks above and the updated
+[consolidated release plan](consolidated-release-20261207.md) are retained.
+Final editorial verification already passed in focused phases: hero/default
+overlay, saved intensity/crop and previews; undarkened original/card images;
+chapter image/caption save and preview/reader rendering; responsive presentation;
+TypeScript, focused lint and whitespace checks. These results are existing
+evidence, not tests repeated during the stop request. Temporary editorial
+articles, books, revisions, media records and blobs were removed, and original
+data was verified unchanged. Local content remains four original articles,
+no books, no media records and no selected featured book.
+
+The final-editorial patch scripts and review artifacts were already moved outside
+the checkout to `%LOCALAPPDATA%/learnTM/prelaunch/consolidated-release-20261207/final-editorial/`
+(`tooling/`, `verification/` and `archive-manifest.json`). No remaining
+`apps/web/private/final-editorial*` files required removal at handoff. Keep the
+useful permanent regression test `apps/web/tests/editorial-enhancements.ts` and
+the protected evidence archive. No feature changes or tests were performed for
+this handoff; production resources and data were untouched.
+
+### Remaining consolidated production release steps
+
+Resume only on the owner's instruction; no automatic work is scheduled. The
+following is a plan, not authorization to execute. Use the consolidated release
+plan for exact commands, safeguards, inventories and rollback details.
+
+1. Obtain release approval, freeze all intended tracked and untracked release
+   files, and record source/migration hashes. Prepare a fresh allowlisted source
+   snapshot using the existing release tooling. The earlier external
+   `source-preparation/` snapshot predates the final editorial changes and must
+   **not** be used as the release candidate. Preserve the qualified rollback ZIP,
+   settings, manifest and fresh database recovery/erasure-ledger checkpoint.
+2. Perform one consolidated Linux production build and package/checksum the
+   immutable standalone artifact through the established workflow, with the
+   final production canonical URL and indexing configuration. Exclude local
+   credentials, temporary content and verification artifacts; retain existing
+   runtime secrets, Azure resources and security settings.
+3. During the planned write/worker pause, capture the sample-only export and
+   recovery checkpoint, then apply the three pending migrations in order:
+   `20261207000000_submission_policy_version`,
+   `20261207010000_meeting_maps_url`,
+   `20261207020000_book_publishing`. Use the restricted migrator; no seeds,
+   resets, fabricated consent or changes to saved meeting locations. The final
+   editorial additions introduce **no additional migration**.
+4. Apply only the prepared narrow runtime grants in
+   `scripts/release/book-runtime-grants.sql`. Execute the approved, guarded
+   `scripts/release/remove-approved-sample-book.sql` for book
+   `6f0de973-63d0-4f9a-96f2-4dd4566831de` (`simshvidis-gza`, seven chapters).
+   Abort if the expected inventory differs; preserve unrelated records and
+   shared media. Production cleanup has **not** been performed.
+5. Deploy the qualified artifact once through the existing operator OneDeploy
+   workflow; inspect authoritative deployment status before any retry. Retain
+   the existing remote-build settings and verify packaged/deployed bytes using
+   the prepared procedure. Do not redesign the pipeline.
+6. Run only the bounded release acceptance checks described in the release plan,
+   reusing successful feature evidence and avoiding real-user communications.
+   Restore the exact worker/delivery settings after acceptance.
+7. If recovery is necessary, use the retained qualified rollback artifact and
+   recovery procedure. After new drafts or checkbox-free submissions exist, the
+   old application is not a safe unrestricted rollback: keep writes/delivery
+   paused and use a compatible fix or reconciled recovery. Preserve and replay
+   the independent erasure ledger before serving restored data; do not reverse
+   migrations or overwrite production blindly with an old snapshot.
+
+No additional editorial implementation or new configuration requirement remains
+for this cycle. The production build, artifact qualification, migrations,
+approved sample cleanup, deployment and bounded production acceptance remain
+unexecuted and require the owner's release instruction.
 
 ## 1. Original assessment and historical remediation
 

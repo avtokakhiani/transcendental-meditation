@@ -32,6 +32,17 @@
   margin-top: 1rem;
 }
 
+@media (width < 64rem) {
+  .heading {
+    margin-inline: 0;
+    text-align: left;
+  }
+
+  .description {
+    text-align: left;
+  }
+}
+
 @media (min-width: 40rem) {
   .section {
     padding: 4rem 1.5rem;

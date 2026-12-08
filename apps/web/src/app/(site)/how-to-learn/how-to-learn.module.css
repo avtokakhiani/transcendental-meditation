@@ -212,6 +212,13 @@
   text-align: center;
 }
 
+@media (width < 64rem) {
+  .sectionHeading,
+  .introduction {
+    text-align: left;
+  }
+}
+
 .course .sectionHeading {
   margin-bottom: 1.25rem;
 }

@@ -6,7 +6,7 @@ import type { BookDetail as BookDetailData } from '@/server/services/books';
 import styles from './book-detail.module.css';
 
 /** Shared presentation for every book; pagination stays owned by the book data and reader. */
-export function BookDetail({ book }: { book: BookDetailData }) {
+export function BookDetail({ book, previewBasePath, previewQuery = '' }: { book: BookDetailData; previewBasePath?: string; previewQuery?: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 lg:px-10 lg:pt-16">
       <Link href="/books" className="inline-flex items-center gap-2 text-sm text-plum-500 hover:text-plum-800">
@@ -27,7 +27,7 @@ export function BookDetail({ book }: { book: BookDetailData }) {
           ) : null}
           <p className="mt-4 text-sm text-plum-400">{book.pageCount} გვერდი</p>
 
-          {book.pageCount > 0 ? <ContinueReading slug={book.slug} pageNumbers={book.pageNumbers} /> : null}
+          {book.pageCount > 0 ? <ContinueReading slug={book.slug} pageNumbers={book.pageNumbers} previewBasePath={previewBasePath} previewQuery={previewQuery} /> : null}
         </div>
       </div>
 
@@ -38,11 +38,11 @@ export function BookDetail({ book }: { book: BookDetailData }) {
             {book.toc.map((entry) => (
               <li key={entry.number}>
                 <Link
-                  href={`/books/${book.slug}/${entry.number}`}
+                  href={`${previewBasePath ?? `/books/${book.slug}`}/${entry.number}${previewQuery}` as never}
                   className="flex items-baseline justify-between gap-6 border-b border-plum-300/40 py-5 text-plum-800 transition hover:text-plum-500"
                 >
                   <span className="min-w-0 text-base leading-7 [overflow-wrap:anywhere] sm:text-[17px]">{entry.title}</span>
-                  <span className="shrink-0 font-serif text-sm text-saffron-600 italic tabular-nums">{entry.number}</span>
+                  <span className="shrink-0 font-serif text-sm text-saffron-600 italic tabular-nums">{entry.position ?? entry.number}</span>
                 </Link>
               </li>
             ))}

@@ -1,4 +1,4 @@
-import { Extension, Node, type Range } from '@tiptap/core';
+import { Extension, Node, type Attributes, type Range } from '@tiptap/core';
 import type { Editor } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
 import { ReactNodeViewRenderer } from '@tiptap/react';
@@ -16,8 +16,17 @@ export type ImageAlign = (typeof IMAGE_ALIGNS)[number];
  */
 export const RichImage = Image.extend({
   addAttributes() {
+    const parent: Attributes = this.parent?.() ?? {};
+    const image = (element: HTMLElement) => element.matches('img') ? element : element.querySelector('img');
     return {
-      ...this.parent?.(),
+      ...parent,
+      src: { ...parent?.src, parseHTML: element => image(element)?.getAttribute('src') },
+      alt: { ...parent?.alt, parseHTML: element => image(element)?.getAttribute('alt') },
+      title: { ...parent?.title, parseHTML: element => image(element)?.getAttribute('title') },
+      caption: {
+        default: '', rendered: false,
+        parseHTML: element => element.matches('figure[data-rich-image]') ? element.querySelector('figcaption')?.textContent ?? '' : '',
+      },
       width: {
         default: null,
         parseHTML: (element) => {
@@ -36,6 +45,15 @@ export const RichImage = Image.extend({
         renderHTML: (attributes) => ({ 'data-align': attributes.align }),
       },
     };
+  },
+  parseHTML() {
+    return [{ tag: 'figure[data-rich-image]', priority: 100 }, ...(this.parent?.() ?? [])];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    if (!node.attrs.caption) return ['img', HTMLAttributes];
+    const { style, 'data-align': align, ...image } = HTMLAttributes;
+    return ['figure', { 'data-rich-image': '', 'data-align': align, ...(style ? { style } : {}) },
+      ['img', image], ['figcaption', {}, String(node.attrs.caption)]];
   },
   addNodeView() {
     return ReactNodeViewRenderer(ImageView);

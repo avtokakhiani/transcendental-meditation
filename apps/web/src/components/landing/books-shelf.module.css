@@ -1,0 +1,54 @@
+@media (width < 64rem) {
+  .shelf {
+    padding-block: 3rem;
+  }
+
+  .shelf .eyebrow {
+    display: none;
+  }
+
+  .shelf .heading {
+    margin-top: 0;
+  }
+
+  .shelf .heading,
+  .shelf .description,
+  .shelf .cta {
+    text-align: left;
+  }
+}
+
+/* Keep room for the existing cover and readable copy before using two columns. */
+@media (width < 56rem) {
+  .shelf {
+    padding-block: 2rem;
+  }
+
+  .shelf .layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+
+  .shelf .copy {
+    display: contents;
+  }
+
+  .shelf .heading {
+    grid-row: 1;
+  }
+
+  .shelf .book {
+    grid-row: 2;
+  }
+
+  .shelf .description {
+    grid-row: 3;
+    margin-top: 0;
+  }
+
+  .shelf .cta {
+    grid-row: 4;
+    justify-self: start;
+    margin-top: 0;
+  }
+}

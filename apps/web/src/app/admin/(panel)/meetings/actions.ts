@@ -6,6 +6,7 @@ import { requirePrivacyAdministrator } from '@/server/auth';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';
 import { prisma } from '@/server/db';
 import { notifyMeetingRegistration } from '@/server/meeting-notifications';
+import { meetingMapsUrlSchema } from '@/lib/meeting-location';
 
 export type MeetingFormState = { error?: string; success?: string };
 class MeetingEditBlocked extends Error {}
@@ -16,6 +17,7 @@ const inputSchema = z.object({
   registrationClosesAt: z.union([z.iso.datetime({ offset: true }), z.literal('')]),
   format: z.enum(['online', 'in_person']),
   location: z.string().trim().max(500),
+  mapsUrl: meetingMapsUrlSchema.optional().default(''),
   joiningInstructions: z.string().trim().max(2000),
   status: z.enum(['draft', 'open', 'closed', 'cancelled']),
   capacity: z.number().int().positive().max(1000000).nullable(),
@@ -50,12 +52,15 @@ export async function saveMeeting(_previous: MeetingFormState, data: FormData): 
         const count = await tx.meetingRegistration.count({ where: { meetingId: value.id } });
         const previous = await tx.introductoryMeeting.findUniqueOrThrow({ where: { id: value.id } });
         changed = previous.startsAt.getTime() !== startsAt.getTime() || previous.endsAt?.getTime() !== endsAt.getTime()
-          || previous.format !== value.format || (previous.location || '') !== value.location || (previous.joiningInstructions || '') !== value.joiningInstructions;
+          || previous.format !== value.format || (previous.location || '') !== value.location
+          || (previous.mapsUrl || '') !== (value.format === 'in_person' ? value.mapsUrl : '')
+          || (previous.joiningInstructions || '') !== value.joiningInstructions;
         if (count && changed) throw new MeetingEditBlocked('რეგისტრირებული შეხვედრის დეტალების შეცვლამდე მონაწილეებს შეუთანხმდით. საჭიროებისას გააუქმეთ და შექმენით ახალი შეხვედრა.');
         if (previous.status === 'cancelled' && value.status !== 'cancelled') throw new MeetingEditBlocked('გაუქმებული შეხვედრა ვერ გაიხსნება. შექმენით ახალი შეხვედრა.');
         if (value.capacity !== null && value.capacity < count) throw new Error('capacity');
       }
       const record = { startsAt, endsAt, registrationClosesAt, format: value.format, location: value.location || null,
+        mapsUrl: value.format === 'in_person' ? value.mapsUrl || null : null,
         joiningInstructions: value.joiningInstructions || null, status: value.status, capacity: value.capacity };
       if (value.id) {
         await tx.introductoryMeeting.update({ where: { id: value.id }, data: { ...record, ...(changed ? { calendarState: 'pending', meetUrl: null } : {}) } });

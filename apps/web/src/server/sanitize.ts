@@ -15,11 +15,12 @@ const OPTIONS: sanitize.IOptions = {
   allowedTags: [
     'p', 'br', 'h1', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'code', 'pre', 'blockquote',
     'ul', 'ol', 'li', 'a', 'img', 'hr', 'table', 'colgroup', 'col', 'thead', 'tbody', 'tr', 'th', 'td', 'span',
-    'mark', 'div', 'label', 'input', 'sub', 'sup',
+    'mark', 'div', 'label', 'input', 'sub', 'sup', 'figure', 'figcaption',
   ],
   allowedAttributes: {
     a: ['href', 'target', 'rel'],
     img: ['src', 'alt', 'title', 'data-align', 'data-width', 'style'],
+    figure: ['data-rich-image', 'data-align', 'style'],
     th: ['colspan', 'rowspan', 'colwidth', 'style'],
     td: ['colspan', 'rowspan', 'colwidth', 'style'],
     col: ['style'],
@@ -40,6 +41,7 @@ const OPTIONS: sanitize.IOptions = {
   allowedStyles: {
     '*': { color: COLOR, 'background-color': COLOR, 'text-align': TEXT_ALIGN },
     img: { width: PERCENT },
+    figure: { width: PERCENT },
     col: { width: PIXELS, 'min-width': PIXELS },
     td: { width: PIXELS, 'min-width': PIXELS },
     th: { width: PIXELS, 'min-width': PIXELS },

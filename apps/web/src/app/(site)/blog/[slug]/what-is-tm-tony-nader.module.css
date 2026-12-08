@@ -10,6 +10,12 @@
   object-position: right center;
 }
 
+@media (width < 64rem) {
+  .portrait {
+    order: -1;
+  }
+}
+
 @media (min-width: 64rem) {
   .portrait {
     aspect-ratio: auto;

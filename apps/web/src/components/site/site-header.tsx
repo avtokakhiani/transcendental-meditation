@@ -117,6 +117,19 @@ function Dropdown({ group }: { group: NavGroup }) {
   );
 }
 
+function MobileWhyAccordion({ group, close }: { group: NavGroup; close: () => void }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return <div className="border-b border-cream-300">
+    <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)} className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-lg text-plum-800 focus-visible:outline-2 focus-visible:outline-plum-700">
+      {group.label}<ChevronDown aria-hidden="true" className={`size-5 shrink-0 ${open ? 'rotate-180' : ''}`} />
+    </button>
+    <div id={panelId} hidden={!open} className="pb-3 pl-4">
+      {group.items.map(item => <Link key={item.label} href={item.href} onClick={close} className="flex min-h-11 items-center py-2 text-base text-plum-800 focus-visible:outline-2 focus-visible:outline-plum-700">{item.label}</Link>)}
+    </div>
+  </div>;
+}
+
 export function SiteHeader({ previewPathname }: { previewPathname?: string } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [phoneTooltipDismissed, setPhoneTooltipDismissed] = useState(false);
@@ -163,7 +176,7 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
     if (!menuOpen) return;
     const unlockScroll = lockBodyScroll();
     const previousFocus = document.activeElement as HTMLElement | null;
-    const focusable = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? []);
+    const focusable = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? []).filter(element => element.getClientRects().length > 0);
     focusable()[0]?.focus();
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
@@ -179,7 +192,7 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
         first?.focus();
       }
     };
-    const desktop = window.matchMedia('(min-width: 1280px)');
+    const desktop = window.matchMedia('(min-width: 77.5rem)');
     const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
     desktop.addEventListener('change', closeOnDesktop);
     document.addEventListener('keydown', close);
@@ -199,10 +212,10 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
       data-menu-open={transparentOnTop && menuOpen ? true : undefined}
       className={`sticky top-0 z-30 border-b border-transparent bg-cream-100/90 backdrop-blur supports-[backdrop-filter]:bg-cream-100/75${transparentOnTop ? ` ${styles.overlay}` : ''}${isHomepage && pastHeader ? ` ${styles.opaque}` : ''}`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-5 px-4 sm:px-6 lg:px-10">
         <Logo variant="header" />
 
-        <nav aria-label="მთავარი ნავიგაცია" className="hidden items-center gap-7 whitespace-nowrap xl:flex">
+        <nav aria-label="მთავარი ნავიგაცია" className={`${styles.desktopNav} items-center gap-7 whitespace-nowrap`}>
           {NAV.map((entry) =>
             'items' in entry ? (
               <Dropdown key={entry.label} group={entry} />
@@ -247,7 +260,7 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? 'site-mobile-menu' : undefined}
             onClick={() => setMenuOpen(true)}
-            className="grid size-10 place-items-center rounded-full text-plum-800 transition hover:bg-cream-200 xl:hidden"
+            className={`${styles.compactNav} grid size-10 place-items-center rounded-full text-plum-800 transition hover:bg-cream-200`}
           >
             <Menu aria-hidden="true" className="size-6" strokeWidth={1.5} />
           </button>
@@ -255,7 +268,7 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
       </div>
 
       {menuOpen ? (
-        <div ref={menuRef} id="site-mobile-menu" role="dialog" aria-modal="true" aria-label="მენიუ" className="fixed inset-0 z-50 flex flex-col bg-cream-100 xl:hidden">
+        <div ref={menuRef} id="site-mobile-menu" role="dialog" aria-modal="true" aria-label="მენიუ" className={`${styles.compactNav} fixed inset-0 z-50 flex flex-col bg-cream-100`}>
           <div className="flex h-20 items-center justify-between px-4 sm:px-6">
             <Logo variant="header" />
             <button
@@ -267,9 +280,11 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
               <X aria-hidden="true" className="size-6" strokeWidth={1.5} />
             </button>
           </div>
-          <nav aria-label="მობილური ნავიგაცია" className="flex-1 overflow-y-auto px-6 pb-10 pt-4">
+          <nav aria-label="მობილური ნავიგაცია" className="min-h-0 flex-1 overflow-y-auto px-6 pb-10 pt-4">
             {NAV.map((entry) =>
-              'items' in entry ? (
+              'items' in entry ? entry.label === 'რატომ TM?' ? (
+                <MobileWhyAccordion key={entry.label} group={entry} close={() => setMenuOpen(false)} />
+              ) : (
                 <div key={entry.label} className="border-b border-cream-300 py-4">
                   <p className="pb-2 text-xs uppercase tracking-[0.2em] text-plum-400">{entry.label}</p>
                   {entry.items.map((item) => (

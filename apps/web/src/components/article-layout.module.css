@@ -151,6 +151,36 @@
   margin-block: 0;
 }
 
+@media (width < 64rem) {
+  .research + :is(.text, .research) {
+    margin-top: 32px;
+  }
+
+  /* Override saved paragraph alignment only in public article prose, never in
+     captions, tables or dedicated callout panels. Book/editor styles are separate. */
+  .prose.prose :where(p, h1, h2, h3, h4):not(:where(figure *, figcaption *, [data-panel] *, td *, th *)) {
+    text-align: left !important;
+  }
+
+  /* Floating illustrations retain their wrapping. Stacked HTML and Markdown
+     images share one gap; image-only paragraphs must not add a second margin. */
+  .prose.prose > img:not([data-align^='wrap']),
+  .prose.prose > p:has(> img:only-child),
+  .prose.prose > p:has(> a:only-child > img:only-child) {
+    margin-block: 32px;
+  }
+
+  .prose.prose > p:has(> img:only-child) > img,
+  .prose.prose > p:has(> a:only-child > img:only-child) > a > img {
+    margin-block: 0;
+  }
+
+  .prose.prose > :is(img:not([data-align^='wrap']), p:has(> img:only-child), p:has(> a:only-child > img:only-child)) + :is(h1, h2, h3, h4) {
+    margin-top: 32px;
+    padding-top: 0;
+  }
+}
+
 /* Existing CMS posts retain their published reading layout. New posts use defaults. */
 .legacyPost {
   padding-top: 2.5rem;

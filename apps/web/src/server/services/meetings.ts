@@ -2,7 +2,8 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/client.ts';
 import type { PublicMeeting, RegistrationInput } from '@/lib/meetings';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';
 import { enqueueMeetingDelivery } from '../meeting-delivery';
-import { hasWorkspaceConsent, requireWorkspaceConsent, WORKSPACE_CONSENT_VERSION, type WorkspaceConsentInput } from '@/lib/workspace-consent';
+import { hasWorkspaceRequest } from '@/server/workspace-processing';
+import { PRIVACY_POLICY_VERSION } from '@/lib/privacy-policy-version';
 
 export class MeetingUnavailable extends Error {}
 
@@ -25,8 +26,7 @@ export async function listMeetings(db: PrismaClient): Promise<PublicMeeting[]> {
   });
 }
 
-export async function registerForMeeting(db: PrismaClient, input: RegistrationInput & Partial<WorkspaceConsentInput>) {
-  requireWorkspaceConsent(input);
+export async function registerForMeeting(db: PrismaClient, input: RegistrationInput) {
   // Serialize registrations on the meeting row across every process. No email or
   // network calls inside this transaction. The unique key is a second duplicate guard.
   for (let attempt = 0; ; attempt++) {
@@ -40,7 +40,7 @@ export async function registerForMeeting(db: PrismaClient, input: RegistrationIn
         });
         // Identical retries are successful without adding seats or revealing personal data.
         if (existing) {
-          if (!hasWorkspaceConsent(existing) || existing.processingRestrictedAt) throw new MeetingUnavailable();
+          if (!hasWorkspaceRequest(existing) || existing.processingRestrictedAt) throw new MeetingUnavailable();
           await enqueueMeetingDelivery(tx, existing, meeting.startsAt);
           return existing.id;
         }
@@ -54,7 +54,7 @@ export async function registerForMeeting(db: PrismaClient, input: RegistrationIn
         const registration = await tx.meetingRegistration.create({ data: {
           meetingId: meeting.id, firstName: input.firstName, lastName: input.lastName,
           email: input.email, phone: input.phone, retentionExpiresAt: twelveMonthsAfter(meeting.startsAt),
-          workspaceConsentAt: now, workspaceConsentVersion: WORKSPACE_CONSENT_VERSION,
+          createdAt: now, privacyPolicyVersion: PRIVACY_POLICY_VERSION,
         }, select: { id: true, createdAt: true } });
         await enqueueMeetingDelivery(tx, registration, meeting.startsAt);
         return registration.id;

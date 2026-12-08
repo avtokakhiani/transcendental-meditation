@@ -84,9 +84,9 @@ export function BookCatalog({ books }: { books: BookCard[] }) {
             <ul id="book-catalog-grid" className={`${styles.grid} mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4`}>
               {books.map((book, index) => (
                 <li key={book.id} id={book.id} className="min-w-0" hidden={!expanded && index >= INITIAL_BOOK_COUNT}>
-                  <div className={`${styles.card} mx-auto block rounded-sm`}>
+                  <BookContentLink book={book} kind="block" labelledBy={`catalog-title-${book.id}`} className={`${styles.card} mx-auto block rounded-sm`}>
                     <div className={styles.coverFrame}>
-                      <BookContentLink book={book} kind="cover" className={styles.catalogCover}>
+                      <div className={styles.catalogCover} data-book-cover>
                         <BookCover
                           title={book.title}
                           author={book.author}
@@ -94,14 +94,14 @@ export function BookCatalog({ books }: { books: BookCard[] }) {
                           featured
                           className="block"
                         />
-                      </BookContentLink>
+                      </div>
                     </div>
-                    <h3 className="mt-5 text-base leading-snug text-plum-800 sm:text-lg"><BookContentLink book={book} kind="title">{book.title}</BookContentLink></h3>
+                    <h3 id={`catalog-title-${book.id}`} data-book-title className="mt-5 text-base leading-snug text-plum-800 sm:text-lg">{book.title}</h3>
                     <p className="mt-1 text-sm text-plum-400">
                       {book.author !== null ? `${book.author} · ` : ''}
                       {book.pageCount} გვერდი
                     </p>
-                  </div>
+                  </BookContentLink>
                 </li>
               ))}
             </ul>

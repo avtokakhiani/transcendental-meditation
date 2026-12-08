@@ -39,9 +39,9 @@ export function reminderIsCurrent(startsAt: Date, registeredAt: Date, now: Date)
   return Boolean(due && now >= due && now.getTime() <= due.getTime() + REMINDER_GRACE_MS && day(startsAt) === day(now) + 1);
 }
 
-export function meetingLinks(meeting: { id: string; startsAt: Date; endsAt: Date | null; format: string; location: string | null; meetUrl: string | null }) {
+export function meetingLinks(meeting: { id: string; startsAt: Date; endsAt: Date | null; format: string; location: string | null; mapsUrl?: string | null; meetUrl: string | null }) {
   if (!meeting.endsAt || meeting.endsAt <= meeting.startsAt) throw new Error('Meeting end time required');
-  const mapsUrl = meeting.format === 'in_person' ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meeting.location || '')}` : '';
+  const mapsUrl = meeting.format === 'in_person' ? meeting.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meeting.location || '')}` : '';
   const calendar = new URL('https://calendar.google.com/calendar/render');
   const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
   calendar.search = new URLSearchParams({ action: 'TEMPLATE', text: 'learnTM.ge', ctz: MEETING_ZONE,

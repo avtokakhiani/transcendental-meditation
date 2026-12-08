@@ -1,0 +1,9 @@
+.controls { position: relative; display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .75rem auto 0; max-width: 24rem; }
+.arrow { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--color-plum-300); border-radius: 50%; color: var(--color-plum-700); }
+.arrow:hover:not(:disabled) { background: var(--color-cream-200); }
+.arrow:disabled { opacity: .35; }
+.positions { display: flex; justify-content: center; min-width: 0; }
+.position { display: grid; place-items: center; width: 32px; height: 44px; }
+.position span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-plum-300); }
+.position[aria-current] span { background: var(--color-plum-800); }
+.arrow:focus-visible, .position:focus-visible { outline: 2px solid var(--color-plum-700); outline-offset: 2px; border-radius: 1rem; }

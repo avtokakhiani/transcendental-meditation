@@ -76,7 +76,6 @@ export default function CorporatePage() {
             <div className={styles.body}>{(collectionAvailable ? copy.form.description : copy.form.description.slice(0, 1)).map(text => <p key={text}>{text}</p>)}</div>
           </div>
           {collectionAvailable ? <CorporateForm /> : <p role="status">მოთხოვნების ონლაინ გაგზავნა დროებით მიუწვდომელია.</p>}
-          <p className="my-4 text-sm leading-7">Google-ის გამოყენების გარეშე ტელეფონით შეთანხმება: <a href="tel:+995511308939" className="underline underline-offset-4">+995 511 30 89 39</a>.</p>
         </section>
       </div>
     </div>

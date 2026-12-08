@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { registrationError, registrationSubmissionSchema } from '@/lib/meetings';
 import { prisma } from '@/server/db';
 import { MeetingUnavailable, registerForMeeting } from '@/server/services/meetings';
-import { meetingDeliveryEnabled, meetingLinks } from '@/server/meeting-workspace-policy';
+import { meetingPrivacyBlocked, meetingLinks } from '@/server/meeting-workspace-policy';
 import { noUpcomingMeetingsNotice, publicMeetingRegistrationEnabled } from '@/lib/meeting-registration-policy';
 
 export const runtime = 'nodejs';
@@ -16,9 +16,9 @@ export async function POST(request: Request) {
       status: 403, headers: { 'Cache-Control': 'no-store' },
     });
   }
-  if (!meetingDeliveryEnabled() || process.env.MEETING_WORKER_ENABLED !== 'true') return fail(503);
   const expectedOrigin = process.env.NODE_ENV === 'production' ? process.env.SITE_URL : new URL(request.url).origin;
   if (!expectedOrigin || request.headers.get('origin') !== expectedOrigin) return fail(403);
+  if (meetingPrivacyBlocked()) return fail(503);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return fail(415);
   if (Number(request.headers.get('content-length')) > 8192) return fail(413);
   let input: unknown;

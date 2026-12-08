@@ -8,5 +8,36 @@
 .prose { display: flow-root; }
 .prose a, .caption a, .references a { text-decoration: underline; text-underline-offset: .2em; }
 .references { max-width: 800px; margin: 3rem auto; padding-inline: 1.5rem; overflow-wrap: anywhere; }
+@media (width < 64rem) {
+  .prose > .figure {
+    margin-block: 32px;
+  }
+  .prose > .figure:first-child {
+    margin-top: 0;
+  }
+  .prose.prose > .figure + * {
+    margin-top: 32px;
+  }
+  .research {
+    margin-bottom: 32px;
+  }
+  .research > .figure {
+    margin-block: 0;
+  }
+  .prose.prose > .research + * {
+    margin-top: 0;
+  }
+  /* A terminal graphic followed by references has one boundary, not figure
+     margin + article padding + references margin. Other closing sections stay put. */
+  :global(div):has(> .prose > :last-child:is(.figure, .research)):has(+ .references) {
+    padding-bottom: 0;
+  }
+  :global(div):has(+ .references) > .prose > :last-child:is(.figure, .research) {
+    margin-bottom: 0;
+  }
+  :global(div):has(> .prose > :last-child:is(.figure, .research)) + .references {
+    margin-top: 32px;
+  }
+}
 @media(min-width: 1024px) { .research { grid-template-columns: 1fr 1fr; gap: 3rem; } .chartLeft > :last-child { order: -1; } .wrapLeft { float: left; margin-right: 2rem; } .wrapRight { float: right; margin-left: 2rem; } }
 @media(max-width: 639px) { .figure { width: 100% !important; } }

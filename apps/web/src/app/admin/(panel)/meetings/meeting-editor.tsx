@@ -2,10 +2,11 @@
 
 import { useActionState, useRef, useState } from 'react';
 import { defaultMeetingEnd, meetingClockInput } from '@/lib/meeting-time';
+import { tmCenterLocation } from '@/content/location';
 import { saveMeeting } from './actions';
 
 export interface EditableMeeting {
-  id: string; startsAt: string; endsAt: string; format: string; location: string | null;
+  id: string; startsAt: string; endsAt: string; format: string; location: string | null; mapsUrl?: string | null;
   joiningInstructions: string | null; status: string; capacity: number | null;
   registrationClosesAt: string;
 }
@@ -27,15 +28,28 @@ export function MeetingEditor({ meeting }: { meeting?: EditableMeeting }) {
   const [endsAt, setEndsAt] = useState(meeting?.endsAt || defaultMeetingEnd(meeting?.startsAt || ''));
   const [closesAt, setClosesAt] = useState(meeting?.registrationClosesAt || '');
   const adjustedEnd = useRef(Boolean(meeting?.endsAt));
+  const [format, setFormat] = useState(meeting?.format || 'online');
+  const [location, setLocation] = useState(meeting?.location || '');
+  const [mapsUrl, setMapsUrl] = useState(meeting?.mapsUrl || '');
+  const locationEdited = useRef(false);
+  const mapsUrlEdited = useRef(false);
   const inputClass = 'mt-2 block w-full rounded-lg border border-plum-300 bg-cream-50 px-3 py-2 text-base';
   return <form action={action} className="grid gap-5 text-sm text-plum-800 sm:grid-cols-2">
     <input type="hidden" name="id" value={meeting?.id || ''} />
     <ScheduleInput name="startsAt" label="დაწყება (თბილისი)" value={startsAt} required onChange={value => { setStartsAt(value); if (!adjustedEnd.current) setEndsAt(defaultMeetingEnd(value)); }} />
     <ScheduleInput name="endsAt" label="დასრულება (თბილისი)" value={endsAt} required onChange={value => { adjustedEnd.current = Boolean(value); setEndsAt(value); }} />
     <ScheduleInput name="registrationClosesAt" label="რეგისტრაციის დასრულება (თბილისი)" value={closesAt} onChange={setClosesAt} />
-    <label>ფორმატი<select name="format" defaultValue={meeting?.format || 'online'} className={inputClass}><option value="online">ონლაინ</option><option value="in_person">პირისპირ</option></select></label>
+    <label>ფორმატი<select name="format" value={format} onChange={event => {
+      const next = event.target.value;
+      setFormat(next);
+      if (!meeting && next === 'in_person') {
+        if (!locationEdited.current) setLocation(tmCenterLocation.address);
+        if (!mapsUrlEdited.current) setMapsUrl(tmCenterLocation.mapsUrl);
+      }
+    }} className={inputClass}><option value="online">ონლაინ</option><option value="in_person">პირისპირ</option></select></label>
     <label>სტატუსი<select name="status" defaultValue={meeting?.status || 'draft'} className={inputClass}><option value="draft">მონახაზი</option><option value="open">რეგისტრაცია ღიაა</option><option value="closed">რეგისტრაცია დახურულია</option><option value="cancelled">გაუქმებულია</option></select></label>
-    <label>მდებარეობა<input name="location" maxLength={500} defaultValue={meeting?.location || ''} className={inputClass} /></label>
+    <label>მდებარეობა<input name="location" maxLength={500} value={location} onChange={event => { locationEdited.current = true; setLocation(event.target.value); }} className={inputClass} /></label>
+    {format === 'in_person' && <label>Google Maps-ის ბმული<input type="url" name="mapsUrl" maxLength={2000} value={mapsUrl} onChange={event => { mapsUrlEdited.current = true; setMapsUrl(event.target.value); }} className={inputClass} /></label>}
     <label>ადგილების რაოდენობა (ცარიელი = შეუზღუდავი)<input type="number" name="capacity" min={1} max={1000000} defaultValue={meeting?.capacity ?? ''} className={inputClass} /></label>
     <label className="sm:col-span-2">დამატებითი ინსტრუქცია<textarea name="joiningInstructions" maxLength={2000} defaultValue={meeting?.joiningInstructions || ''} className={inputClass} /></label>
     {meeting && <details className="sm:col-span-2"><summary>განრიგის შეცვლა და გაუქმება</summary><p className="mt-3 leading-7">რეგისტრაციის შემდეგ დროის, ფორმატისა და მისამართის შეცვლა საჭიროებს მონაწილეებთან შეთანხმებას. გაუქმება აჩერებს გაუგზავნელ წერილებს; მონაწილეებს ცალკე შეატყობინეთ. რეგისტრაციისთვის Calendar და შეხვედრის ბმული მზად უნდა იყოს.</p></details>}

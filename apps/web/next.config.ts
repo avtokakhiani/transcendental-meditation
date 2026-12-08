@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
       { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
       { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
       { key: 'Referrer-Policy', value: 'same-origin' },
-    ] }, { source: '/admin/article-preview/:path*', headers: [
+    ] }, ...['/admin/books/:path*', '/admin/book-preview/:path*'].map(source => ({ source, headers: [
+      { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+      { key: 'Referrer-Policy', value: 'same-origin' },
+    ] })), { source: '/admin/article-preview/:path*', headers: [
       { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
       { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
       { key: 'Referrer-Policy', value: 'same-origin' },

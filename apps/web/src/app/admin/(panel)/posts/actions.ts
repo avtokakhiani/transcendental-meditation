@@ -16,6 +16,7 @@ export async function savePostAction(_previous: FormState, data: FormData): Prom
     const intent = intentSchema.parse(read(data, 'intent') || 'save');
     const input = intent === 'save' || intent === 'publish' ? articleInputSchema.parse({
       ...Object.fromEntries(['title', 'slug', 'displayHeading', 'cardTitle', 'excerpt', 'cardExcerpt', 'editorialByline', 'category', 'coverImageUrl', 'coverImageAlt', 'coverCrop', 'seoTitle', 'seoDescription', 'layoutKey'].map(key => [key, read(data, key)])),
+      heroOverlay: data.has('heroOverlay') ? Number(read(data, 'heroOverlay')) : undefined,
       body: { format: read(data, 'bodyFormat'), serialized: read(data, 'body') },
     }) : undefined;
     const saved = await changeArticle(prisma, { id: read(data, 'id') || undefined, expectedVersion: z.coerce.number().int().nonnegative().parse(read(data, 'version')), expectedLegacyToken: read(data, 'legacyToken'), actorId: user.id, intent, input, revisionId: read(data, 'revisionId') || undefined, aliasSlug: read(data,'aliasSlug') || undefined });

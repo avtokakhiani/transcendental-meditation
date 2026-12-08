@@ -1,6 +1,6 @@
 /**
  * Owner-approved production activation, 6 December 2026. Delivery/readiness
- * settings and server-side consent remain independent submission safeguards.
+ * settings and server-side privacy safeguards remain independent.
  */
 export function publicMeetingRegistrationEnabled(): boolean {
   return true;

@@ -12,6 +12,7 @@ import {
   BetweenVerticalEnd,
   BetweenVerticalStart,
   Columns3,
+  Captions,
   Rows3,
   TableCellsMerge,
   Trash2,
@@ -33,13 +34,14 @@ const ALIGN_OPTIONS: ReadonlyArray<{ value: ImageAlign; label: string; icon: typ
 
 const SIZES = [25, 50, 75, 100] as const;
 
-export function ImageBubbleMenu({ editor }: { editor: Editor }) {
+export function ImageBubbleMenu({ editor, captions = false }: { editor: Editor; captions?: boolean }) {
   const image = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
       align: (e.getAttributes('image').align as ImageAlign | undefined) ?? 'center',
       width: (e.getAttributes('image').width as number | null | undefined) ?? null,
       alt: (e.getAttributes('image').alt as string | null | undefined) ?? '',
+      caption: (e.getAttributes('image').caption as string | undefined) ?? '',
     }),
   });
 
@@ -49,7 +51,7 @@ export function ImageBubbleMenu({ editor }: { editor: Editor }) {
       pluginKey="imageMenu"
       shouldShow={({ editor: e }) => e.isActive('image')}
       options={{ placement: 'top', offset: 8 }}
-      className={menuClass}
+      className={captions ? `${menuClass} max-w-[calc(100vw-1rem)] flex-wrap` : menuClass}
     >
       {ALIGN_OPTIONS.map(({ value, label, icon: Icon, flip }) => (
         <ToolbarButton
@@ -84,6 +86,10 @@ export function ImageBubbleMenu({ editor }: { editor: Editor }) {
       >
         <Type aria-hidden="true" className="size-4" />
       </ToolbarButton>
+      {captions ? <ToolbarButton label="სურათის წარწერა" active={Boolean(image.caption)} onClick={() => {
+        const caption = window.prompt('სურათის წარწერა (არასავალდებულო)', image.caption);
+        if (caption !== null) editor.chain().focus().updateAttributes('image', { caption: caption.trim().slice(0, 2000) }).run();
+      }}><Captions aria-hidden="true" className="size-4" /></ToolbarButton> : null}
       <ToolbarButton label="სურათის წაშლა" onClick={() => editor.chain().focus().deleteSelection().run()}>
         <Trash2 aria-hidden="true" className="size-4 text-rose-600" />
       </ToolbarButton>

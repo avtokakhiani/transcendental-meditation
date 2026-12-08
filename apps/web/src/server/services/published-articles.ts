@@ -4,6 +4,7 @@ import { parseArticleDocument, type ArticleDocument } from '../../lib/articles/d
 import {validatePublicationLayout} from '../../lib/articles/layout-contract';
 import { validateRevisionBody } from '../../lib/articles/revision-contract';
 import type { PostCard } from './posts';
+import { ARTICLES_PER_PAGE, type ArticleListingPage } from '../../lib/articles/pagination';
 
 export interface PublishedArticle {
   id: string; postId: string; slug: string; canonicalSlug: string; isAlias: boolean;
@@ -45,6 +46,19 @@ export async function listPublishedArticles(db: PrismaClient, now = new Date()) 
   const rows = await db.post.findMany({where: {...eligibility(now), kind: 'article'}, select, orderBy: [{publishedAt:'desc'},{slug:'asc'}]});
   return rows.map(row => validatedPublishedArticle(row,now)).filter((row): row is PublishedArticle => row !== null)
     .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.slug.localeCompare(b.slug));
+}
+/** Bounded listing query; use the same published revision validation as article pages. */
+export async function listPublishedArticlePage(db: PrismaClient, requestedPage = 1, now = new Date()): Promise<ArticleListingPage> {
+  const where = { ...eligibility(now), kind: 'article', publishedRevisionPostId: { equals: db.post.fields.id } };
+  const total = await db.post.count({ where });
+  const pages = Math.max(1, Math.ceil(total / ARTICLES_PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requestedPage) ? requestedPage : 1));
+  const rows = await db.post.findMany({ where, select, orderBy: [{ publishedAt: 'desc' }, { slug: 'asc' }],
+    skip: (page - 1) * ARTICLES_PER_PAGE, take: ARTICLES_PER_PAGE });
+  const items = rows.map(row => validatedPublishedArticle(row, now)).filter((article): article is PublishedArticle => article !== null)
+    .map(({ slug, publishedAt, title, description, author, readingMinutes, category, image }) =>
+      ({ slug, publishedAt, title, description, author, readingMinutes, category, image }));
+  return { items, page, pages, total };
 }
 export async function getPublishedArticle(db: PrismaClient, slug: string, now = new Date()): Promise<PublishedArticle|null> {
   const row = await db.post.findFirst({where: {...eligibility(now),slug},select});

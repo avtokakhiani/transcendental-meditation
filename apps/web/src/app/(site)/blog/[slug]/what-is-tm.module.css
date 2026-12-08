@@ -2,3 +2,14 @@
   outline: 2px solid var(--color-plum-700);
   outline-offset: 4px;
 }
+
+@media (width < 64rem) {
+  /* Match the existing text-to-graphic gap without adding two section paddings. */
+  .page :global(section[aria-labelledby='tm-different-heading']) {
+    padding-bottom: 0;
+  }
+
+  .page :global(section[aria-labelledby='tm-restful-alertness-heading']) {
+    padding-top: var(--research-column-gap);
+  }
+}

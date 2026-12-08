@@ -1,159 +1,87 @@
-.section {
-  padding: 3rem 1.25rem;
-  background-color: var(--color-cream-200);
-  color: var(--color-plum-800);
-}
-
-.content {
-  max-width: 84rem;
-  margin-inline: auto;
-}
-
-.heading {
-  max-width: 48rem;
-  margin-inline: auto;
-  font-size: 1.5rem;
-  font-weight: 400;
-  line-height: 1.45;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.carousel {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 2.5rem;
-}
-
+﻿.section { padding: 3rem 1.25rem; background-color: var(--color-cream-200); color: var(--color-plum-800); }
+.content { position: relative; max-width: 84rem; margin-inline: auto; }
+.heading { max-width: 48rem; margin-inline: auto; font-size: 1.5rem; font-weight: 400; line-height: 1.45; text-align: center; text-wrap: balance; }
+.carousel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 1rem; margin-top: 1.5rem; }
 .viewport {
   --visible-cards: 1;
   --card-gap: 1.5rem;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 1.25rem;
-}
-
-.track {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - (var(--visible-cards) - 1) * var(--card-gap)) / var(--visible-cards));
-  gap: var(--card-gap);
-  transition: transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.card {
-  display: grid;
-  grid-template-rows: minmax(var(--summary-height, 0px), 1fr) auto;
-  row-gap: 1rem;
+  column-gap: var(--card-gap);
   min-width: 0;
-  min-height: var(--card-min-height, 20rem);
-  padding: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 4px;
+  margin: -4px;
+}
+.viewport::-webkit-scrollbar { display: none; }
+.slide { display: flex; min-width: 0; container-type: inline-size; scroll-snap-align: start; scroll-snap-stop: always; }
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+  min-width: 0;
+  /* Shared heights are based on the complete collection, never the current page/slide.
+     Intrinsic minimums keep enlarged text readable without clipping. */
+  --card-height: 14.5rem;
+  block-size: var(--card-height);
+  min-block-size: min-content;
+  padding: 1.25rem;
   border-radius: 1.25rem;
   background-color: var(--color-cream-50);
-  overflow-wrap: break-word;
-}
-
-.summary {
-  align-self: start;
-  color: var(--color-plum-700);
-  font-size: 0.9375rem;
-  line-height: 1.65;
-}
-
-.citation {
-  display: grid;
-  grid-template-rows: var(--authors-height, auto) var(--source-height, auto);
-  gap: 0.5rem;
-}
-
-.authors {
-  align-self: start;
-  color: var(--color-plum-700);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.6;
-}
-
-.source {
-  align-self: start;
-  color: var(--color-plum-500);
-  font-size: 0.8125rem;
-  line-height: 1.65;
-}
-
-.source a {
   color: inherit;
   text-decoration: none;
-  text-underline-offset: 3px;
+  overflow-wrap: break-word;
+  cursor: pointer;
 }
-
-.source a:hover,
-.source a:focus-visible {
-  text-decoration: underline;
-}
-
-.controlSlot {
-  width: 100%;
-  aspect-ratio: 1;
-}
-
-.control {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1;
-  border: 1px solid var(--color-plum-300);
-  border-radius: 50%;
-  color: var(--color-plum-500);
-  background-color: transparent;
-  transition: background-color 200ms ease;
-}
-
-.control:hover {
-  background-color: var(--color-cream-100);
-}
-
-.control:focus-visible,
-.viewport:focus-visible {
-  outline: 2px solid var(--color-plum-500);
-  outline-offset: 4px;
-}
-
+.title { flex-shrink: 0; color: var(--color-plum-700); font-size: 1rem; font-weight: 400; line-height: 1.55; }
+.citation { display: grid; flex-shrink: 0; gap: var(--citation-gap, .25rem); }
+.authors { flex-shrink: 0; color: var(--color-plum-700); font-size: .8125rem; font-weight: 500; line-height: 1.6; }
+.source { --source-limit: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--source-lines, 1); line-clamp: var(--source-lines, 1); overflow: hidden; color: var(--color-plum-500); font-size: .8125rem; line-height: 1.65; }
+.indicator { display: flex; align-items: center; gap: .4rem; color: var(--color-plum-700); font-size: .8125rem; line-height: 1.6; text-decoration: underline; text-underline-offset: 3px; }
+.indicator svg { flex: none; }
+.card:hover .indicator { color: var(--color-plum-800); }
+.control { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-plum-300); border-radius: 50%; color: var(--color-plum-500); background: transparent; }
+.control:hover:not(:disabled) { background: var(--color-cream-100); }
+.control:disabled { opacity: .35; }
+.card:focus-visible, .control:focus-visible, .viewport:focus-visible { outline: 2px solid var(--color-plum-500); outline-offset: 3px; }
+.viewport:focus-visible { border-radius: 1.25rem; }
+.sideControl { display: none; }
+/* Reuse the homepage controls, with 24px minimum dot targets even at 320px / 8 studies. */
+.compactControls > :global(div) { gap: 0; }
+.compactControls > :global(div) > :global(div) { flex: 1; }
+.compactControls > :global(div) > :global(div) > :global(button) { min-width: 24px; }
+.desktopStatus { display: none; }
+/* Respond to actual card width, including the two-card tablet arrangement. */
+@container (max-width: 20.5rem) { .card { --card-height: 16rem; } }
 @media (min-width: 40rem) {
-  .section {
-    padding: 4rem 1.5rem;
-  }
-
-  .heading {
-    font-size: 1.75rem;
-  }
-
-  .carousel {
-    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-    gap: 1rem;
-  }
-
-  .viewport {
-    --visible-cards: 2;
-  }
-
+  .section { padding: 4rem 1.5rem; }
+  .heading { font-size: 1.75rem; }
+  .viewport { --visible-cards: 2; }
+  .source { --source-limit: 3; }
+  .card { --card-height: 16rem; }
+  @container (max-width: 20.5rem) { .card { --card-height: 17.5rem; } }
 }
-
 @media (min-width: 64rem) {
-  .section {
-    padding: 5.5rem 2.5rem;
-  }
-
-  .viewport {
-    --visible-cards: 3;
-  }
+  .citation { min-width: 0; }
+  .authors { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .source { --source-limit: 2; }
+  .section { padding: 5.5rem 2.5rem; }
+  .carousel { grid-template-columns: 44px minmax(0, 1fr) 44px; margin-top: 2.5rem; }
+  .sideControl { display: grid; }
+  .compactControls { display: none; }
+  .desktopStatus { display: block; position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .track,
-  .control {
-    transition: none;
-  }
-}
+@media (min-width: 80rem) { .viewport { --visible-cards: 3; } }
+/* Very narrow text columns occur with enlarged text. Reserve room for the same
+   untruncated titles/authors on every page, rather than clipping individual cards. */
+@container (max-width: 17.25rem) { .card { --card-height: 18rem; } }
+@container (max-width: 15rem) { .card { --card-height: 20rem; } }
+@container (max-width: 11rem) { .card { --card-height: 26rem; } }
+@container (max-width: 8rem) { .card { --card-height: 38rem; } }

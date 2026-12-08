@@ -1,7 +1,12 @@
+'use client';
+
 import { ExternalLink } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { externalLinkProps } from '@/lib/links';
 import headingStyles from './section-heading.module.css';
+import { CarouselControls } from './carousel-controls';
+import styles from './media-coverage.module.css';
 
 const PUBLICATIONS = [
   {
@@ -34,6 +39,28 @@ const PUBLICATIONS = [
 ] as const;
 
 export function MediaCoverage() {
+  const viewport = useRef<HTMLUListElement>(null);
+  const viewportId = useId();
+  const [active, setActive] = useState(0);
+  const measure = useCallback(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const step = (element.firstElementChild?.getBoundingClientRect().width ?? 0) + parseFloat(getComputedStyle(element).columnGap);
+    setActive(step ? Math.max(0, Math.min(PUBLICATIONS.length - 1, Math.round(element.scrollLeft / step))) : 0);
+  }, []);
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [measure]);
+  function select(index: number) {
+    const element = viewport.current;
+    if (!element) return;
+    const step = (element.firstElementChild?.getBoundingClientRect().width ?? 0) + parseFloat(getComputedStyle(element).columnGap);
+    element.scrollTo({ left: index * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
   return (
     <section
       aria-labelledby="media-coverage-heading"
@@ -48,14 +75,18 @@ export function MediaCoverage() {
         </h2>
         <div aria-hidden="true" className="mx-auto mt-3 h-0.5 w-12 bg-saffron-500" />
 
-        <ul className="mt-5 grid auto-rows-fr gap-4 md:grid-cols-3 lg:gap-6">
+        <ul ref={viewport} id={viewportId} className={`${styles.cards} mt-5 gap-4 lg:gap-6`} onScroll={measure} tabIndex={0} aria-label="მედიის ბარათები" onKeyDown={event => {
+          if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          select(event.key === 'Home' ? 0 : event.key === 'End' ? PUBLICATIONS.length - 1 : Math.max(0, Math.min(PUBLICATIONS.length - 1, active + (event.key === 'ArrowRight' ? 1 : -1))));
+        }}>
           {PUBLICATIONS.map(({ name, logo, logoWidth, logoHeight, description, href }, index) => (
             <li key={name} className="min-w-0">
               <a
                 href={href}
                 {...externalLinkProps(href)}
                 aria-labelledby={`media-publication-${index} media-link-${index}`}
-                className="group flex h-full flex-col rounded-xl border border-cream-300 bg-cream-50 p-5 text-plum-800 transition-colors hover:border-plum-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700"
+                className="group relative flex h-full flex-col rounded-xl border border-cream-300 bg-cream-50 p-5 text-plum-800 transition-colors hover:border-plum-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700"
               >
                 <h3
                   id={`media-publication-${index}`}
@@ -86,6 +117,7 @@ export function MediaCoverage() {
             </li>
           ))}
         </ul>
+        <div className={styles.navigation}><CarouselControls active={active} labels={PUBLICATIONS.map(item => item.name)} select={select} controls={viewportId} label="მედიის ბარათების ნავიგაცია" /></div>
       </div>
     </section>
   );

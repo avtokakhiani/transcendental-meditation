@@ -53,6 +53,25 @@
   object-fit: contain;
 }
 
+@media (width < 64rem) {
+  /* The completed TM introduction already owns these two boundaries locally. */
+  .section:not([aria-labelledby='tm-different-heading']):has(+ .section) {
+    padding-bottom: 0;
+  }
+
+  .section + .section:not([aria-labelledby='tm-restful-alertness-heading']) {
+    padding-top: 32px;
+  }
+
+  .section:has(+ :global(section[aria-labelledby$='-research-carousel-heading'])) {
+    padding-bottom: 0;
+  }
+
+  .section + :global(section[aria-labelledby$='-research-carousel-heading']) {
+    padding-top: 32px;
+  }
+}
+
 @media (min-width: 64rem) {
   .layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));

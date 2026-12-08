@@ -11,9 +11,10 @@ interface MediaItem {
   url: string;
   originalName: string;
   byteSize: number;
+  contentType?: string;
 }
 
-export function MediaLibrary({ items }: { items: MediaItem[] }) {
+export function MediaLibrary({ items, filtered = false }: { items: MediaItem[]; filtered?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -51,16 +52,16 @@ export function MediaLibrary({ items }: { items: MediaItem[] }) {
       {error !== null ? <p className="mt-3 text-sm text-rose-600">{error}</p> : null}
 
       {items.length === 0 ? (
-        <p className="mt-8 rounded-3xl border border-dashed border-cream-300 p-12 text-center text-plum-400">სურათები ჯერ არ არის.</p>
+        <p className="mt-8 rounded-3xl border border-dashed border-cream-300 p-12 text-center text-plum-400">{filtered ? 'შესაბამისი სურათები ვერ მოიძებნა.' : 'სურათები ჯერ არ არის.'}</p>
       ) : (
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {items.map((item) => (
             <li key={item.id} className="overflow-hidden rounded-2xl border border-cream-300 bg-cream-50">
               <img src={item.url} alt="" loading="lazy" className="aspect-[4/3] w-full bg-white object-cover" />
               <div className="flex items-center gap-2 p-3">
-                <p className="min-w-0 flex-1 truncate text-xs text-plum-500" title={item.originalName}>
-                  {item.originalName}
-                </p>
+                <div className="min-w-0 flex-1"><p className="truncate text-xs text-plum-500" title={item.originalName}>{item.originalName}</p>
+                  <p className="mt-1 truncate text-xs text-plum-400">{item.contentType} · {Math.max(1, Math.round(item.byteSize / 1024))} KB</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => copy(item)}

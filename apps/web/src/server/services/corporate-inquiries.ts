@@ -4,10 +4,10 @@ import type { z } from 'zod';
 import type { corporateInquirySchema } from '@/lib/corporate-inquiry';
 import { twelveMonthsAfter } from '@/lib/privacy-retention';
 import { enqueueCorporateDelivery } from '../meeting-delivery';
-import { hasWorkspaceConsent, requireWorkspaceConsent, WORKSPACE_CONSENT_VERSION, type WorkspaceConsentInput } from '@/lib/workspace-consent';
+import { hasWorkspaceRequest } from '@/server/workspace-processing';
+import { PRIVACY_POLICY_VERSION } from '@/lib/privacy-policy-version';
 
-export async function storeCorporateInquiry(db: PrismaClient, input: z.infer<typeof corporateInquirySchema> & Partial<WorkspaceConsentInput>, secret: string, now = new Date()) {
-  requireWorkspaceConsent(input);
+export async function storeCorporateInquiry(db: PrismaClient, input: z.infer<typeof corporateInquirySchema>, secret: string, now = new Date()) {
   const content = { name: input.name, organization: input.organization, email: input.email.toLowerCase(), phone: input.phone, contactMethod: input.contactMethod, message: input.message };
   const bucket = Math.floor(now.getTime() / 600000);
   const keyFor = (value: number) => createHmac('sha256', secret).update(`${value}:${JSON.stringify(content)}`).digest('hex');
@@ -20,9 +20,9 @@ export async function storeCorporateInquiry(db: PrismaClient, input: z.infer<typ
   const saved = recent || await tx.corporateInquiry.upsert({
     where: { deduplicationKey }, update: {},
     create: { ...content, deduplicationKey, lastBusinessContactAt: now, retentionExpiresAt: twelveMonthsAfter(now),
-      workspaceConsentAt: now, workspaceConsentVersion: WORKSPACE_CONSENT_VERSION },
+      createdAt: now, privacyPolicyVersion: PRIVACY_POLICY_VERSION },
   });
-  if (!hasWorkspaceConsent(saved) || saved.processingRestrictedAt) throw new Error('Existing record does not permit Google processing');
+  if (!hasWorkspaceRequest(saved) || saved.processingRestrictedAt) throw new Error('Existing record does not permit Google processing');
   await enqueueCorporateDelivery(tx, saved);
   return { id: saved.id };
   }, { maxWait: 10000, timeout: 15000 });

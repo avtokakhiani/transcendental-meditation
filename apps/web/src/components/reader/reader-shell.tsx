@@ -37,6 +37,7 @@ interface ReaderShellProps {
   pageCount: number;
   pageNumbers: number[];
   toc: TocEntry[];
+  previewBasePath?: string;
   /** Server-rendered page sheets, each a section with data-reader-page and id="page-N". */
   children: React.ReactNode;
 }
@@ -49,10 +50,12 @@ function TocList({
   toc,
   currentPage,
   onSelect,
+  pageNumbers,
 }: {
   toc: TocEntry[];
   currentPage: number;
   onSelect: (page: number) => void;
+  pageNumbers: number[];
 }) {
   if (toc.length === 0) {
     return <p className="px-4 py-3 text-sm text-[var(--reader-muted)]">სარჩევი ცარიელია.</p>;
@@ -61,8 +64,9 @@ function TocList({
   return (
     <ol className="space-y-0.5">
       {toc.map((entry, index) => {
-        const nextStart = toc[index + 1]?.number ?? Infinity;
-        const current = currentPage >= entry.number && currentPage < nextStart;
+        const next = toc[index + 1];
+        const nextStart = next ? pageNumbers.indexOf(next.number) : Infinity;
+        const current = pageNumbers.indexOf(currentPage) >= pageNumbers.indexOf(entry.number) && pageNumbers.indexOf(currentPage) < nextStart;
         return (
           <li key={entry.number}>
             <button
@@ -74,7 +78,7 @@ function TocList({
               }`}
             >
               <span>{entry.title}</span>
-              <span className="shrink-0 text-xs text-[var(--reader-muted)] tabular-nums">{entry.number}</span>
+              <span className="shrink-0 text-xs text-[var(--reader-muted)] tabular-nums">{entry.position ?? entry.number}</span>
             </button>
           </li>
         );
@@ -83,7 +87,7 @@ function TocList({
   );
 }
 
-export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbers, toc, children }: ReaderShellProps) {
+export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbers, toc, children, previewBasePath }: ReaderShellProps) {
   const [prefs, setPrefs] = useState<ReaderPrefs>(DEFAULT_PREFS);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -96,7 +100,8 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
   const bookContent = useRef<HTMLDivElement>(null);
   useBookContentProtection(bookContent);
 
-  const chapterTitle = toc.filter((entry) => entry.number <= currentPage).at(-1)?.title ?? null;
+  const chapterTitle = toc.filter((entry) => pageNumbers.indexOf(entry.number) <= pageNumbers.indexOf(currentPage)).at(-1)?.title ?? null;
+  const bookHref = previewBasePath ?? `/books/${slug}`;
 
   useEffect(() => {
     setPrefs(loadPrefs());
@@ -140,7 +145,7 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
   // Open at the page in the URL. Re-applied once web fonts load, since they change page heights,
   // unless the reader has already started scrolling.
   useEffect(() => {
-    if (initialPage <= 1) return;
+    if (initialPage === pageNumbers[0]) return;
     const jump = () => {
       if (!userScrolled.current) pageElement(initialPage)?.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
@@ -150,7 +155,7 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
     events.forEach((name) => window.addEventListener(name, markScrolled, { passive: true, once: true }));
     void document.fonts.ready.then(jump);
     return () => events.forEach((name) => window.removeEventListener(name, markScrolled));
-  }, [initialPage]);
+  }, [initialPage, pageNumbers]);
 
   // Track which page is on screen and how far through the book the reader is.
   useEffect(() => {
@@ -182,10 +187,11 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
 
   // Keep the URL and the remembered position on the page being read, without adding history entries.
   useEffect(() => {
+    if (previewBasePath) return;
     saveLastPage(slug, currentPage);
     const url = `/books/${slug}/${currentPage}`;
     if (window.location.pathname !== url) window.history.replaceState(window.history.state, '', url);
-  }, [slug, currentPage]);
+  }, [slug, currentPage, previewBasePath]);
 
   function goTo(page: number) {
     userScrolled.current = true;
@@ -240,7 +246,7 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
             <PanelLeftClose aria-hidden="true" className="hidden size-5 lg:[[data-reader-toc=open]_&]:block" strokeWidth={1.5} />
             <PanelLeftOpen aria-hidden="true" className="size-5 lg:[[data-reader-toc=open]_&]:hidden" strokeWidth={1.5} />
           </button>
-          <Link href={`/books/${slug}`} aria-label="წიგნის გვერდზე დაბრუნება" title="წიგნის გვერდი" className={iconButton}>
+          <Link href={bookHref as never} aria-label="წიგნის გვერდზე დაბრუნება" title="წიგნის გვერდი" className={iconButton}>
             <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
           </Link>
           <div className="min-w-0 flex-1 px-2 text-center">
@@ -352,7 +358,7 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
           className="reader-toc sticky top-[66px] hidden h-[calc(100dvh-66px)] w-72 shrink-0 overflow-y-auto border-r border-[var(--reader-line)] bg-[var(--reader-bg)] px-3 py-6 lg:block"
         >
           <p className="px-4 pb-3 text-[11px] uppercase tracking-[0.22em] text-[var(--reader-muted)]">სარჩევი</p>
-          <TocList toc={toc} currentPage={currentPage} onSelect={goTo} />
+          <TocList toc={toc} currentPage={currentPage} onSelect={goTo} pageNumbers={pageNumbers} />
         </aside>
 
         <main className="min-w-0 flex-1 px-3 py-6 sm:px-6 sm:py-10">
@@ -360,7 +366,7 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
           <div className="reader-column mt-12 pb-16 text-center">
             <p className="font-serif text-lg text-[var(--reader-muted)]">დასასრული ✦</p>
             <Link
-              href={`/books/${slug}`}
+              href={bookHref as never}
               className="mt-5 inline-flex rounded-full border border-[var(--reader-line)] px-6 py-3 text-sm transition hover:bg-[var(--reader-line)]"
             >
               წიგნის გვერდზე დაბრუნება
@@ -380,7 +386,7 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-3">
-              <TocList toc={toc} currentPage={currentPage} onSelect={goTo} />
+              <TocList toc={toc} currentPage={currentPage} onSelect={goTo} pageNumbers={pageNumbers} />
             </div>
           </aside>
         </div>

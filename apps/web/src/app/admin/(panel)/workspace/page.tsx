@@ -1,6 +1,8 @@
 import { requirePrivacyAdministrator } from '@/server/auth';
 import { configuredWorkspaceTokenStore } from '@/server/workspace-token-store';
-import { WORKSPACE_ACCOUNT, meetingDeliveryEnabled, corporateDeliveryEnabled } from '@/server/meeting-workspace-policy';
+import { WORKSPACE_ACCOUNT, meetingDeliveryEnabled, corporateDeliveryEnabled, meetingPrivacyBlocked } from '@/server/meeting-workspace-policy';
+import { publicMeetingRegistrationEnabled } from '@/lib/meeting-registration-policy';
+import { publicCorporateInquiryEnabled } from '@/lib/corporate-registration-policy';
 import { meetingEmailTemplates, meetingMessages } from '@/lib/meeting-messages';
 import { deliveryStateLabel, deliveryKindLabel } from '@/lib/delivery-labels';
 import { prisma } from '@/server/db';
@@ -19,7 +21,9 @@ export default async function WorkspacePage({ searchParams }: { searchParams: Pr
     <p>მუდმივი ავტორიზაცია: {connected ? 'შენახულია (ცოცხალი წვდომა აქ არ მოწმდება)' : 'არ არის გამართული'}</p>
     {authorization && <p role="status">ავტორიზაცია: {authorization === 'saved' ? 'გადამოწმებულია და უსაფრთხოდ ინახება' : 'ვერ დასრულდა; შეამოწმეთ Google-ის პარამეტრები და უფლებები'}</p>}
     <p>წერილების ტექსტები დამტკიცებულია: {meetingEmailTemplates.approved ? 'კი' : 'ელოდება დამტკიცებულ ტექსტს'}. საიტის შეტყობინებები: {meetingMessages.approved ? 'კი' : 'ელოდება დამტკიცებულ ტექსტს'}.</p>
-    <p>შეხვედრების ავტომატური წერილები: {meetingDeliveryEnabled() ? 'ჩართულია' : 'გამორთულია'}. საჯარო რეგისტრაცია ცალკე წესით კვლავ გამორთულია.</p>
+    <p>საჯარო რეგისტრაცია: {publicMeetingRegistrationEnabled() && !meetingPrivacyBlocked() ? 'ჩართულია' : 'გამორთულია'}.</p>
+    <p>ორგანიზაციების მოთხოვნების მიღება: {publicCorporateInquiryEnabled() && !meetingPrivacyBlocked() ? 'ჩართულია' : 'გამორთულია'}.</p>
+    <p>შეხვედრების ავტომატური წერილები: {meetingDeliveryEnabled() ? 'ჩართულია' : 'გამორთულია'}.</p>
     {process.env.NODE_ENV === 'development' && !connected && <form method="post" action="/api/admin/workspace/start">
       <button type="submit" className="rounded-lg border p-3">ორგანიზატორის Calendar-ისა და Gmail-ის ავტორიზაცია</button>
       <p>ავტორიზაცია ინახება დაშიფრულ ადგილობრივ ფაილში და გამოიყენება წვდომის ავტომატურად გასაახლებლად. ეს მოქმედება წერილს არ აგზავნის და შეხვედრას არ ქმნის.</p>

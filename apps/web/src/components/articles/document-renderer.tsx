@@ -9,6 +9,7 @@ import { InteractiveVisual } from './interactive-visual';
 import styles from './document-renderer.module.css';
 import { PreservedSection, PreservedVisual } from './presets';
 import intro from '@/app/(site)/blog/[slug]/what-is-tm.module.css';
+import { ArticleHero } from './article-hero';
 
 function SourceLinks({ ids, doc }: { ids: string[]; doc: ArticleDocument }) {
   return ids.length ? <p className={styles.caption}>წყაროები: {ids.map((id, index) => <a key={id} href={`#source-${id}`} className="mr-2">[{doc.sources.findIndex(source => source.id === id) + 1 || index + 1}]</a>)}</p> : null;
@@ -51,9 +52,14 @@ export function RevisionArticle({ revision }: { revision: PostRevision }) {
     return revision.layoutKey === 'tm-introduction-v1' ? <article className={intro.page}><StructuredDocument document={document} /></article> : <StructuredDocument document={document} />;
   }
   const crop = ['top', 'bottom'].includes(presentation.coverCrop) ? presentation.coverCrop : 'center';
+  const standardHero = revision.layoutKey === 'standard-v1' && Boolean(revision.coverImageUrl);
   return <article data-article-revision={revision.id} className={revision.layoutKey === 'legacy-v1' ? 'mx-auto max-w-4xl px-6' : ''}>
+    {standardHero ? <ArticleHero image={revision.coverImageUrl!} alt={revision.coverImageAlt ?? ''}
+      title={revision.displayHeading ?? revision.title} byline={[revision.editorialByline, revision.category].filter(Boolean).join(' · ')}
+      crop={crop} overlay={presentation.heroOverlay} /> : <>
     <header className="mx-auto max-w-4xl px-6 pt-12"><h1 className="text-4xl font-light leading-snug text-plum-800">{revision.displayHeading ?? revision.title}</h1><p className="mt-5 text-sm text-plum-500">{[revision.editorialByline, revision.category].filter(Boolean).join(' · ')}</p></header>
     {revision.coverImageUrl ? <div className="mx-auto mt-10 max-w-5xl px-6"><img src={revision.coverImageUrl} alt={revision.coverImageAlt ?? ''} className="aspect-[16/9] w-full rounded-3xl object-cover" style={{ objectPosition: crop }} /></div> : null}
+    </>}
     {revision.document ? <StructuredDocument document={JSON.parse(revision.document)} /> : <ArticleContent><ArticleText><RichContent content={revision.content} format={revision.contentFormat} className={articleProseClassName} /></ArticleText></ArticleContent>}
   </article>;
 }

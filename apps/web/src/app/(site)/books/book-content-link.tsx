@@ -4,12 +4,13 @@ import type { BookCard } from '@/server/services/books';
 import { getBookHref } from './book-link';
 import styles from './book-content-link.module.css';
 
-/** Cover and title links share destinations and interaction styles in both book lists. */
-export function BookContentLink({ book, kind, className = '', children }: {
+/** Book presentations share destinations, semantic links and focus styles. */
+export function BookContentLink({ book, kind, className = '', labelledBy, children }: {
   book: Pick<BookCard, 'id' | 'slug'>;
-  kind: 'cover' | 'title';
+  kind: 'cover' | 'title' | 'block';
   className?: string;
+  labelledBy?: string;
   children: ReactNode;
 }) {
-  return <Link href={getBookHref(book)} className={`${styles.link} ${styles[kind]} ${className}`}>{children}</Link>;
+  return <Link href={getBookHref(book)} aria-labelledby={labelledBy} className={`${styles.link} ${styles[kind]} ${className}`}>{children}</Link>;
 }

@@ -1073,3 +1073,53 @@ operator computer remaining powered on.
 The action plan contains the final deployment/acceptance evidence locations and
 compatible rollback constraints. Preserve production data and the independent
 privacy ledger during any rollback; do not reapply migrations or broaden grants.
+
+
+### Local checkbox-free registration - 7 December 2026
+
+This is local source preparation after checkpoint 507aef2. Production retains
+its deployed consent-based release; no build, deployment or production settings
+change is authorized in this cycle.
+
+The approved notice and 13px responsive styling remain unchanged. Both public
+submission schemas accept the existing fields without a consent checkbox. New
+registration/inquiry rows record the actual accepted request time in createdAt
+and the server-selected privacyPolicyVersion (privacy-policy-2026-12-07-v1).
+This metadata documents a request, not explicit consent or legal verification.
+Bump the version when the applicable policy changes. Client-supplied consent,
+timestamps and policy-version fields are not used as submission evidence.
+
+Migration 20261207000000_submission_policy_version adds one nullable version
+column to each existing table. No defaults, historical backfill, consent updates,
+retention changes or new services are introduced. The migration was applied only
+to localhost SQL; before/after hashes and counts of existing column values matched.
+
+The unconditional WORKSPACE_TRANSFER_BASIS_UNVERIFIED API guard is removed.
+Submission acceptance no longer depends on whether the email worker is enabled;
+the existing production privacy prerequisites, origin/body/field checks, traps,
+throttling, transaction locks, deduplication and atomic job enqueue remain.
+Existing valid historical consent remains eligible. Withdrawn, restricted,
+expired and unclassified historical records do not gain new eligibility.
+
+The owner approved automatic processing of valid checkbox-free requests and
+assumes responsibility for the legal assessment. The added transfer-reference
+configuration, delivery deferral, and operator-attention restriction have been
+removed. This records owner direction, not an independent legal verification.
+No replacement configuration gate is introduced. The existing worker/delivery
+switches and production privacy/security safeguards remain unchanged.
+
+Eligible requests queue and send normal confirmations, reminders and owner
+notifications automatically. Historical valid consent, withdrawal/restriction,
+retention, uncertain-send safeguards and deduplication are preserved. Calendar
+and Meet event creation still excludes participant attendee lists. New requests
+never acquire fabricated explicit-consent timestamps or versions.
+
+Focused local verification: from apps/web, use
+pnpm exec tsx --test tests/meeting-registration-gates.test.ts tests/corporate-inquiries.test.ts
+and pnpm exec tsx tests/checkbox-free-registration-e2e.ts. The latter uses the
+running host development pages on localhost:31997, routes browser API requests
+through the actual handlers into a disposable localhost SQL database, and injects
+mock Calendar/Meet/Gmail transports. It checks desktop/mobile submission receipts,
+request metadata without consent, retry deduplication, automatic delivery without extra configuration,
+confirmations, reminders, administrator notifications and historical safeguards.
+No participant test request or Google API call reaches production.

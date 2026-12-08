@@ -25,6 +25,7 @@ model IntroductoryMeeting {
   meetUrl              String?  @db.NVarChar(500)
   format               String   @db.NVarChar(20)
   location             String?  @db.NVarChar(500)
+  mapsUrl              String?  @db.NVarChar(2000)
   joiningInstructions  String?  @db.NVarChar(2000)
   status               String   @default("draft") @db.NVarChar(20)
   capacity             Int?
@@ -39,6 +40,7 @@ model IntroductoryMeeting {
 
 /// Never included in public meeting responses. Legacy notification receipts remain for recovery.
 model MeetingRegistration {
+  privacyPolicyVersion   String? @db.VarChar(50)
   workspaceConsentAt     DateTime? @db.DateTime2
   workspaceConsentVersion String? @db.VarChar(50)
   workspaceConsentWithdrawnAt DateTime? @db.DateTime2
@@ -92,6 +94,7 @@ model MeetingDelivery {
 
 /// Private correspondence; owner notifications include only the approved submitted response fields.
 model CorporateInquiry {
+  privacyPolicyVersion   String? @db.VarChar(50)
   workspaceConsentAt     DateTime? @db.DateTime2
   workspaceConsentVersion String? @db.VarChar(50)
   workspaceConsentWithdrawnAt DateTime? @db.DateTime2
@@ -276,6 +279,17 @@ model Book {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  version Int @default(0)
+  nextPageNumber Int @default(1)
+  draftRevisionId String? @db.UniqueIdentifier
+  draftRevisionBookId String? @db.UniqueIdentifier
+  publishedRevisionId String? @db.UniqueIdentifier
+  publishedRevisionBookId String? @db.UniqueIdentifier
+  revisions BookRevision[] @relation("BookRevisions")
+  draftRevision BookRevision? @relation("BookDraft", fields: [draftRevisionBookId, draftRevisionId], references: [bookId, id], onDelete: NoAction, onUpdate: NoAction)
+  publishedRevision BookRevision? @relation("BookPublished", fields: [publishedRevisionBookId, publishedRevisionId], references: [bookId, id], onDelete: NoAction, onUpdate: NoAction)
+  slugAliases BookSlugAlias[]
+
   pages BookPage[]
   featuredIn HomepageSettings[]
 
@@ -283,17 +297,27 @@ model Book {
   @@map("books")
 }
 
-/// One screen of reading. Numbers are contiguous from 1 and form the reader URL (/books/x/3).
+/// One screen of reading. Number is a permanent URL identity; position controls reading order.
 model BookPage {
   id        String   @id @default(uuid()) @db.UniqueIdentifier
   bookId    String   @db.UniqueIdentifier
   number    Int
+  position Int @default(0)
+  version Int @default(0)
+  publishedAt DateTime?
+  draftRevisionId String? @db.UniqueIdentifier
+  draftRevisionPageId String? @db.UniqueIdentifier
+  publishedRevisionId String? @db.UniqueIdentifier
+  publishedRevisionPageId String? @db.UniqueIdentifier
+  revisions BookPageRevision[] @relation("BookPageRevisions")
+  draftRevision BookPageRevision? @relation("BookPageDraft", fields: [draftRevisionPageId, draftRevisionId], references: [pageId, id], onDelete: NoAction, onUpdate: NoAction)
+  publishedRevision BookPageRevision? @relation("BookPagePublished", fields: [publishedRevisionPageId, publishedRevisionId], references: [pageId, id], onDelete: NoAction, onUpdate: NoAction)
   /// Optional chapter heading; titled pages make up the book's table of contents.
   title     String?  @db.NVarChar(300)
   /// Same formats and renderer as posts.
   content       String   @db.NVarChar(Max)
   contentFormat String   @default("markdown") @db.NVarChar(10)
-  status        String   @default("published") @db.NVarChar(20)
+  status        String   @default("draft") @db.NVarChar(20)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -301,6 +325,44 @@ model BookPage {
 
   @@unique([bookId, number])
   @@map("book_pages")
+}
+
+model BookRevision {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  bookId String @db.UniqueIdentifier
+  number Int
+  data String @db.NVarChar(Max)
+  createdById String? @db.UniqueIdentifier
+  createdAt DateTime @default(now()) @db.DateTime2
+  book Book @relation("BookRevisions", fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  draftFor Book[] @relation("BookDraft")
+  publishedFor Book[] @relation("BookPublished")
+  @@unique([bookId, number])
+  @@unique([bookId, id])
+  @@map("book_revisions")
+}
+
+model BookPageRevision {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  pageId String @db.UniqueIdentifier
+  number Int
+  data String @db.NVarChar(Max)
+  createdById String? @db.UniqueIdentifier
+  createdAt DateTime @default(now()) @db.DateTime2
+  page BookPage @relation("BookPageRevisions", fields: [pageId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  draftFor BookPage[] @relation("BookPageDraft")
+  publishedFor BookPage[] @relation("BookPagePublished")
+  @@unique([pageId, number])
+  @@unique([pageId, id])
+  @@map("book_page_revisions")
+}
+
+model BookSlugAlias {
+  slug String @id @db.NVarChar(120)
+  bookId String @db.UniqueIdentifier
+  createdAt DateTime @default(now()) @db.DateTime2
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@map("book_slug_aliases")
 }
 
 /// Singleton homepage preferences; featured content never follows publication order.

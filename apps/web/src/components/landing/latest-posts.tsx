@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { PostCard } from '@/components/post-card';
 import type { PostCard as PostCardData } from '@/server/services/posts';
+import styles from './latest-posts.module.css';
 
 export function LatestPosts({ posts }: { posts: PostCardData[] }) {
   if (posts.length === 0) return null;
@@ -19,7 +20,7 @@ export function LatestPosts({ posts }: { posts: PostCardData[] }) {
           </Link>
         </div>
 
-        <div className="mt-7 grid gap-x-8 gap-y-0 sm:mt-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className={`${styles.grid} mt-7 grid gap-x-8 gap-y-0 sm:mt-8 md:grid-cols-2 lg:grid-cols-3`}>
           {posts.slice(0, 3).map((post, index) => (
             <PostCard key={post.id} post={post} index={index} variant="latest" />
           ))}
