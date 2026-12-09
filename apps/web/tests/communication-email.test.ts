@@ -7,7 +7,7 @@ import { defaultMeetingEnd, meetingClockInput } from '../src/lib/meeting-time';
 import { runMeetingWorker } from '../src/server/meeting-worker';
 import type { PrismaClient } from '../src/generated/prisma/client';
 
-const meeting = { id: '11111111-1111-4111-8111-111111111111', startsAt: new Date('2026-12-12T15:00:00+04:00'), endsAt: new Date('2026-12-12T16:00:00+04:00'), format: 'online', location: null as string | null, meetUrl: 'https://meet.google.com/abc-defg-hij' as string | null };
+const meeting = { teachers: [{ teacher: { fullName: 'Synthetic Teacher' } }], id: '11111111-1111-4111-8111-111111111111', startsAt: new Date('2026-12-12T15:00:00+04:00'), endsAt: new Date('2026-12-12T16:00:00+04:00'), format: 'online', location: null as string | null, meetUrl: 'https://meet.google.com/abc-defg-hij' as string | null };
 const inquiry = { id: '22222222-2222-4222-8222-222222222222', name: 'ნინო მაგალითი', organization: 'სატესტო ორგანიზაცია', email: 'synthetic@example.invalid', phone: '', contactMethod: 'ელფოსტით', message: '' };
 
 test('approved meeting wording, Tbilisi date/time and distinct formats survive HTML/plain-text rendering', () => {
@@ -67,7 +67,7 @@ test('default duration is 60 minutes in Tbilisi and reminder wording is suppress
 
 test('corporate-only worker configuration never schedules Calendar or meeting deliveries', async () => {
   let requested: unknown;
-  const db = { introductoryMeeting: { findMany() { throw new Error('Corporate flow must not query Calendar work'); } },
+  const db = { $executeRaw: async () => 1, introductoryMeeting: { findMany() { throw new Error('Corporate flow must not query Calendar work'); } },
     meetingDelivery: { updateMany: async () => ({ count: 0 }), count: async () => 0, findMany: async (input: unknown) => { requested = input; return []; } } } as unknown as PrismaClient;
   const result = await runMeetingWorker(db, { async request() { throw new Error('No provider operation expected'); } },
     { settings: { NODE_ENV: 'test', MEETING_WORKER_ENABLED: 'true', MEETING_DELIVERY_ENABLED: 'false', CORPORATE_DELIVERY_ENABLED: 'true', PRIVACY_EMAIL_DELIVERY_ENABLED: 'true' } });

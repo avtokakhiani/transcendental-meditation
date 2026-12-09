@@ -6,6 +6,7 @@ import { formatCompactMeetingDate, meetingConfirmationSchema, registrationError,
 import { FormPrivacyNotice } from '@/components/form-privacy-notice';
 import { noUpcomingMeetingsNotice, publicMeetingRegistrationEnabled } from '@/lib/meeting-registration-policy';
 import { meetingMessages } from '@/lib/meeting-messages';
+import { teacherDetails } from '@/lib/meeting-teachers';
 import styles from './meetings.module.css';
 
 export function MeetingRegistration({ titleId, standalone = false }: { titleId: string; standalone?: boolean }) {
@@ -45,7 +46,7 @@ export function MeetingRegistration({ titleId, standalone = false }: { titleId: 
   return (
     <div className={styles.content}>
       <Heading id={titleId} className={styles.title}>გაცნობითი შეხვედრები</Heading>
-      {upcoming.length > 0 && <p className={styles.subtitle}>აირჩიე შენთვის სასურველი შეხვედრა და გაიარე რეგისტრაცია.</p>}
+      {upcoming.length > 0 && <p className={styles.subtitle}>აირჩიე შენთვის სასურველი შეხვედრა და გაიარე რეგისტრაცია. დასწრება უფასოა.</p>}
       {registrationEnabled && loading ? <p role="status" className={styles.notice}>შეხვედრები იტვირთება…</p> : registrationEnabled && error ? (
         <div className={styles.notice}><p role="alert">{error}</p><button type="button" className={styles.retry} onClick={() => { setLoading(true); setVersion(value => value + 1); }}>სცადე ხელახლა</button></div>
       ) : upcoming.length === 0 ? (
@@ -53,6 +54,7 @@ export function MeetingRegistration({ titleId, standalone = false }: { titleId: 
       ) : <ul className={styles.list}>{upcoming.map(meeting => {
         const expanded = selected === meeting.id;
         const formId = `${id}-${meeting.id}`;
+        const teachers = teacherDetails(meeting.teachers || []);
         return <li key={meeting.id} className={styles.meeting} data-expanded={expanded}>
           <button type="button" className={styles.meetingButton} aria-expanded={expanded} aria-controls={expanded ? formId : undefined}
             disabled={meeting.availability !== 'open'} onClick={() => setSelected(expanded ? null : meeting.id)}>
@@ -61,7 +63,7 @@ export function MeetingRegistration({ titleId, standalone = false }: { titleId: 
                 <time dateTime={meeting.startsAt} className={styles.date}>{formatCompactMeetingDate(meeting.startsAt)}</time>
                 <span className={`${styles.format} ${meeting.format === 'online' ? styles.online : styles.inPerson}`}>{meeting.format === 'online' ? <Video size={14} aria-hidden="true" /> : <MapPin size={14} aria-hidden="true" />}{meeting.format === 'online' ? 'ონლაინ' : 'პირისპირ'}</span>
               </span>
-              {meeting.teacher && <span className={styles.teacher}>{meeting.teacher}</span>}
+              {Boolean(meeting.teachers?.length) && <span className={styles.teacher}>{teachers.teacherLabel}: {teachers.teacherNames}</span>}
               {meeting.format === 'in_person' && <span className={styles.location}>{meeting.location}</span>}
               {(meeting.availability !== 'open' || meeting.remaining !== null) && <span className={styles.availability}>{meeting.availability === 'closed' ? 'რეგისტრაცია დახურულია' : meeting.availability === 'full' ? 'ყველა ადგილი დაკავებულია' : `დარჩენილია ${meeting.remaining} ადგილი`}</span>}
             </span>

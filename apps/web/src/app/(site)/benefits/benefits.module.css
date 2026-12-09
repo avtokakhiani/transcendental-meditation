@@ -208,6 +208,10 @@
 }
 
 @media (width < 64rem) {
+  .featureIntro {
+    padding-block: 3.5rem;
+  }
+
   .featureIntro p,
   .featureHeading,
   .featureDescription {
@@ -233,6 +237,12 @@
     padding: 4rem;
   }
 
+}
+
+@media (min-width: 40rem) and (width < 64rem) {
+  .featureIntro {
+    padding-block: 4rem;
+  }
 }
 
 @media (min-width: 64rem) {

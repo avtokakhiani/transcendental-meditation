@@ -7,11 +7,14 @@ import { deliverMeetingJob, enqueueMeetingDelivery } from '../src/server/meeting
 import { registerForMeeting } from '../src/server/services/meetings';
 import { WORKSPACE_ACCOUNT } from '../src/server/meeting-workspace-policy';
 import { acceptedConsent } from './workspace-consent-fixture';
+import { registrationSubmissionSchema } from '../src/lib/meetings';
+import { PRIVACY_POLICY_VERSION } from '../src/lib/privacy-policy-version';
 
 /** Only called with the existing harness's validated throwaway SQL database. No Google requests. */
 export async function qualifyWorkspaceStorage(db: PrismaClient) {
+  const teacherId = (await db.teacher.findFirstOrThrow({ where: { isActive: true } })).id;
   const now = new Date(), startsAt = new Date(now.getTime() + 3 * 86400000);
-  const meeting = await db.introductoryMeeting.create({ data: { startsAt, endsAt: new Date(startsAt.getTime() + 3600000), format: 'online', status: 'open' } });
+  const meeting = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt, endsAt: new Date(startsAt.getTime() + 3600000), format: 'online', status: 'open' } });
   const events = new Map<string, Record<string, unknown>>(); let creates = 0, lost = true;
   const calendar: WorkspaceGoogle = { async request(url, method = 'GET', body) {
     if (method === 'GET') { const event = events.get(url.split('/').at(-1)!); if (!event) throw new GoogleRequestFailure(404, false); return event; }
@@ -61,11 +64,12 @@ export async function qualifyWorkspaceStorage(db: PrismaClient) {
   const expiredReminder = await db.meetingDelivery.findFirstOrThrow({ where: { registrationId: rejected.registrationId, kind: 'reminder' } });
   await deliverMeetingJob(db, gmail, expiredReminder.id, { render, now: new Date(expiredReminder.dueAt.getTime() + 6 * 60000) });
   assert.equal((await db.meetingDelivery.findUniqueOrThrow({ where: { id: expiredReminder.id } })).state, 'cancelled'); assert.equal(sends, 3);
-  const late = await db.meetingRegistration.create({ data: { ...input('late@example.invalid'), createdAt: new Date(startsAt.getTime() - 3600000), retentionExpiresAt: new Date(startsAt.getTime() + 86400000) } });
+  const persisted = (email: string) => ({ ...registrationSubmissionSchema.parse(input(email)), privacyPolicyVersion: PRIVACY_POLICY_VERSION });
+  const late = await db.meetingRegistration.create({ data: { ...persisted('late@example.invalid'), createdAt: new Date(startsAt.getTime() - 3600000), retentionExpiresAt: new Date(startsAt.getTime() + 86400000) } });
   await db.$transaction(tx => enqueueMeetingDelivery(tx, late, startsAt));
   assert.equal((await db.meetingDelivery.findUniqueOrThrow({ where: { scope_targetId_kind: { scope: 'registration', targetId: late.id, kind: 'reminder' } } })).state, 'cancelled');
   const before = await db.meetingRegistration.count();
-  await assert.rejects(db.$transaction(async tx => { await tx.meetingRegistration.create({ data: { ...input('rollback@example.invalid'), retentionExpiresAt: startsAt } }); throw new Error('synthetic rollback'); }));
+  await assert.rejects(db.$transaction(async tx => { await tx.meetingRegistration.create({ data: { ...persisted('rollback@example.invalid'), retentionExpiresAt: startsAt } }); throw new Error('synthetic rollback'); }));
   assert.equal(await db.meetingRegistration.count(), before);
   const blocked = await fresh(); await deliverMeetingJob(db, gmail, blocked.id, { render: () => { throw new Error('Synthetic template rejection'); } }); assert.equal(sends, 3);
   assert.equal((await db.meetingDelivery.findUniqueOrThrow({ where: { id: blocked.id } })).state, 'blocked');

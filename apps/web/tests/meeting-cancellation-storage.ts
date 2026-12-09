@@ -40,10 +40,11 @@ async function main() {
     deploy();
     console.log('Deployed the checkpoint chain and nullable consent columns.');
     const startsAt = new Date(Date.now() + 3 * 86400000);
+    const teacherId = (await db.teacher.findFirstOrThrow({ where: { isActive: true } })).id;
     for (const status of ['draft', 'open', 'closed']) {
       await db.introductoryMeeting.create({ data: { startsAt, format: 'online', status } });
     }
-    const meeting = await db.introductoryMeeting.create({ data: { startsAt, endsAt: new Date(+startsAt + 3600000),
+    const meeting = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt, endsAt: new Date(+startsAt + 3600000),
       format: 'online', status: 'open', calendarState: 'ready', meetUrl: 'https://meet.google.com/abc-defg-hij' } });
     const input = { ...acceptedConsent, meetingId: meeting.id, firstName: 'Synthetic', lastName: 'Cancellation', email: 'cancel@example.invalid', phone: '+995511111111' };
     const registrationId = await registerForMeeting(db, input);

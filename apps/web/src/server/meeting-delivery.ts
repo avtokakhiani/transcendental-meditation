@@ -6,6 +6,7 @@ import { meetingLinks, reminderDue, reminderIsCurrent, WORKSPACE_ACCOUNT, MEETIN
 
 import { renderCommunication, gmailMessage as encodeGmail, type EmailContent } from './communication-email';
 import { hasWorkspaceRequest } from './workspace-processing';
+import { teacherDetails, teacherNames } from '../lib/meeting-teachers';
 
 type Transaction = Prisma.TransactionClient;
 export async function enqueueMeetingDelivery(tx: Transaction, registration: { id: string; createdAt: Date; participantNotifiedAt?: Date | null }, startsAt: Date) {
@@ -19,8 +20,10 @@ export async function enqueueMeetingDelivery(tx: Transaction, registration: { id
   }
 }
 
-export function renderMeetingEmail(meeting: Parameters<typeof meetingLinks>[0], firstName: string, kind: string, templates = meetingEmailTemplates) {
+export function renderMeetingEmail(meeting: Parameters<typeof meetingLinks>[0] & { teachers?: { teacher: { fullName: string } }[] }, firstName: string, kind: string, templates = meetingEmailTemplates) {
   if (!templates.approved) throw new Error('Approved email templates required');
+  const names = teacherNames(meeting.teachers || []);
+  if (!names.length) throw new Error('Assigned meeting teachers required');
   const links = meetingLinks(meeting);
   const durationMinutes = (meeting.endsAt!.getTime() - meeting.startsAt.getTime()) / 60_000;
   if (!Number.isInteger(durationMinutes) || durationMinutes <= 0) throw new Error('Invalid meeting duration');
@@ -31,12 +34,12 @@ export function renderMeetingEmail(meeting: Parameters<typeof meetingLinks>[0], 
     : kind === 'confirmation' ? templates.inPersonConfirmation : templates.inPersonReminder;
   if (!template.subject.trim() || !template.text.trim() || /[\r\n]/.test(template.subject)) throw new Error('Invalid approved template');
   const dateFields = template.text.includes('{{dateTime}}') ? ['dateTime'] : ['date', 'time'];
-  const required = [...dateFields, ...(meeting.format === 'online' ? ['meetUrl', 'calendarUrl'] : ['address', 'mapsUrl', 'calendarUrl'])];
+  const required = [...dateFields, 'teacherLabel', 'teacherNames', ...(meeting.format === 'online' ? ['meetUrl', 'calendarUrl'] : ['address', 'mapsUrl', 'calendarUrl'])];
   if (required.some(key => !template.text.includes(`{{${key}}}`))) throw new Error('Required meeting details missing from template');
   const values: Record<string, string> = { firstName, dateTime: formatMeetingDate(meeting.startsAt), meetUrl: meeting.meetUrl || '',
     date: new Intl.DateTimeFormat('ka-GE', { timeZone: MEETING_ZONE, month: 'long', day: 'numeric' }).format(meeting.startsAt),
     time: new Intl.DateTimeFormat('ka-GE', { timeZone: MEETING_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(meeting.startsAt),
-    duration, address: meeting.location || '', ...links };
+    duration, address: meeting.location || '', ...links, ...teacherDetails(names) };
   return renderCommunication(template, values);
 }
 
@@ -98,7 +101,7 @@ export async function deliverMeetingJob(db: PrismaClient, google: WorkspaceGoogl
       // Erasure/restriction holds the same registration lock until acknowledged.
       await tx.$queryRaw`SELECT [id] FROM [dbo].[introductory_meetings] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${identity.meetingId}`;
       await tx.$queryRaw`SELECT [id] FROM [dbo].[meeting_registrations] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${job.registrationId}`;
-      const registration = await tx.meetingRegistration.findUnique({ where: { id: job.registrationId }, include: { meeting: true } });
+      const registration = await tx.meetingRegistration.findUnique({ where: { id: job.registrationId }, include: { meeting: { include: { teachers: { include: { teacher: true } } } } } });
       if (!registration) return;
       const meeting = registration.meeting;
       const staleReminder = job.kind === 'reminder' && !reminderIsCurrent(meeting.startsAt, registration.createdAt, now);

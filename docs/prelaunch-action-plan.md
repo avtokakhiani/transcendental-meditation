@@ -2,7 +2,7 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest documentation update: **8 December 2026**, Asia/Tbilisi. The latest deployed
+Latest documentation update: **9 December 2026**, Asia/Tbilisi. The latest deployed
 production checkpoint is the **8 December approved post-release UI/content release** (build
 `RwiIH5yQQU5D75-6ZvQGu`, source baseline `e02e459`): **public site and approved Workspace intake/delivery LIVE**,
 with final health **200**, a healthy worker and an empty delivery queue.
@@ -33,6 +33,179 @@ the [consolidated release plan](consolidated-release-20261207.md) for current st
 Public indexing has a separate control. Historical collection/editor checklists and earlier NO-GO
 snapshots below are not current blanket public-reading gates. Recovery evidence
 remains protected through its **30 December 2026** review.
+
+## Consolidated origin, teachers and text release preparation — 9 December 2026
+
+The owner approved preparing and qualifying all completed local changes, **one**
+production build, then commit/push to `reconcile/azure-sql-blob`. Production
+migrations, permissions, settings and deployment require separate release approval.
+This checkpoint supersedes the local-only hold and stopped-development status in
+the historical spacing checkpoint below. The host development server is running;
+the latest deployed production checkpoint above is unchanged.
+
+Scope: the shared strict www/apex origin allowlist for both submission APIs;
+teacher directory and many-to-many meeting assignments, administrator management,
+publication validation, public teacher names and all four meeting email variants;
+both shared responsive CTA spacing refinements and the scientific statement
+padding; the approved three-paragraph About introduction, final Step 04 description,
+and free-attendance notice in the modal and standalone meeting view. Existing
+Gmail sender/signatures, Google authorization, Calendar/Meet integration, delivery
+scheduling, privacy policy handling and queue safeguards remain unchanged.
+
+Reuse completed local verification: both approved production origins and localhost
+with committed submissions and queued jobs; foreign-origin rejection, validation
+and duplicate prevention; teacher migration preservation/backfill, narrow grants,
+administrator CRUD/defaults/assignments, registered-meeting edit protection, all
+four escaped email variants and mocked delivery; responsive real-browser admin
+and collapsed/expanded meeting cards; existing meeting capacity/storage/location
+and mocked Workspace regressions; TypeScript/lint; exact final text checks at
+390/768/1440px; retained CTA/statement visual evidence. Do not repeat those feature
+checks or upgrade Node, dependencies, infrastructure or the established recipe.
+
+Use the established isolated Linux/package workflow with qualified OS base
+`sha256:2f466f30867222297d0d293a49bd0e51c23957fb1683b7cdeb6fe4c99f7fd1ae`,
+frozen inputs, locked dependencies, synthetic build credentials, production
+canonical origin and indexing settings. Preserve the running development output.
+Artifact/evidence destination:
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-teachers-release-20261209/`.
+Only essential source/artifact consistency, boundary, dependency/native runtime,
+ZIP integrity and known-credential checks are needed for this preparation.
+
+### Qualified consolidated release artifact
+
+Qualified at **2026-12-09T12:46:51.992Z** using exactly **one** isolated Linux production
+build. Compilation, integrated TypeScript and all 37 static pages passed. The
+standalone dependency closure, offline Sharp/Prisma runtime checks, private-file
+and content exclusions, ZIP CRC/per-entry hashes, known-local-credential scan and
+frozen-source/input consistency passed. Completed feature verification was reused.
+The qualified OS base, Node 24.23.0, dependencies and established recipe are unchanged.
+
+- Artifact: `%LOCALAPPDATA%/learnTM/prelaunch/consolidated-teachers-release-20261209/web-release.zip`
+- ZIP SHA-256: `5e198c404ce2f9bca4c40067a81ea00badfda369dca396b66dcd18c7e60f6a9a`
+- ZIP size: **190110092 bytes**; **13815 files**; build ID: `wt-qbBwY4B1ayIeouZgM3`.
+- Runtime manifest SHA-256: `2df8d24ac9fa4a1e90c2dd2f5c2ab0f8a110e7dfad22fc6781223b1d717c83c9`.
+- Source freeze SHA-256: `1d023ca7e4f685506d60f2bcfc0abd7549afbefb85b02d3b9ca277599dcb65cc`.
+- Exactly one new migration: `20261209000000_meeting_teachers`. All existing
+  migration bytes remain identical to the previous qualified release.
+- Operator payload `database/20261209000000_meeting_teachers.sql`: SHA-256 `acea55ef015ed796552a853b5bce20f21a0c8f2f11a1902fe0bd2cddf5b85197`.
+- Operator payload `database/teacher-runtime-grants.sql`: SHA-256 `e06c0842a9ece7028df0044ffa0befb80e02a0fc1579b524df92b262228fe091`.
+
+Migration execution must use the existing migrator and **Prisma migrate deploy**
+from the frozen source, after confirming this is the sole pending migration. The
+SQL sidecar is for exact review; do not bypass Prisma migration history by
+executing it independently. The grant script is a separate database-owner step.
+No additional editorial data update or general seed is required.
+
+Evidence: `release-ready.json`, `release-candidate.json`,
+`reused-verification.json`, `approved-scope.json`, `database/manifest.json`,
+the build/package reports and immutable source/manifest inventories in that same
+protected external directory. This post-qualification documentation record does
+not change application source or qualified artifact bytes. The owner authorized
+commit/push after qualification; final commit/remote confirmation is recorded in
+`git-publication.json`. **Production migration, permissions, settings and
+deployment remain pending separate owner approval.** Use this exact ZIP after
+approval; do not rebuild.
+
+### Deferred production sequence — execute only after release approval
+
+1. Confirm the exact qualified ZIP/checksum and frozen migration/grant bytes.
+   Capture protected current settings/configuration, prior deployment/recovery
+   availability, migration history and exact meeting/registration/queue baseline.
+   Confirm there is no unreviewed schema change and all existing upcoming
+   published meetings are conducted by Avtandil, as the owner has confirmed.
+2. Use the existing guarded pause/restore procedure: preserve original settings,
+   temporarily disable worker and both delivery flags and stop the web app so
+   administrator meeting writes cannot race the backfill. Require zero in-flight
+   `sending` jobs; reconcile uncertainty rather than resetting queue state. Choose
+   a window avoiding due deliveries/reminder cutoffs. No synthetic submissions.
+3. Through the existing migration operator apply only
+   `20261209000000_meeting_teachers`. It creates `teachers` and
+   `introductory_meeting_teachers`, adds active `ავთანდილ კახიანი`, and assigns him
+   to future `open`/`closed` meetings. Past, draft and cancelled meetings receive
+   no inferred assignments. No existing meeting, registration, queue, Calendar
+   event ID or Meet URL is updated. No general seed or data reset.
+4. Through the existing database-owner operator apply only
+   `scripts/release/teacher-runtime-grants.sql`: directory SELECT/INSERT/UPDATE;
+   assignment SELECT/INSERT/DELETE for the existing runtime role. Verify effective
+   permissions and retained DDL/migration-history denial. Compare original table
+   fingerprints and migration checksums; verify every upcoming published meeting
+   has an active assignment before starting the new code.
+5. Deploy the exact qualified ZIP with the existing OneDeploy and manifest/checksum
+   verification procedure, including its already-established staged-file correction
+   if needed. No rebuild, alternate payload, deployment optimization or infra change.
+   Keep delivery paused during essential read-only health, administrator-boundary,
+   public text/teacher-card and runtime/permission acceptance. Reuse successful
+   submission/delivery qualification instead of sending production test emails.
+6. Restore the exact saved settings, verify fresh healthy scheduled worker runs,
+   original sender/configuration and natural queue progress without bulk resets,
+   and record the deployed manifest/build ID. Preserve pending/sent/uncertain
+   receipts; do not manufacture retries or change schedules.
+
+Retain the previous qualified artifact and baseline for rollback. Additive teacher
+tables/backfill remain in place; never restore an old SQL snapshot or remove new
+records. An application rollback needs a short administrator meeting-write hold
+until forward correction, since the prior editor does not maintain assignments.
+No production migration, grant, pause, configuration change or deployment has
+been authorized by this preparation instruction.
+
+## Historical local spacing refinements paused — 8 December 2026
+
+The following completed refinements are preserved **locally and uncommitted**
+after the production release below. Exact resume checkpoint: branch
+`reconcile/azure-sql-blob`, HEAD
+`d8879bd8c5042ebb34ecb916b731f7927e48fb4a` (the deployed/pushed source).
+The existing production artifact does not include these subsequent CSS changes.
+
+Completed local work:
+
+- Shared light-background introductory-meeting CTA: restored standard section
+  top/bottom padding below 1024px (81.5px mobile; 89.6875px tablet). Increased
+  heading-to-description spacing from 16px to 18.4px (+15%) and
+  description-to-buttons spacing from 20px to 22px (+10%). Gold logo, typography,
+  wording, colors and button design remain unchanged.
+- Shared article gradient CTA: restored the same standard section padding below
+  1024px. Increased heading-to-description spacing from 24px to 27.6px (+15%)
+  and description-to-button spacing from 24px to 26.4px (+10%). The reduced
+  heading size, description typography, gradient and buttons are preserved.
+  Existing and future articles inherit this through the existing shared CTA.
+- Benefits overview dark teal scientific statement: the final owner instruction
+  **supersedes the initial 15% padding reduction**. Top and bottom padding now
+  exactly match the following gradient stress-and-anxiety content panel:
+  **56px below 640px; 64px from 640px through 1023px**. Horizontal padding,
+  content, typography, colors and adjacent image dimensions remain unchanged.
+- Desktop layouts at 1024px and above are unchanged. Application edits are
+  limited to `closing-cta.module.css`, `article-layout.module.css`, and
+  `app/(site)/benefits/benefits.module.css` under `apps/web/src/`.
+
+Completed focused local visual checks are retained outside the checkout at
+`%LOCALAPPDATA%/learnTM/cta-spacing-review-20261208/`. Prior results cover
+320/390/820/1023px layouts and the unchanged 1440px desktop baseline. Final
+statement-padding checks cover 390/640/820/1023/1440px, confirm exact matching
+padding, unchanged image geometry and CTA adjustments, and no horizontal
+overflow. Mobile/tablet screenshots were reviewed. No temporary database records
+or media were created. Reuse this evidence; no tests were repeated during the
+documentation/shutdown step.
+
+Remaining tasks, only after owner instruction:
+
+1. Owner visual review/acceptance of this final local spacing checkpoint. To
+   resume preview, run `powershell -ExecutionPolicy Bypass -File .\start-dev.ps1`;
+   review `/benefits` and `/blog/meditatsia-uketesi-dzilistvis` at
+   `http://localhost:31997` (homepage also uses the shared light CTA).
+2. After separate release authorization, use the established process to prepare
+   and qualify a new artifact containing these CSS changes, reusing successful
+   focused verification. No database migration or editorial data update is
+   required for this spacing-only checkpoint.
+3. Deploy only after owner approval, perform essential targeted acceptance, then
+   update release documentation and commit/push only when authorized. Do not
+   rebuild or redeploy the already completed earlier release as a substitute.
+
+At the owner's stop request, the host Next.js development process tree was
+stopped and port **31997 has no listener**; localhost/LAN previews are offline.
+Local source changes and review evidence remain on disk. SQL Server/Azurite,
+database content, uploaded media and production resources were not modified or
+stopped. No tests, build, commit, push or deployment were run for this shutdown.
+Development is stopped pending further owner instruction.
 
 ## Post-release UI/content production activation — 8 December 2026
 

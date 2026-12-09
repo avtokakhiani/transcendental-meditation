@@ -154,12 +154,12 @@
 @media (width < 64rem) {
   .cta.cta {
     min-height: 0;
-    padding-block: calc(var(--article-cta-padding) * .725);
+    padding-block: var(--article-cta-padding);
   }
   .content:has(+ .cta) { padding-bottom: 32px; }
   .cta h2 { font-size: 1.59375rem; }
-  .cta h2 + div { margin-top: 1.5rem; }
-  .cta a { margin-top: 1.5rem; }
+  .cta h2 + div { margin-top: calc(1.5rem * 1.15); }
+  .cta a { margin-top: calc(1.5rem * 1.1); }
   .research + :is(.text, .research) {
     margin-top: 32px;
   }

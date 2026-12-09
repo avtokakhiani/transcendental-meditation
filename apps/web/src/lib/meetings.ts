@@ -23,7 +23,7 @@ export const meetingConfirmationSchema = z.object({
 export type MeetingConfirmation = z.infer<typeof meetingConfirmationSchema>;
 export interface PublicMeeting {
   id: string;
-  teacher?: string;
+  teachers: string[];
   temporaryTest?: boolean;
   startsAt: string;
   format: 'online' | 'in_person';

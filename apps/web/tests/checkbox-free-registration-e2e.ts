@@ -47,6 +47,7 @@ async function main() {
     const events = new Map<string, Record<string, unknown>>();
     const messages: string[] = [];
     let creates = 0;
+    const teacherId = (await db.teacher.findFirstOrThrow({ where: { isActive: true } })).id;
     const google = { async request(endpoint: string, method = 'GET', body?: unknown): Promise<Record<string, unknown>> {
       if (endpoint.includes('/calendar/v3/')) {
         if (method === 'GET') {
@@ -72,7 +73,7 @@ async function main() {
     const startsAt = new Date(Date.now() + 3 * 86400000);
     const meetings: IntroductoryMeeting[] = [];
     for (const format of ['online', 'in_person']) {
-      const meeting = await db.introductoryMeeting.create({ data: { startsAt, endsAt: new Date(startsAt.getTime() + 3600000),
+      const meeting = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt, endsAt: new Date(startsAt.getTime() + 3600000),
         format, location: format === 'in_person' ? 'SYNTHETIC LOCAL LOCATION' : null, status: 'open', capacity: 10 } });
       await prepareMeetingCalendar(db, google, meeting.id);
       const ready = await db.introductoryMeeting.findUniqueOrThrow({ where: { id: meeting.id } });

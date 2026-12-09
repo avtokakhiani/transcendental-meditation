@@ -33,9 +33,32 @@ model IntroductoryMeeting {
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   registrations        MeetingRegistration[]
+  teachers             IntroductoryMeetingTeacher[]
 
   @@index([status, startsAt])
   @@map("introductory_meetings")
+}
+
+model Teacher {
+  id        String @id @default(uuid()) @db.UniqueIdentifier
+  fullName  String @db.NVarChar(201)
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now()) @db.DateTime2
+  updatedAt DateTime @updatedAt @db.DateTime2
+  meetings  IntroductoryMeetingTeacher[]
+
+  @@map("teachers")
+}
+
+model IntroductoryMeetingTeacher {
+  meetingId String @db.UniqueIdentifier
+  teacherId String @db.UniqueIdentifier
+  meeting   IntroductoryMeeting @relation(fields: [meetingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teacher   Teacher @relation(fields: [teacherId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([meetingId, teacherId])
+  @@index([teacherId])
+  @@map("introductory_meeting_teachers")
 }
 
 /// Never included in public meeting responses. Legacy notification receipts remain for recovery.

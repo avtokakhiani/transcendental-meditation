@@ -15,6 +15,8 @@ import { meetingConfirmationSchema } from '../src/lib/meetings';
 import { meetingLinks, WORKSPACE_ACCOUNT } from '../src/server/meeting-workspace-policy';
 import { prepareMeetingCalendar } from '../src/server/meeting-calendar';
 import { renderMeetingEmail } from '../src/server/meeting-delivery';
+import { saveMeetingData } from '../src/server/services/meeting-administration';
+import { saveTeacherData } from '../src/server/services/teachers';
 import { GoogleRequestFailure } from '../src/server/google-workspace';
 
 type State = { error?: string; success?: string };
@@ -38,12 +40,15 @@ async function main() {
       env: { ...process.env, DATABASE_URL: url }, stdio: 'pipe',
     });
     // Execute the actual save action with only auth, DB and cache boundaries replaced.
+    const teacherId = (await db.teacher.findFirstOrThrow({ where: { isActive: true } })).id;
     // Browser pages use real local auth; no fixture is ever saved in the site's DB.
     const imports: Record<string, unknown> = {
       zod: { z }, 'next/cache': { revalidatePath() {} },
       '@/server/auth': { requirePrivacyAdministrator: async () => actor },
       '@/server/db': { prisma: db }, '@/lib/privacy-retention': { twelveMonthsAfter },
       '@/lib/meeting-location': { meetingMapsUrlSchema },
+      '@/server/services/meeting-administration': { saveMeetingData },
+      '@/server/services/teachers': { saveTeacherData },
       '@/server/meeting-notifications': { notifyMeetingRegistration() { throw new Error('Unrelated notification retry forbidden'); } },
     };
     const { outputText } = ts.transpileModule(await readFile('src/app/admin/(panel)/meetings/actions.ts', 'utf8'), {
@@ -78,7 +83,7 @@ async function main() {
       }
       await page.goto(base + '/admin/meetings', { timeout: 180000 });
       await page.waitForLoadState('networkidle');
-      const form = page.locator('form:has(input[name="id"][value=""])');
+      const form = page.locator('form:has(input[name="id"][value=""]):has(input[name="startsAt"])');
       await form.waitFor();
       assert.equal(await form.locator('[name=format]').inputValue(), 'online');
       assert.equal(await form.locator('[name=location]').inputValue(), '');
@@ -137,7 +142,7 @@ async function main() {
       const values = { id: record.id, startsAt: localTime(record.startsAt), endsAt: localTime(record.endsAt!),
         registrationClosesAt: '', format: record.format, location: record.location || '', mapsUrl: record.mapsUrl || '',
         joiningInstructions: '', status: record.status, capacity: '', ...overrides };
-      const data = new FormData(); for (const [key, value] of Object.entries(values)) data.set(key, value); return data;
+      const data = new FormData(); for (const [key, value] of Object.entries(values)) data.set(key, value); data.append('teacherIds', teacherId); return data;
     }
     const legacy = await db.introductoryMeeting.create({ data: { startsAt, endsAt: new Date(startsAt.getTime() + 3600000),
       format: 'in_person', location: 'LEGACY SAVED ADDRESS', status: 'open', calendarState: 'ready' } });
@@ -168,7 +173,7 @@ async function main() {
     for (const record of records) {
       assert((await saveMeeting({}, dataFor(record, { status: 'open' }))).success);
       await prepareMeetingCalendar(db, google, record.id);
-      const saved = await db.introductoryMeeting.findUniqueOrThrow({ where: { id: record.id } });
+      const saved = await db.introductoryMeeting.findUniqueOrThrow({ where: { id: record.id }, include: { teachers: { include: { teacher: true } } } });
       const event = events.get(saved.calendarEventId!)!;
       assert.equal(saved.calendarState, 'ready');
       const links = meetingLinks(saved);

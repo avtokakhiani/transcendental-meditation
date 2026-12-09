@@ -27,10 +27,10 @@
 .light { --closing-padding: 5.09375rem; }
 @media (min-width: 40rem) { .light { --closing-padding: 5.60546875rem; } }
 @media (width < 64rem) {
-  .light { padding-block: calc(var(--closing-padding) * .65); }
+  .light { padding-block: var(--closing-padding); }
   .light > div { padding-block: 0; }
   .light h2 { margin-top: .875rem; min-height: 0; }
-  .light p { margin-top: 1rem; min-height: 0; }
-  .light p + div { margin-top: 1.25rem; }
+  .light p { margin-top: calc(1rem * 1.15); min-height: 0; }
+  .light p + div { margin-top: calc(1.25rem * 1.1); }
   .light .withoutSymbol > h2 { margin-top: 0; }
 }

@@ -24,7 +24,9 @@ try {
     env: { ...process.env, DATABASE_URL: testUrl }, stdio: 'pipe',
   });
   const tomorrow = new Date(Date.now() + 86400000);
+  const teacherId = (await db.teacher.findFirstOrThrow({ where: { isActive: true } })).id;
   const meeting = await db.introductoryMeeting.create({ data: {
+    teachers: { create: { teacherId } },
     startsAt: tomorrow, endsAt: new Date(tomorrow.getTime() + 3600000), calendarState: 'ready', meetUrl: 'https://meet.google.com/abc-defg-hij', format: 'online', status: 'open', capacity: 2, joiningInstructions: 'PRIVATE TEST INSTRUCTIONS',
   } });
   const input = (email: string) => registrationSubmissionSchema.parse({ ...acceptedConsent, meetingId: meeting.id, firstName: 'Test', lastName: 'Participant', email, phone: '+995511111111' });
@@ -34,10 +36,10 @@ try {
   const saved = await db.meetingRegistration.findFirstOrThrow({ where: { meetingId: meeting.id } });
   await Promise.all(Array.from({ length: 4 }, () => registerForMeeting(db, input(saved.email.toUpperCase()))));
   assert.equal(await db.meetingRegistration.count(), 2, 'Normalized duplicate submissions must not consume seats.');
-  const future = await db.introductoryMeeting.create({ data: { startsAt: new Date(tomorrow.getTime() + 86400000), endsAt: new Date(tomorrow.getTime() + 90000000), calendarState: 'ready', format: 'in_person', location: 'TEST LOCATION', status: 'closed' } });
-  const deadline = await db.introductoryMeeting.create({ data: { startsAt: tomorrow, endsAt: new Date(tomorrow.getTime() + 3600000), calendarState: 'ready', format: 'online', status: 'open', registrationClosesAt: new Date(Date.now() - 1000) } });
-  const draft = await db.introductoryMeeting.create({ data: { startsAt: tomorrow, format: 'online', status: 'draft' } });
-  const past = await db.introductoryMeeting.create({ data: { startsAt: new Date(Date.now() - 1000), format: 'online', status: 'open' } });
+  const future = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt: new Date(tomorrow.getTime() + 86400000), endsAt: new Date(tomorrow.getTime() + 90000000), calendarState: 'ready', format: 'in_person', location: 'TEST LOCATION', status: 'closed' } });
+  const deadline = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt: tomorrow, endsAt: new Date(tomorrow.getTime() + 3600000), calendarState: 'ready', format: 'online', status: 'open', registrationClosesAt: new Date(Date.now() - 1000) } });
+  const draft = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt: tomorrow, format: 'online', status: 'draft' } });
+  const past = await db.introductoryMeeting.create({ data: { teachers: { create: { teacherId } }, startsAt: new Date(Date.now() - 1000), format: 'online', status: 'open' } });
   for (const unavailable of [future, deadline, draft, past]) {
     await assert.rejects(registerForMeeting(db, { ...input('blocked@example.invalid'), meetingId: unavailable.id }), MeetingUnavailable);
   }

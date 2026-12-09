@@ -4,21 +4,23 @@ import { twelveMonthsAfter } from '@/lib/privacy-retention';
 import { enqueueMeetingDelivery } from '../meeting-delivery';
 import { hasWorkspaceRequest } from '@/server/workspace-processing';
 import { PRIVACY_POLICY_VERSION } from '@/lib/privacy-policy-version';
+import { teacherNames } from '@/lib/meeting-teachers';
 
 export class MeetingUnavailable extends Error {}
 
 export async function listMeetings(db: PrismaClient): Promise<PublicMeeting[]> {
   const now = new Date();
   const meetings = await db.introductoryMeeting.findMany({
-    where: { startsAt: { gt: now }, status: { in: ['open', 'closed'] }, calendarState: 'ready', endsAt: { not: null } },
+    where: { startsAt: { gt: now }, status: { in: ['open', 'closed'] }, calendarState: 'ready', endsAt: { not: null }, teachers: { some: { teacher: { isActive: true } } } },
     orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     select: { id: true, startsAt: true, format: true, location: true, status: true, capacity: true,
-      registrationClosesAt: true, _count: { select: { registrations: true } } },
+      registrationClosesAt: true, teachers: { select: { teacher: { select: { fullName: true } } } }, _count: { select: { registrations: true } } },
   });
   return meetings.map(meeting => {
     const remaining = meeting.capacity === null ? null : Math.max(0, meeting.capacity - meeting._count.registrations);
     return {
       id: meeting.id, startsAt: meeting.startsAt.toISOString(),
+      teachers: teacherNames(meeting.teachers),
       format: meeting.format as PublicMeeting['format'], location: meeting.format === 'in_person' ? meeting.location : null,
       remaining, availability: meeting.status === 'closed' || (meeting.registrationClosesAt && meeting.registrationClosesAt <= now)
         ? 'closed' : remaining === 0 ? 'full' : 'open',
@@ -33,8 +35,8 @@ export async function registerForMeeting(db: PrismaClient, input: RegistrationIn
     try {
       return await db.$transaction(async tx => {
         await tx.$queryRaw`SELECT [id] FROM [dbo].[introductory_meetings] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${input.meetingId}`;
-        const meeting = await tx.introductoryMeeting.findUnique({ where: { id: input.meetingId } });
-        if (!meeting || ['draft', 'cancelled'].includes(meeting.status)) throw new MeetingUnavailable();
+        const meeting = await tx.introductoryMeeting.findUnique({ where: { id: input.meetingId }, include: { teachers: { include: { teacher: true } } } });
+        if (!meeting || ['draft', 'cancelled'].includes(meeting.status) || !meeting.teachers.some(item => item.teacher.isActive)) throw new MeetingUnavailable();
         const existing = await tx.meetingRegistration.findUnique({
           where: { meetingId_email: { meetingId: input.meetingId, email: input.email } },
         });

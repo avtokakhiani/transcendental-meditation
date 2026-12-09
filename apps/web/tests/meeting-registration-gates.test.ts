@@ -33,7 +33,7 @@ test('registration preserves readiness, origin and field validation before SQL o
   const { POST } = await import('../src/app/api/meetings/register/route');
   assert.equal(publicMeetingRegistrationEnabled(), true);
   assert.deepEqual(await (await GET()).json(), { meetings: [] });
-  const blocked = new Request('http://localhost/api/meetings/register', { method: 'POST', headers: { origin: 'http://localhost' } });
+  const blocked = new Request('http://localhost/api/meetings/register', { method: 'POST', headers: { origin: 'https://www.learntm.ge' } });
   Object.defineProperty(blocked, 'body', { get() { throw new Error('Unready request body must not be read'); } });
   assert.equal((await POST(blocked)).status, 503);
   Object.assign(process.env, { NODE_ENV: 'production', SITE_URL: 'https://www.learntm.ge', MEETING_WORKER_ENABLED: 'true', MEETING_DELIVERY_ENABLED: 'true', ...Object.fromEntries(PRIVACY_APPROVALS.map(key => [key, 'true'])) });
