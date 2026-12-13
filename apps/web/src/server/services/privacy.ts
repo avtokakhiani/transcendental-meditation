@@ -64,7 +64,7 @@ export async function reapplyErasureLedger(db: PrismaClient) {
         await tx.meetingRegistration.deleteMany({ where: { id: entry.targetId } });
       }
       else await tx.corporateInquiry.deleteMany({ where: { id: entry.targetId } });
-    });
+    }, { maxWait: 15000, timeout: 5000 });
   }
 }
 
