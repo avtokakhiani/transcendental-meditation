@@ -6,6 +6,8 @@ import { meetingDeliveryEnabled } from '@/server/meeting-workspace-policy';
 import { retryMeetingNotifications } from './actions';
 import { MeetingEditor } from './meeting-editor';
 import { TeacherEditor } from './teacher-editor';
+import { MeetingDelete } from './meeting-delete';
+import { groupAdminMeetings, meetingDeletionTimingAllowed } from '@/lib/meeting-administration';
 
 function localInput(value: Date | null) {
   // Asia/Tbilisi is UTC+04:00, with no daylight-saving transitions for scheduled meetings.
@@ -17,6 +19,7 @@ export default async function MeetingsAdminPage() {
   const teachers = await prisma.teacher.findMany({ orderBy: [{ fullName: 'asc' }, { id: 'asc' }] });
   const meetings = await prisma.introductoryMeeting.findMany({ orderBy: { startsAt: 'desc' }, include: { teachers: true, registrations: { orderBy: { createdAt: 'asc' }, include: { deliveries: { orderBy: { kind: 'asc' } } } } } });
   const emailConfigured = meetingDeliveryEnabled();
+  const grouped = groupAdminMeetings(meetings);
   return <div className="mx-auto max-w-4xl space-y-8">
     <p><a href="/admin/workspace" className="underline">Workspace-ის ავტორიზაცია და გაგზავნის რიგი</a></p>
     <h1 className="text-2xl text-plum-800">გაცნობითი შეხვედრები</h1>
@@ -34,8 +37,17 @@ export default async function MeetingsAdminPage() {
       <h2 className="mb-6 text-xl">ახალი შეხვედრა</h2>
       <MeetingEditor key={teachers.filter(teacher => teacher.isActive).map(teacher => teacher.id).join(',')} teachers={teachers} />
     </section>
-    {meetings.map(meeting => <section key={meeting.id} className="rounded-2xl border border-cream-300 bg-cream-50 p-6">
+    {([
+      { key: 'upcoming', label: 'მომავალი შეხვედრები', meetings: grouped.upcoming },
+      { key: 'past', label: 'გასული შეხვედრები', meetings: grouped.past },
+      { key: 'cancelled', label: 'გაუქმებული შეხვედრები', meetings: grouped.cancelled },
+    ] as const).map(group => <details key={group.key} open={group.key === 'upcoming'} className="rounded-2xl border border-cream-300 bg-cream-50 p-4 sm:p-6">
+      <summary className="cursor-pointer text-xl text-plum-800">{group.label}</summary>
+      <div className="mt-6 space-y-6">
+      {!group.meetings.length && <p className="text-sm text-plum-600">ამ კატეგორიაში შეხვედრები არ არის.</p>}
+      {group.meetings.map(meeting => <section key={meeting.id} className="rounded-xl border border-cream-300 p-4 sm:p-6">
       <h2 className="mb-4 text-lg">{formatMeetingDate(meeting.startsAt)}</h2>
+      <p className="mb-4 text-sm">სტატუსი: {({ draft: 'მონახაზი', open: 'რეგისტრაცია ღიაა', closed: 'რეგისტრაცია დახურულია', cancelled: 'გაუქმებულია' })[meeting.status as 'draft' | 'open' | 'closed' | 'cancelled'] || meeting.status}</p>
       <p className="mb-4 text-sm">რეგისტრაციები: {meeting.registrations.length}</p>
       <p className="mb-4 text-sm">Calendar: {calendarStateLabel(meeting.calendarState)}</p>
       <details><summary className="mb-5 cursor-pointer">შეხვედრის რედაქტირება</summary><MeetingEditor teachers={teachers} meeting={{
@@ -52,6 +64,13 @@ export default async function MeetingsAdminPage() {
         </li>)}</ul>
         {meeting.registrations.length > 0 && <form action={retryMeetingNotifications} className="mt-4"><input type="hidden" name="meetingId" value={meeting.id} /><button className="rounded-full bg-mist-300 px-5 py-3">გაუგზავნელი წერილების გაგზავნა</button></form>}
       </details>
+      <MeetingDelete id={meeting.id} label={formatMeetingDate(meeting.startsAt)} blockedReason={
+        meeting.registrations.length ? 'რეგისტრაციების მქონე შეხვედრა არ იშლება.'
+          : meeting.calendarEventId || meeting.meetUrl || meeting.calendarState !== 'pending' ? 'Calendar/Meet-თან დაკავშირებული შეხვედრა არ იშლება.'
+            : !meetingDeletionTimingAllowed(meeting) ? 'შეხვედრა ჯერ არ დასრულებულა ან Calendar-ის სამუშაო შესაძლოა დაუმთავრებელი იყოს.' : undefined
+      } />
     </section>)}
+      </div>
+    </details>)}
   </div>;
 }

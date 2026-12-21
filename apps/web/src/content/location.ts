@@ -10,3 +10,8 @@ export const tmCenterLocation = {
   embedUrl: 'https://www.google.com/maps?q=41.7101393,44.7803032&z=17&output=embed',
   mapTitle: `თბილისი, ${street} — Google Maps`,
 } as const;
+
+/** Expand only the former default for display; custom meeting locations stay intact. */
+export function meetingDisplayAddress(location: string | null) {
+  return location === `${city}, ${street}` ? tmCenterLocation.address : location;
+}

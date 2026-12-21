@@ -4,6 +4,7 @@ import { isGoogleMapsUrl } from '../lib/meeting-location';
 export type EmailContent = { subject: string; text: string; html?: string; replyTo?: string };
 export type EmailTemplate = { subject: string; text: string };
 const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+const contactPhoneHref = 'tel:+995511308939';
 function variables(text: string, values: Record<string, string>, html = false) {
   return text.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error('Unknown email variable');
@@ -11,6 +12,7 @@ function variables(text: string, values: Record<string, string>, html = false) {
   });
 }
 function safeLink(url: string) {
+  if (url === contactPhoneHref) return contactPhoneHref;
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:' || !(['www.learntm.ge', 'learntm.ge', 'meet.google.com', 'calendar.google.com', 'www.google.com'].includes(parsed.hostname) || isGoogleMapsUrl(url))) throw new Error('Unsupported email link');
   return escape(parsed.href);
@@ -40,7 +42,8 @@ export function renderCommunication(template: EmailTemplate, values: Record<stri
   if (!template.subject.trim() || !template.text.trim()) throw new Error('Approved template required');
   const filtered = template.text.split('\n').filter(line => !(/\{\{phone\}\}/.test(line) && !values.phone)
     && !(/\{\{message\}\}|\*\*დამატებითი ინფორმაცია:\*\*/.test(line) && !values.message)).join('\n');
-  const text = variables(filtered.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1: $2'), values);
+  const text = variables(filtered.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\(([^)]+)\)/g,
+    (_, label: string, target: string) => target === contactPhoneHref ? label : `${label}: ${target}`), values);
   const body = filtered.split(/\n\s*\n/).filter(Boolean).map(block => {
     const lines = block.split('\n');
     if (lines.every(line => line.startsWith('- '))) return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fcfaf3;border-radius:8px"><tr><td style="padding:16px">${lines.map(line => `<div style="padding:4px 0">${inline(line.slice(2), values)}</div>`).join('')}</td></tr></table>`;

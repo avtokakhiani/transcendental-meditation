@@ -119,13 +119,12 @@ async function main() {
 
     for (const format of ['online', 'in_person']) for (const kind of ['confirmation', 'reminder']) for (const assignments of [saved.teachers.slice(0, 1), saved.teachers]) {
       const email = renderMeetingEmail({ ...saved, format, location: 'Synthetic Address', teachers: assignments }, 'Synthetic', kind);
-      const label = assignments.length === 1 ? 'მასწავლებელი' : 'მასწავლებლები';
-      for (const name of teacherNames(assignments)) { assert(email.text.includes(name)); assert(email.html!.includes(name)); }
-      assert(email.text.includes(label + ':')); assert(email.html!.includes(label + ':'));
+      assert(!/მასწავლებელი:|მასწავლებლები:/.test(email.text));
+      assert(!/მასწავლებელი:|მასწავლებლები:/.test(email.html!));
       assert(email.text.includes('ავთანდილ კახიანი')); // Existing signature.
     }
     const injection = renderMeetingEmail({ ...saved, teachers: [{ teacher: { fullName: '<script>Teacher</script>' } }] }, 'Synthetic', 'confirmation');
-    assert(!injection.html!.includes('<script>')); assert(injection.html!.includes('&lt;script&gt;'));
+    assert(!injection.html!.includes('<script>')); assert(!injection.html!.includes('Teacher'));
     assert.throws(() => renderMeetingEmail({ ...saved, teachers: [] }, 'Synthetic', 'confirmation'));
     const googleCalls: string[] = [];
     const google = { async request(endpoint: string) { assert.equal(endpoint, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send'); googleCalls.push(endpoint); return { id: 'mock-receipt' }; } };
@@ -141,7 +140,7 @@ async function main() {
     await db.introductoryMeeting.update({ where: { id: cancelled.id }, data: { status: 'open' } });
     assert(!(await listMeetings(db)).some(item => item.id === cancelled.id));
     await assert.rejects(registerForMeeting(db, { ...input, meetingId: cancelled.id }), MeetingUnavailable);
-    console.log('PASS all four email variants: one/multiple names, Georgian labels, escaped HTML, unchanged signatures; confirmations/reminders delivered only to mock Gmail; unassigned registrations blocked');
+    console.log('PASS all four email variants: teacher rows omitted, unchanged signatures; confirmations/reminders delivered only to mock Gmail; unassigned registrations blocked');
 
     // Exercise the exact narrow GRANT statements in an isolated local role.
     const pool = await new sql.ConnectionPool(sqlConfig(url)).connect();

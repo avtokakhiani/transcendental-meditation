@@ -5,6 +5,7 @@ import { enqueueMeetingDelivery } from '../meeting-delivery';
 import { hasWorkspaceRequest } from '@/server/workspace-processing';
 import { PRIVACY_POLICY_VERSION } from '@/lib/privacy-policy-version';
 import { teacherNames } from '@/lib/meeting-teachers';
+import { meetingDisplayAddress } from '@/content/location';
 
 export class MeetingUnavailable extends Error {}
 
@@ -21,7 +22,7 @@ export async function listMeetings(db: PrismaClient): Promise<PublicMeeting[]> {
     return {
       id: meeting.id, startsAt: meeting.startsAt.toISOString(),
       teachers: teacherNames(meeting.teachers),
-      format: meeting.format as PublicMeeting['format'], location: meeting.format === 'in_person' ? meeting.location : null,
+      format: meeting.format as PublicMeeting['format'], location: meeting.format === 'in_person' ? meetingDisplayAddress(meeting.location) : null,
       remaining, availability: meeting.status === 'closed' || (meeting.registrationClosesAt && meeting.registrationClosesAt <= now)
         ? 'closed' : remaining === 0 ? 'full' : 'open',
     };

@@ -6,9 +6,22 @@ import { meetingLinks, reminderDue, reminderIsCurrent, WORKSPACE_ACCOUNT, MEETIN
 
 import { renderCommunication, gmailMessage as encodeGmail, type EmailContent } from './communication-email';
 import { hasWorkspaceRequest } from './workspace-processing';
-import { teacherDetails, teacherNames } from '../lib/meeting-teachers';
+import { teacherNames } from '../lib/meeting-teachers';
+import { meetingDisplayAddress } from '../content/location';
 
 type Transaction = Prisma.TransactionClient;
+export async function enqueueMeetingCancellation(tx: Transaction, meetingId: string, now: Date) {
+  // Caller holds the meeting lock. Serialize each eligibility check with privacy restriction/erasure.
+  const registrations = await tx.meetingRegistration.findMany({ where: { meetingId }, select: { id: true }, orderBy: { id: 'asc' } });
+  for (const identity of registrations) {
+    await tx.$queryRaw`SELECT [id] FROM [dbo].[meeting_registrations] WITH (UPDLOCK, HOLDLOCK) WHERE [id] = ${identity.id}`;
+    const registration = await tx.meetingRegistration.findUnique({ where: { id: identity.id } });
+    if (!registration || !hasWorkspaceRequest(registration) || registration.processingRestrictedAt || registration.retentionExpiresAt <= now) continue;
+    await tx.meetingDelivery.upsert({ where: { scope_targetId_kind: { scope: 'registration', targetId: registration.id, kind: 'cancellation' } }, update: {},
+      create: { scope: 'registration', targetId: registration.id, registrationId: registration.id, kind: 'cancellation', dueAt: now } });
+  }
+}
+
 export async function enqueueMeetingDelivery(tx: Transaction, registration: { id: string; createdAt: Date; participantNotifiedAt?: Date | null }, startsAt: Date) {
   const due = reminderDue(startsAt, registration.createdAt);
   for (const kind of ['confirmation', 'reminder']) {
@@ -22,6 +35,13 @@ export async function enqueueMeetingDelivery(tx: Transaction, registration: { id
 
 export function renderMeetingEmail(meeting: Parameters<typeof meetingLinks>[0] & { teachers?: { teacher: { fullName: string } }[] }, firstName: string, kind: string, templates = meetingEmailTemplates) {
   if (!templates.approved) throw new Error('Approved email templates required');
+  if (kind === 'cancellation') {
+    const template = templates.cancellation;
+    if (!template.subject.trim() || /[\r\n]/.test(template.subject) || !['firstName', 'date', 'time'].every(key => template.text.includes(`{{${key}}}`))) throw new Error('Invalid cancellation template');
+    return renderCommunication(template, { firstName,
+      date: new Intl.DateTimeFormat('ka-GE', { timeZone: MEETING_ZONE, month: 'long', day: 'numeric' }).format(meeting.startsAt),
+      time: new Intl.DateTimeFormat('ka-GE', { timeZone: MEETING_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(meeting.startsAt) });
+  }
   const names = teacherNames(meeting.teachers || []);
   if (!names.length) throw new Error('Assigned meeting teachers required');
   const links = meetingLinks(meeting);
@@ -34,12 +54,12 @@ export function renderMeetingEmail(meeting: Parameters<typeof meetingLinks>[0] &
     : kind === 'confirmation' ? templates.inPersonConfirmation : templates.inPersonReminder;
   if (!template.subject.trim() || !template.text.trim() || /[\r\n]/.test(template.subject)) throw new Error('Invalid approved template');
   const dateFields = template.text.includes('{{dateTime}}') ? ['dateTime'] : ['date', 'time'];
-  const required = [...dateFields, 'teacherLabel', 'teacherNames', ...(meeting.format === 'online' ? ['meetUrl', 'calendarUrl'] : ['address', 'mapsUrl', 'calendarUrl'])];
+  const required = [...dateFields, ...(meeting.format === 'online' ? ['meetUrl', 'calendarUrl'] : ['address', 'mapsUrl', 'calendarUrl'])];
   if (required.some(key => !template.text.includes(`{{${key}}}`))) throw new Error('Required meeting details missing from template');
   const values: Record<string, string> = { firstName, dateTime: formatMeetingDate(meeting.startsAt), meetUrl: meeting.meetUrl || '',
     date: new Intl.DateTimeFormat('ka-GE', { timeZone: MEETING_ZONE, month: 'long', day: 'numeric' }).format(meeting.startsAt),
     time: new Intl.DateTimeFormat('ka-GE', { timeZone: MEETING_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(meeting.startsAt),
-    duration, address: meeting.location || '', ...links, ...teacherDetails(names) };
+    duration, address: meetingDisplayAddress(meeting.location) || '', ...links };
   return renderCommunication(template, values);
 }
 
@@ -105,12 +125,13 @@ export async function deliverMeetingJob(db: PrismaClient, google: WorkspaceGoogl
       if (!registration) return;
       const meeting = registration.meeting;
       const staleReminder = job.kind === 'reminder' && !reminderIsCurrent(meeting.startsAt, registration.createdAt, now);
-      const prohibited = !hasWorkspaceRequest(registration) || registration.processingRestrictedAt || registration.retentionExpiresAt <= now || meeting.startsAt <= now
-        || !['open', 'closed'].includes(meeting.status) || staleReminder;
+      const cancellation = job.kind === 'cancellation';
+      const prohibited = !hasWorkspaceRequest(registration) || registration.processingRestrictedAt || registration.retentionExpiresAt <= now
+        || (cancellation ? meeting.status !== 'cancelled' : meeting.startsAt <= now || !['open', 'closed'].includes(meeting.status) || staleReminder);
       if (prohibited) {
         await tx.meetingDelivery.update({ where: { id }, data: { state: 'cancelled', lastError: 'no_longer_eligible' } }); return;
       }
-      if (meeting.calendarState !== 'ready') {
+      if (!cancellation && meeting.calendarState !== 'ready') {
         await tx.meetingDelivery.update({ where: { id }, data: { state: 'pending', lastError: 'calendar_not_ready' } }); return;
       }
       if (job.kind === 'reminder') {

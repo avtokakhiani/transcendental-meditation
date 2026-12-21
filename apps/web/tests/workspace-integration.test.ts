@@ -39,11 +39,11 @@ test('online and in-person content stays separate; Calendar links carry Tbilisi 
   const calendar = new URL(meetingLinks(meeting).calendarUrl);
   assert.equal(calendar.searchParams.get('ctz'), 'Asia/Tbilisi');
   assert.equal(calendar.searchParams.get('dates'), '20261212T110000Z/20261212T120000Z');
-  const synthetic = { approved: true,
-    onlineConfirmation: { subject: 'SYNTHETIC ONLINE CONFIRM', text: '{{teacherLabel}} {{teacherNames}} {{dateTime}} {{meetUrl}} {{calendarUrl}}' },
-    onlineReminder: { subject: 'SYNTHETIC ONLINE REMINDER', text: '{{teacherLabel}} {{teacherNames}} {{dateTime}} {{meetUrl}} {{calendarUrl}}' },
-    inPersonConfirmation: { subject: 'SYNTHETIC IN PERSON CONFIRM', text: '{{teacherLabel}} {{teacherNames}} {{dateTime}} {{address}} {{mapsUrl}} {{calendarUrl}}' },
-    inPersonReminder: { subject: 'SYNTHETIC IN PERSON REMINDER', text: '{{teacherLabel}} {{teacherNames}} {{dateTime}} {{address}} {{mapsUrl}} {{calendarUrl}}' } };
+  const synthetic = { approved: true, cancellation: meetingEmailTemplates.cancellation,
+    onlineConfirmation: { subject: 'SYNTHETIC ONLINE CONFIRM', text: '{{dateTime}} {{meetUrl}} {{calendarUrl}}' },
+    onlineReminder: { subject: 'SYNTHETIC ONLINE REMINDER', text: '{{dateTime}} {{meetUrl}} {{calendarUrl}}' },
+    inPersonConfirmation: { subject: 'SYNTHETIC IN PERSON CONFIRM', text: '{{dateTime}} {{address}} {{mapsUrl}} {{calendarUrl}}' },
+    inPersonReminder: { subject: 'SYNTHETIC IN PERSON REMINDER', text: '{{dateTime}} {{address}} {{mapsUrl}} {{calendarUrl}}' } };
   for (const kind of ['confirmation', 'reminder']) {
     assert.match(renderMeetingEmail(meeting, 'Synthetic', kind, synthetic).text, /meet.google.com/);
     const result = renderMeetingEmail({ ...meeting, format: 'in_person', meetUrl: null, location: 'SYNTHETIC ADDRESS' }, 'Synthetic', kind, synthetic);

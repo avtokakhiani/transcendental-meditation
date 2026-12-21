@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { renderMeetingEmail, renderCorporateEmail } from '../src/server/meeting-delivery';
-import { gmailMessage } from '../src/server/communication-email';
+import { gmailMessage, renderCommunication } from '../src/server/communication-email';
+import { tmCenterLocation, meetingDisplayAddress } from '../src/content/location';
+import { listMeetings } from '../src/server/services/meetings';
 import { corporateDeliveryEnabled, meetingDeliveryEnabled, PRIVACY_APPROVALS, reminderIsCurrent } from '../src/server/meeting-workspace-policy';
 import { defaultMeetingEnd, meetingClockInput } from '../src/lib/meeting-time';
 import { runMeetingWorker } from '../src/server/meeting-worker';
@@ -9,6 +11,51 @@ import type { PrismaClient } from '../src/generated/prisma/client';
 
 const meeting = { teachers: [{ teacher: { fullName: 'Synthetic Teacher' } }], id: '11111111-1111-4111-8111-111111111111', startsAt: new Date('2026-12-12T15:00:00+04:00'), endsAt: new Date('2026-12-12T16:00:00+04:00'), format: 'online', location: null as string | null, meetUrl: 'https://meet.google.com/abc-defg-hij' as string | null };
 const inquiry = { id: '22222222-2222-4222-8222-222222222222', name: 'ნინო მაგალითი', organization: 'სატესტო ორგანიზაცია', email: 'synthetic@example.invalid', phone: '', contactMethod: 'ელფოსტით', message: '' };
+
+test('four meeting variants omit teacher rows and keep signatures; only in-person variants show the approved clickable phone', () => {
+  const legacyDefault = `${tmCenterLocation.city}, ${tmCenterLocation.street}`;
+  assert.equal(tmCenterLocation.address, 'თბილისი, ვერა, სოფიკო ჭიაურელის ქ. 16, მეორე სადარბაზო');
+  assert.equal(meetingDisplayAddress(null), null);
+  for (const kind of ['confirmation', 'reminder']) for (const format of ['online', 'in_person']) {
+    for (const location of [legacyDefault, tmCenterLocation.address, 'სხვა მისამართი <custom>']) {
+      const input = { ...meeting, format, location, mapsUrl: tmCenterLocation.mapsUrl };
+      const email = renderMeetingEmail(input, 'ნინო <example>', kind);
+      for (const body of [email.text, email.html!]) {
+        assert.doesNotMatch(body, /მასწავლებელი:|მასწავლებლები:|Synthetic Teacher/);
+        assert.match(body, /ავთანდილ კახიანი/);
+      }
+      assert.match(email.html!, /ნინო &lt;example&gt;/);
+      assert.equal(email.replyTo, 'avtokakhiani@tmgeorgia.ge');
+      if (format === 'in_person') {
+        const address = location === legacyDefault ? tmCenterLocation.address : location;
+        assert(email.text.includes(`მისამართი: ${address}\n- საკონტაქტო ნომერი: +995 511 30 89 39\n`));
+        assert.match(email.html!, /href="tel:\+995511308939"/);
+        assert(email.html!.indexOf('საკონტაქტო ნომერი:') > email.html!.indexOf('მისამართი:'));
+        assert(email.text.includes(tmCenterLocation.mapsUrl));
+        assert.doesNotMatch(email.text, /tel:/);
+      } else {
+        assert.doesNotMatch(email.text + email.html, /საკონტაქტო ნომერი|511 30 89 39|tel:/);
+      }
+      assert.equal(input.location, location);
+    }
+  }
+  for (const unsafe of ['tel:+995511308938', 'tel:+995511308939?x=1', 'javascript:alert(1)', 'http://www.learntm.ge']) {
+    assert.throws(() => renderCommunication({ subject: 'Test', text: `[link](${unsafe})` }, {}));
+  }
+});
+
+test('public meeting display expands the exact legacy default while preserving custom addresses, teacher names and stored rows', async () => {
+  const rows = [`${tmCenterLocation.city}, ${tmCenterLocation.street}`, tmCenterLocation.address, 'Custom saved address'].map((location, i) => ({
+    id: String(i), startsAt: meeting.startsAt, format: 'in_person', location, status: 'open', capacity: null,
+    registrationClosesAt: null, teachers: meeting.teachers, _count: { registrations: 0 },
+  }));
+  const original = JSON.stringify(rows);
+  const db = { introductoryMeeting: { findMany: async () => rows } } as unknown as PrismaClient;
+  const cards = await listMeetings(db);
+  assert.deepEqual(cards.map(card => card.location), [tmCenterLocation.address, tmCenterLocation.address, 'Custom saved address']);
+  assert(cards.every(card => card.teachers.includes('Synthetic Teacher')));
+  assert.equal(JSON.stringify(rows), original);
+});
 
 test('approved meeting wording, Tbilisi date/time and distinct formats survive HTML/plain-text rendering', () => {
   for (const kind of ['confirmation', 'reminder']) {
