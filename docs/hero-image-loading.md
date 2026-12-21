@@ -1,5 +1,49 @@
 # Hero image loading investigation — 4 December 2026
 
+## Additional local static-image improvements — 18 December 2026
+
+The previous production measurements identified the remaining full-size home
+and library transfers and the later performance review identified oversized
+article-card photography and first-variant runtime optimizer waits. The
+local continuation retains all 148 existing original and prepared image files
+byte-for-byte.
+
+Prepared high-quality WebP files now serve the three photographs shared by
+the home benefit carousel, latest articles, blog list and article heroes.
+The existing hero manifest is also reused for smaller benefit illustrations.
+Inactive benefit tabs no longer mount image elements until selected. The
+library uses responsive static renditions with its centered cover crop and
+high initial fetch priority. The homepage and two decorative backgrounds
+use full-resolution quality-95 WebPs. The content-hashed URLs use the
+established immutable production cache behavior.
+
+| Image | Previous bytes | Prepared bytes |
+| --- | ---: | ---: |
+| Home (native dimensions) | 1,312,786 | 154,096 |
+| Library (desktop and tested mobile candidate) | 2,960,285 | 495,312 |
+| Heart photograph (previous original, desktop card candidate) | 1,410,145 | 12,178 |
+| Heart photograph (mobile card candidate) | 1,410,145 | 96,420 |
+| Transition background | 2,085,613 | 603,818 |
+| Testimonial background | 2,075,608 | 656,336 |
+
+The three photo sets and library preserve quality 90. The new backgrounds
+are lossy high-fidelity alternatives, with the lossless home rendering and
+all original files retained. Decoded PSNR comparisons for the home and
+1920-wide library candidates were 45.16 and 42.79 dB respectively, against
+the original at corresponding dimensions.
+
+The running host development site passed focused desktop (1440 px, DPR 1)
+and mobile (390 px, DPR 3) checks of the homepage, tab switching, library,
+blog and article. Additional benefits and brain-function checks confirmed
+reused and new hashed assets. The changed TypeScript files passed validation.
+Production cache headers and timings remain to be verified in a future release.
+The qualified media worker source hashes remain unchanged.
+
+Regenerate these additional assets from the retained originals with
+`node scripts/images/prepare-static-images.mjs`. The prior hero generator
+and its output remain available independently. No production build or
+deployment was performed.
+
 Implementation approved and deployed. The investigation measured production
 read-only; release deployment and production-after evidence are recorded below.
 Existing Azure configuration and security boundaries are retained.

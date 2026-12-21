@@ -2,20 +2,2362 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
-Latest documentation update: **9 December 2026**, Asia/Tbilisi. The latest deployed
-production checkpoint is the **8 December approved post-release UI/content release** (build
-`RwiIH5yQQU5D75-6ZvQGu`, source baseline `e02e459`): **public site and approved Workspace intake/delivery LIVE**,
-with final health **200**, a healthy worker and an empty delivery queue.
-This is the fully accepted production checkpoint; the preceding release was the
-**8 December consolidated release** (`e02e459`), following the original
-**6 December 2026** baseline (`507aef2`)
-at **https://www.learntm.ge**; apex HTTPS also serves the site. The final public
-promotion checkpoint below governs current status. Domain/TLS, public main-site
-ingress, public-domain indexing, live dependencies and final-domain owner-only
-administrator access passed. Independent SCM default-Deny restrictions, identity,
-networking, credential isolation, privacy safeguards and monitoring are preserved.
-The qualified Node 24 / Prisma 7 stack, SQL import, recovery and infrastructure
-evidence is reused; those audits and migrations were not repeated.
+## IndexNow activation attempt - 21 December 2026, Asia/Tbilisi
+
+**Activation acceptance remains open. The two activation flags were restored
+to their original absent state after a failed production verification.**
+The 19 December deployment artifact remained in place. Both production
+readiness and health initially returned HTTP 200. The canonical public
+verification file returned HTTP 200 with exactly the configured 32-byte key.
+The live sitemap contained 21 distinct eligible canonical URLs. The existing
+SQL outbox contained eight eligible pending publication notifications, each
+with zero attempts. The other 13 URLs were identified for a one-time
+insert-if-absent inventory after the first successful scheduled batch.
+
+At 17:31 UTC, the two IndexNow flags were enabled. Comparison of all other
+App Service settings confirmed identity with the baseline. GA4 remained
+inactive. The deployed ZIP and the live scheduler file contained the
+IndexNow callback and the minute schedule. The two isolated scheduler tests
+and all ten discovery tests passed.
+
+The eight notifications remained unclaimed during several healthy meeting
+heartbeats. SCM access timed out or returned HTTP 503. A controlled restart
+was followed by prolonged readiness timeouts. A subsequent stop/start
+returned readiness HTTP 200, but the scheduled 17:41:08 UTC run recorded
+an IndexNow worker failure at 17:41:21, during the application warm-up.
+Azure recorded startup completed at 17:41:34. Subsequent health and signed
+callback requests timed out. The exact callback failure remains unconfirmed.
+The SCM command environment had both activation flags true. No IndexNow
+response code or successful remote submission was recorded.
+
+The activation flags were removed, and comparison confirmed every original
+App Service setting was restored. The eight original queue rows, including
+generations, attempts and timestamps, matched the baseline exactly. The 13
+missing URLs were never inserted. No rebuild, deployment, schema or
+permission change, or GA4 activation occurred.
+
+**Production recovery.** Readiness and health returned HTTP 200 after the
+rollback at 17:46 UTC. Healthy meeting-worker heartbeats were observed at
+17:47:05 and 17:48:48. One later sequential acceptance request timed out.
+Following that exception, readiness and health returned HTTP 200 on both
+public hostnames and the canonical homepage returned HTTP 200. Intermittent
+SCM access and public request latency remain unresolved.
+The B1 plan reached 100% CPU and 81% memory during the 17:25-17:49 UTC
+observation window. These metrics do not identify the callback failure.
+
+**Targeted evidence review and local correction.** The scheduled invocation
+started at 17:41:08 UTC, after the platform startup probe succeeded at
+17:40:50 and before the site finished starting at 17:41:34. The IndexNow
+failure at 17:41:21 and unchanged queue establish that no claim was
+committed. The generic WebJob error concealed the HTTP status or transport
+failure category, so the underlying callback failure cannot be established
+from the retained evidence. The warm-up timing alone is insufficient to
+confirm its cause.
+
+The confirmed diagnostic defect is corrected locally in the existing
+IndexNow scheduler. It now reports configuration failure, callback HTTP
+status, timeout or transport failure using fixed messages without credentials
+or response bodies. The original single callback, timeout, activation gates,
+queue and generation-safe processing are preserved. Four isolated scheduler
+tests and ten discovery tests pass, including single-attempt HTTP and
+transport failure checks. A synthetic timeout also reports one callback.
+No activation, production action, rebuild or deployment was performed.
+
+**Remaining work.** Investigate the scheduler callback and platform
+availability using retained operational evidence, then qualify a successful
+scheduled IndexNow response before inserting the 13 absent eligible URLs.
+Preserve generation-safe coalescing and verify a subsequent natural
+scheduler tick leaves sent rows untouched.
+
+Private operational evidence is under
+%LOCALAPPDATA%/learnTM/prelaunch/indexnow-activation-20261221/, including
+the baseline, activation/rollback settings verification, and unchanged-queue
+reconciliation.
+
+### Follow-up on the post-admission media deferral — 19 December 2026
+
+Targeted inspection of the recorded acceptance and retained logs confirms
+that the fixture passed admission and was claimed on the 12:42 scheduled
+invocation. It was first observed processing at 12:42:08 and first observed
+deferred at 12:42:38. No renditions were published. The original was the
+same hash-verified 473,329-byte JPEG qualified locally.
+
+The deployed source maps upload rejections 413, 415 and 422 to deferred,
+including inspection or rendition RSS-cap rejection, native child nonzero
+exit and deadline expiry. A pre-child memory rejection returns the row to
+pending, and an in-flight available-memory reserve rejection maps to failed.
+The observed deferred state therefore does not establish a reserve or
+admission failure. The approximately 30-second interval between state
+observations is compatible with the inspection deadline but does not time
+the inspection itself.
+
+The encrypted startup log's last timestamp is 12:37:43, before insertion;
+zero timestamped entries cover the fixture interval. Application filesystem
+logging is off and the individual WebJob history has expired. The recorded
+WebJob success covers the asynchronous callback acknowledgement. SQL Query
+Store has automatic capture with 60-minute intervals and retains only an
+aggregated media select for the relevant window. No per-child exit cause,
+RSS sample, or deadline marker survives. The recorded 12:42 plan metric was
+14% CPU and 79% memory; neither identifies an encoder failure.
+
+The exact cause of the post-admission deferral remains unconfirmed. No
+timeout, memory limit, decoder setting or retry behavior was changed. A
+future authorized observation would need a stage-specific terminal reason
+from the worker, including inspection versus rendition, child exit,
+deadline or RSS cap. Existing quality, original files and safeguards remain
+intact. No repeated encoding, build, deployment or production change took
+place during this follow-up.
+
+## Production deployment — 19 December 2026, Asia/Tbilisi
+
+**Build `KVAMCEOO822vhU7mawziY` is live. Static-image acceptance passed.
+Automatic media acceptance remains open.** The exact approved ZIP and
+rollback ZIP checksums matched. Azure deployment
+`12a3edea-d78f-4ee8-947b-9c434eac51c9` completed using one controlled stop,
+one deployment with restart disabled and one controlled start. The established
+manifest synchronization corrected 36 `.next` files. All 13,832 files and
+2,794 compressed root dependencies matched, with zero remaining mismatches.
+
+Privacy maintenance succeeded at 12:37:36. Public readiness returned 200 at
+12:38:13. The first homepage acceptance request returned HTTP 500 at
+12:38:26, retained as a startup exception. Subsequent read-only homepage,
+readiness and health checks on both hostnames all returned 200, with the
+new homepage image present. Availability recovered without intervention.
+Natural 12:40 and 12:41 WebJob runs matched healthy SQL heartbeats. The
+release-window metrics recorded three HTTP 5xx responses, up to 96% CPU
+and 83% plan memory. Their individual causes were not established.
+
+### Single controlled production media check
+
+The production baseline contained one already-ready original, which was
+preserved. One owned, unattached, previously locally qualified 1500 × 1000
+JPEG was inserted as pending at 12:41:17. The 12:42 WebJob completed
+successfully. The fixture entered processing at 12:42:08, confirming that
+the revised memory admission gate allowed processing. It entered deferred
+at 12:42:38 with zero published renditions. The exact subsequent processing
+condition remains unconfirmed. No timestamped admission diagnostic was
+captured during the fixture window. The startup log also contained historical
+memory-skip lines that cannot be correlated with this test.
+
+The guarded cleanup removed the unattached deferred fixture and its single
+ETag-matched original Blob at 12:42:47. Their absence and the empty rendition
+prefix were verified. There was no second encoding attempt or forced worker
+execution. A pending-to-processing transition establishes admission, while
+successful encoding and publication remain unaccepted.
+
+### Static-image production acceptance
+
+Desktop (1440 px, DPR 1) and mobile (390 px, DPR 3) browser checks covered all
+five homepage tabs, the library and all three current blog photographs.
+Desktop checks covered all five individual benefit pages, all-benefits
+imagery, the Peace gathering and Brain Function portrait. The article hero
+was verified at both widths. All 35 measurements across 14 pages matched
+prepared assets in the approved manifest and one-year immutable cache
+headers. Eleven reused resources transferred zero bytes.
+
+| Image | Previous payload | Prepared payload | Measured transfer duration |
+| --- | ---: | ---: | ---: |
+| Homepage, desktop / mobile | 1,312,786 B | 154,096 B | 1,443 / 521 ms |
+| Library, desktop / mobile | 2,960,285 B | 495,312 B | 223 / 242 ms |
+| Heart photograph, desktop / mobile tab and blog reuse | 1,410,145 B original | 28,588 / 96,420 B | Zero bytes on blog reuse |
+| Peace gathering, desktop | 4,517,089 B | 179,032 B | 198 ms |
+| Brain Function portrait, desktop | 640,874 B | 116,186 B | 405 ms |
+
+The 24 measured network image transfers took 107–2,215 ms; document
+readiness ranged from 577–3,634 ms. These single browser passes establish
+the payload and cache improvement, with variable server/network timing.
+They do not establish a uniform end-to-end page speedup.
+
+**Preservation and final availability passed.** Original hashes matched
+existing Blob and both public URLs. Protected tables and the independent
+privacy ledger matched the stopped checkpoint except the natural heartbeat.
+All 18 migrations and SQL permissions were unchanged, all four Key Vault
+references resolved, and Azure configuration and identity remained unchanged.
+B1 remained at one instance, with GA4 and IndexNow inactive. Final readiness,
+health and homepage requests returned 200. No rebuild, infrastructure
+change, repeat deployment, rollback or second media test occurred.
+
+**Next gate.** Investigate the post-admission deferral using retained evidence
+before authorizing any further correction or production test. Preserve the
+qualified original, image-quality settings, admission and runtime guards,
+and historical startup/SQL exceptions. Private evidence is under
+`%LOCALAPPDATA%\learnTM\prelaunch\consolidated-media-static-20261218\production\`,
+including `production-acceptance.json`, `static-image-acceptance.json`,
+`startup-homepage-exception.json`, `media-observation.json`,
+`media-window-runs.json`, `media-fixture-cleaned.json`,
+`protected-reconciliation.json` and encrypted snapshots.
+
+## Consolidated media and static-image release — 19 December 2026
+
+**Qualified locally before deployment.** One production build
+completed at 00:00:27 Tbilisi. It includes the qualified B1 media admission
+correction below, static-image improvements, and all prior approved application
+changes. The deployment record above supersedes this pre-deployment checkpoint.
+
+| Release identity | Value |
+| --- | --- |
+| Build ID | `KVAMCEOO822vhU7mawziY` |
+| Exact ZIP | `%LOCALAPPDATA%\learnTM\prelaunch\consolidated-media-static-20261218\web-release.zip` |
+| ZIP SHA-256 | `d2c816d17b57d0dc671e6dfc7f97e52397784795359306f14f4798ce27fadbc3` |
+| Size and inventory | 197,524,120 bytes compressed, 13,832 files |
+| Artifact manifest SHA-256 | `9126c9ab32590bf1a64fe7d2740592574a923d2406c585080c1def2b50f665af` |
+| Frozen source SHA-256 | `88b7b72cb70c7548d3522010fb81b4248179043ace86391b93c37080a7f581ec` |
+| Build inputs SHA-256 | `7b4d7ff8819480e5e334957f7cbd051ed71af9d905a1eb616f737ca8b845cf51` |
+
+All five homepage benefit tabs used prepared assets on desktop and mobile.
+All five individual benefit pages and the all-benefits page use prepared
+heroes and feature photographs. The two remaining large raw photographs,
+the Peace gathering and Brain Function portrait, have responsive derivatives.
+The three current article photographs use the same prepared files throughout
+homepage, listing, category and related article cards. Uploaded media retains
+manifest-based delivery. All originals and prior hero assets match the
+previous release hashes.
+
+Production compilation, TypeScript, private-file and known-credential
+inspection, native runtime verification, manifest and ZIP checks passed.
+All 49 additional prepared images matched their source hashes in the archive.
+The media worker sources match their previous pressure qualification, and
+compiled diagnostics and the unchanged packaged minute WebJob were verified.
+All 18 migration files match the deployed release.
+
+**Automatic processing passed locally with the exact ZIP.** The main local
+media table was empty, so the disposable local database contained two
+pre-existing eligible fixture rows before application startup. Cold privacy
+readiness passed in 35.697 seconds, including archive extraction. The
+qualification used the established synthetic identity and local SQL/Blob
+transport, a one-CPU cgroup of 1,749,999,616 bytes and zero swap.
+
+| Scheduled local time (Tbilisi) | Available MiB | Pending JPEG | Legacy PNG |
+| --- | ---: | --- | --- |
+| 00:03 | 314.3 | ready | null |
+| 00:04 | 250.9 | ready | null |
+| 00:05 | 228.4 | ready | null |
+| 00:06 | 332.8 | ready | ready |
+| 00:07 | 330.9 | ready | ready |
+
+The two below-threshold ticks deferred safely. After the first encode and
+continued website activity reduced headroom, the test-only memory allocation
+was recalibrated before the 00:06 tick. The packaged WebJob was run at minute
+boundaries against the isolated app. Original and all rendition hashes
+matched baseline, and the last admitted tick preserved both ready manifests.
+Concurrent website traffic produced 457 successful requests, maximum 820 ms.
+Peak cgroup memory was 1,552,166,912 bytes with zero memory-limit or OOM
+events. The homepage prepared asset returned the expected byte length and
+immutable cache header. The disposable database and Blob containers were
+removed. GA4 and IndexNow were inactive.
+
+**Pre-deployment instructions (historical).** Obtain approval for the exact ZIP. Follow the existing
+production stop, deploy without restart, checksum synchronization, start and
+essential acceptance sequence. Recheck the current and rollback artifacts,
+protected state and existing settings. Preserve B1, privacy, original uploads
+and the worker safeguards. No new migrations or repeat SQL sidecars are needed.
+Production automatic-media acceptance remains outstanding until an authorized
+natural scheduled test. No production changes or deployment occurred.
+
+Evidence beside the ZIP includes `release-ready.json`,
+`release-candidate.json`, `artifact-runtime.json`,
+`packaged-safeguards.json`, `first-pressure-window.json` and
+`release.manifest.json`. The source freeze contains the uncommitted
+working tree at `0d726aa6e660f7485dcb7fa501a797216e18ddb2`; this
+documentation update followed qualification.
+
+## Local B1 media memory correction — 18 December 2026
+
+Production diagnostics showed memory skips at 312–339 MiB available. The
+previous 512 MiB admission and 256 MiB runtime reserve cannot accommodate
+encoding at those readings. Earlier measurements included a 206 MiB
+encoder peak for the acceptance photograph.
+
+The local correction applies only to the bounded Linux server rendition
+worker. Admission now requires 304 MiB, with a 176 MiB encoder RSS cap and
+112 MiB live available-memory reserve. The remaining 16 MiB at admission
+provides initial staging and scheduling headroom. Before each child starts,
+the available-memory check requires its RSS cap plus the live reserve.
+A pre-child memory rejection returns the unmodified original to pending.
+An in-flight pressure failure retains the existing quarantine behavior.
+The worker disables its Sharp cache and uses two malloc arenas and one
+libuv thread-pool thread. Output settings, upload admission, original bytes,
+input limits, host lease, deadlines and CPU priority are preserved.
+
+In the local Linux measurement, the acceptance JPEG peak fell from 177.7
+to 158.6 MiB. The five baseline inputs produced identical manifests and
+rendition hashes with the tuned encoder. A subsequent qualification used
+the current source worker and the previously qualified production website
+runtime in one Linux cgroup limited to one CPU, 1,749,999,616 bytes of RAM
+and zero swap, with disposable local SQL and Blob storage. Real allocated
+memory reproduced the observed production headroom. Concurrent homepage,
+blog, category and health requests ran throughout the encodes.
+
+| Input | Starting available MiB | Lowest available MiB | Sampled child peak MiB | Concurrent requests |
+| --- | ---: | ---: | ---: | ---: |
+| Acceptance JPEG | 312.7 | 178.3 | 154.6 | 32 |
+| 1414 × 1414 PNG | 339.4 | 220.8 | 155.0 | 9 |
+| High-entropy PNG | 312.1 | 222.2 | 126.4 | 16 |
+| Alpha WebP | 339.6 | 269.2 | 121.7 | 5 |
+| Camera JPEG | 312.7 | 268.7 | 96.2 | 7 |
+
+All five reached ready. Parsed manifests and the original and rendition
+Blob hashes matched the untuned baseline. The complete runtime requests
+returned 200, with a maximum latency of 1,105 ms. Cgroup peak was 1,563,308,032
+bytes with zero memory-limit or OOM events. Focused tests passed for admission
+below 304 MiB, continued original upload admission and singleton exclusion.
+The stricter initial pre-child check safely deferred once at 291 MiB during
+development testing. The final version uses the child budget plus reserve.
+Owned disposable SQL and Blob fixtures were removed.
+
+Evidence is in `%LOCALAPPDATA%\learnTM\prelaunch\media-memory-20261218\`.
+This is local source qualification using a shared cgroup and existing compiled
+website runtime. Production acceptance of the correction remains pending.
+The deployed build, Azure B1 tier and configuration have not been changed.
+
+## Production deployment — 18 December 2026, Asia/Tbilisi
+
+**Build `a5kNh2UD2IVNITeB-sGOS` is live. Overall acceptance remains blocked
+by automatic image processing.** The owner approved the exact ZIP identified
+below. Its SHA-256 and the rollback ZIP hash matched before deployment. The
+protected stopped checkpoint matched the baseline except for the natural
+worker heartbeat. One stop, one ZIP submission with restart disabled and one
+start were performed. Azure deployment `7130fbae-999e-4e20-acad-610eb7d82f22`
+succeeded. No rebuild, repeat deployment, rollback or recovery was attempted.
+
+The established checksum step synchronized 67 `.next` files from verified
+OneDeploy staging. The local request timed out, but the original server-side
+report confirmed all 13,786 files, including 2,794 compressed dependencies,
+with zero remaining mismatches before start. The deployed build ID matched.
+After Azure confirmed success and the app was live, only the lingering local
+CLI waiter was stopped.
+
+### Operational checks
+
+- Privacy maintenance succeeded at 19:28:17. The platform warm-up probe passed
+  and public readiness returned 200 at 19:29:06 after an initial 403 and
+  connection timeouts during startup. All 18 public requests across both
+  hostnames passed, including the homepage, blog and filtered category. Only
+  `meditatsia` had published article membership. Empty categories stayed hidden.
+- Natural 19:30 and 19:31 singleton WebJob runs matched healthy SQL heartbeats.
+  A health request timed out while connecting. Subsequent read-only checks
+  returned 200 on both hostnames. The release-window HTTP 5xx metric was zero.
+- All 18 migrations, SQL permissions, protected content and the independent
+  privacy ledger matched the stopped checkpoint after cleanup, excluding only
+  the natural heartbeat. Original media hashes matched Blob storage and both
+  public URLs. Configuration and identity were unchanged, all four Key Vault
+  references resolved, B1 stayed at one instance and GA4 and IndexNow stayed
+  inactive. No SQL sidecars or migrations ran.
+
+### Single controlled image acceptance test
+
+One owned, unattached 1500 × 1000 JPEG remained pending across 30 observations
+from 19:31:59 to 19:36:53, with zero renditions. Five scheduled runs succeeded
+from 19:32 through 19:36. The five-minute check failed at 19:37:03. At 19:37:10
+the guarded cleanup verified the original hash and attachment status, removed
+only the still-pending row and its ETag-matched Blob, and verified their absence
+and an empty rendition prefix. No worker was manually triggered. Fresh checks
+after cleanup returned 200 for readiness, health and the homepage.
+
+**Confirmed diagnostic evidence.** The live application stream recorded
+`media-worker-skipped` with `reason=memory` at 19:28:55, 19:29:03, 19:30:01
+and 19:31:01. Available memory was 312, 339, 331 and 326 MiB respectively,
+below the 512 MiB admission threshold. All four readings preceded insertion.
+The startup log also contains the 312 MiB event. No timestamped skip was
+captured during the fixture window. Memory admission is confirmed for the
+earlier ticks and remains the leading explanation for this test. The exact
+reason for each test-window skip remains unverified. Application filesystem
+logging was off and no settings were changed.
+
+**Next gate.** Review evidence before authorizing any further test, correction
+or recovery. Preserve admission limits, originals and historical SQL exceptions.
+Private evidence is in
+`%LOCALAPPDATA%\learnTM\prelaunch\consolidated-20261218\production\`,
+including `production-acceptance.json`, `manifest-repair.json`,
+`before-test-media-stream-events.json`, `media-diagnostics.json`,
+`media-window-runs.json`, `media-observation.json`, `media-fixture-cleaned.json`,
+`protected-reconciliation.json` and encrypted snapshots.
+
+## Pre-deployment qualification record — 18 December 2026
+
+**Qualified locally before deployment.** One production build completed.
+The deployment record above supersedes the earlier approval gate.
+
+| Release identity | Value |
+| --- | --- |
+| Build ID | `a5kNh2UD2IVNITeB-sGOS` |
+| Exact ZIP | `%LOCALAPPDATA%\learnTM\prelaunch\consolidated-20261218\web-release.zip` |
+| ZIP SHA-256 | `799c0f7d4bac724d710a24b769bbf46d173d23feecc02d240586433db1a4800f` |
+| Size and inventory | 189,962,713 bytes compressed, 13,786 files |
+| Manifest SHA-256 | `9f51a56426ebf3ce648eb56e5225be2f2589aa0189c900ee1a31bc32f36e4385` |
+| Source freeze SHA-256 | `030b2bfd49f3750b96f9681f20ac1e79995ca54159ef5042c06dce5e282ce59a` |
+| Build inputs SHA-256 | `8b1a05f712c840c7418d582fbfd1b58b001d6928e3764c90bc6fb04c099b58e8` |
+
+The freeze includes uncommitted work on `reconcile/azure-sql-blob` at
+`0d726aa6e660f7485dcb7fa501a797216e18ddb2`. Preflight corrected the optional
+CSS class type on the article heading before the single build. This plan update
+followed qualification and is outside the build inputs.
+
+The package includes article filtering with a persistent hero, server-rendered
+category URLs, canonical metadata and automatic hiding of empty categories. It
+also includes book layout and chapter counts, numbering and completion settings,
+reader controls and dark text contrast, section 10 consent controls in the
+approved analytics policy, and media admission diagnostics. The inactive policy
+and analytics activation gates remain in force.
+
+**Essential checks passed.** Frozen inputs, package inventory, ZIP integrity,
+private-file and known-credential checks, native Sharp and Prisma/SQL runtime
+checks passed. The compiled skip reasons and memory logging are present. The
+encoder and three WebJob files match the deployed package. All 18 migration
+files match. No new migration or repeat of the December 14 SQL sidecars is needed.
+
+The first local runner used the wrong extraction directory and stopped before
+application startup. After correcting the runner, the same ZIP passed on one
+CPU with 1,749,999,616 bytes of memory and no swap. Cold readiness including
+extraction took 21.257 seconds. Privacy ledger replay passed. Homepage, health,
+blog and filtered category returned 200 with the expected listing and canonical
+URLs. Peak memory was 668,823,552 bytes with zero limit or OOM events. Synthetic
+identity and disposable local SQL and Blob storage were used and cleaned up.
+Evidence beside the ZIP includes `release-ready.json`, `release-candidate.json`,
+`artifact-runtime.json`, `packaged-safeguards.json` and `release.manifest.json`.
+
+**Pre-deployment instructions (historical).** Obtain approval for this exact ZIP and the production acceptance
+window. Recheck the hash, rollback ZIP `EWDogiiwS_izNWGDI1zxn`, protected state
+and configuration before the controlled stop, deploy without restart, verify
+manifest and start sequence. Preserve B1, warm-up, privacy and storage safeguards.
+Keep GA4 and IndexNow inactive. Retain the previous stop and rollback conditions
+and historical SQL timeout uncertainty.
+
+**Production media acceptance remains open.** No encoding was forced. During
+the next approved acceptance window, correlate natural ticks with
+`media-worker-skipped` in application logs. Check `reason`, `availableMiB` and,
+for low temporary space, `tempFreeMiB`. Admission runs before queue lookup, so
+a skipped tick alone does not establish that an image was pending. The original
+failure remains unresolved.
+
+**14 December 2026 production checkpoint**, Asia/Tbilisi. Production then
+ran consolidated build **`EWDogiiwS_izNWGDI1zxn`**; availability, privacy and
+operational checks pass, but full production acceptance is **blocked** because
+the controlled automatic-media fixture stayed pending for five minutes. See
+the deployment checkpoint below. Previous build `CPSaLftOiQgimjY4DMyfY` and its
+initial homepage timeout exception remain historical. Following the P0 startup incident, the preceding emergency
+build is **`7Bgr7HXXftz-Qg0Mgsj8p`**, qualified ZIP SHA-256
+**`553a3374174bfdd7a475c5023cd6794491cbd1a233154587cee7c834f6ef6370`**.
+Its exact frozen source is now committed as
+`0d726aa6e660f7485dcb7fa501a797216e18ddb2` on
+`hotfix/production-privacy-startup-20261213`, directly after deployed base
+`16f3eb0f2b8ade1c71e125a54218bee1acebe7ed`. This source commit was recorded
+**after** qualification/deployment; no replacement build was made. The dedicated
+branch is pushed and the local `reconcile/azure-sql-blob` checkout fast-forwarded
+to the same commit, with unrelated pending work preserved and uncommitted.
+The initial homepage timeout remains an explicitly accepted recovery exception;
+current successful checks do not erase it. See the incident checkpoint below.
+The preceding 9 December release was build `wt-qbBwY4B1ayIeouZgM3`; older
+production/release labels remain historical. B1, identities, permissions, SQL,
+Blob storage, privacy safeguards, and existing delivery gates were preserved.
+
+**Approved deployment and scoped SQL changes completed; full acceptance blocked
+at automatic server-side media processing. Further recovery actions stopped.**
+Local implementation and focused verification are retained below. Related-article
+ranking is retained. The operator Blob/tag grants and the newly approved two-column
+media grant are applied; the existing offline-optimized item is preserved. The
+workstation watcher is not running and is rejected as permanent automation.
+Server automation is deployed and source-qualified for the bounded Linux envelope,
+but its production encoding gate failed as detailed below. Large/unqualified
+originals remain deferred. The initial frozen-input build and exactly one
+owner-approved replacement build are complete; the exact replacement is deployed.
+The new media acceptance blocker and historical timeout exceptions remain open.
+External activation remains unapproved. See the
+[implementation checkpoint](discovery-implementation.md) and the approved shared
+[Georgian policy source](../apps/web/src/content/privacy-policy.ts). The earlier
+[proposal](analytics-privacy-policy-draft.ka.md) remains historical. Preserve all
+pre-existing pending work and the exact deployed startup hotfix.
+
+### Consolidated deployment — 14 December 2026, 22:12 Tbilisi checkpoint
+
+The owner explicitly approved the prepared two-column media grant, one-time
+category reconciliation and exact qualified ZIP deployment. Build
+**`EWDogiiwS_izNWGDI1zxn`**, SHA-256
+**`20e62329c847e75380fde0c016ae47353ab460c753971df61ec8b3881a05a6a3`**,
+is deployed and running. **Overall acceptance is not passed.** The earlier local
+qualification remains valid evidence but does not establish Azure automation
+success. No rebuild, commit, push, dependency/price/infrastructure change,
+GA4/IndexNow activation or repeated recovery attempt occurred.
+
+The protected preflight verified the current/rollback artifacts, both sidecar
+checksums, existing B1/one instance, unchanged warm-up settings, 18 applied
+migrations, no in-flight sends and original Blob hashes. One controlled stop
+was submitted at **21:54:55 Tbilisi (17:54:55 UTC)**. The approved SQL sidecars ran
+once: only `UPDATE(imageState,imageManifest)` on `dbo.media` was added to the
+existing runtime role; broad media UPDATE/DELETE and original metadata updates
+remain denied. The four approved categories are active/public; two legacy rows
+remain inactive for historical references. All articles, tags, revisions, IDs,
+aliases and other protected records were preserved. Category management remains
+database-driven, with creating/editing new categories supported.
+
+A reconciliation assertion initially compared SQL Server's fixed-width permission
+code `UP  ` to `UP`. Read-only inspection confirmed exactly the approved two
+columns, no removed/wider permissions and correct effective runtime boundaries.
+Normalizing that operational comparison allowed read-only reconciliation to
+complete. **Neither SQL sidecar was rerun.** This was a harness issue, not a
+production permission violation or source correction.
+
+The exact ZIP was submitted once with restart disabled. Azure deployment
+`aceb7805-fac2-412f-92eb-e4f48dbfe258` completed successfully. The established
+checksum completion step copied **63 `.next` files** from manifest-verified
+OneDeploy staging; all **13,779** qualified files and **2,794** compressed root
+dependency files were verified before start. No alternate artifact or code was
+introduced. One controlled start was submitted at **22:01:06 Tbilisi**. Settings,
+identities and B1 remained unchanged. A local Azure CLI status waiter continued
+after authoritative SCM completion and was stopped locally; no deployment was
+resubmitted and no production action was taken by that cleanup.
+
+**Passed production checks:** independent privacy `maintenance_success` at
+**22:03:13**, readiness 200/no-store at **22:03:51**, operational health 200 on
+both hostnames and two natural successful scheduled WebJob executions. All 18
+public checks across both hostnames passed: homepage, blog, books, article,
+category, intro, robots, sitemap and readiness. Approved category navigation is
+visible; blog sharing remains and intro sharing is absent; GA4 is inactive.
+The first apex homepage completed in **2.361 s**, first article in **10.211 s**;
+the corresponding later www article request completed in **0.764 s**. No new
+homepage timeout occurred in this acceptance run. The earlier timeout exceptions
+are retained. Available platform logs show startup-probe success and no detected
+P2028, instrumentation-failure or OOM markers; application-level admission
+diagnostics are not established by those logs.
+
+**Failed gate, stop condition:** the only existing production media item was
+already ready and was not reprocessed. To verify actual server encoding, one
+owned, unattached, previously Linux-qualified 1500×1000 JPEG was uploaded to a
+unique acceptance Blob and inserted as pending media. No existing original,
+article, tag or reference was altered, and no local encoder/manual worker trigger
+was used. Despite successful natural scheduled ticks, it remained **pending**
+with zero renditions throughout the single five-minute observation. The bounded
+acceptance failed at **22:09:53 Tbilisi**. Actual server encoding and ready reuse
+are therefore **not accepted**. No processing was forced, safety guard lowered,
+configuration changed, additional build deployed or restart/rollback attempted.
+The app remained healthy; the prepared critical-failure procedure requires
+preserving evidence and stopping before further corrective/rollback action.
+
+The fixture was conditionally deleted only while still pending and unattached,
+and its uniquely owned Blob was removed at **22:10:40**. Its intent/hash/failure
+evidence is preserved privately. Reconciliation after cleanup passed: independent
+ledger, erasure/withdrawal/receipt invariants, articles, 12 tags, 20 revisions,
+existing media manifest/original metadata, all other tables except natural worker
+heartbeat, and permissions are unchanged from the approved post-sidecar state.
+Original Blob and both public original URLs retained matching hashes. No seeds,
+production migrations or existing-media backfill ran.
+
+**Resource evidence and uncertainty:** observed one-minute plan CPU reached
+**96%**, plan memory **83%**; application working-set samples reached approximately
+**382 MiB**. SQL samples peaked at CPU **2.1%**, data IO **0%**, log IO **0.11%**,
+workers **3.33%**, sessions **1%**. The release-window 5xx metric total was one;
+readiness polling observed a platform 503 during startup before readiness passed.
+SCM-only probes showed about 293–309 MiB available memory and ample temp space;
+they are **not confirmed measurements of the application process/cgroup**.
+Resource admission is plausible, but the exact reason the image stayed pending
+is **not confirmed**. Do not claim a driver, cache, disk or memory root cause from
+these correlations, or treat successful WebJobs as proof that encoding ran.
+
+After the failed gate, fresh read-only checks returned readiness 200 (**643 ms**),
+health 200 (**226 ms**) and homepage 200 (**460 ms**). All Key Vault references
+are resolved; Azure configuration differences are empty. Existing
+`WEBSITE_WARMUP_PATH=/api/ready` and `WEBSITE_WARMUP_STATUSES=200` are unchanged.
+GA4/IndexNow and out-of-envelope processing remain inactive. Existing images
+continue through original/ready rendition delivery. The pipeline remains bounded;
+automatic optimization cannot yet be promised for future uploads.
+
+**Next gate:** review the preserved admission/scheduling evidence and obtain
+application-container evidence for memory/temp/lease admission and the natural
+media callback before preparing any demonstrated correction. No lowering limits,
+force-processing, tier change, broad audit or repeat encoding attempt is approved
+by this checkpoint. Any further code/artifact/configuration or rollback action
+requires the next explicit direction. Preserve the unresolved historical concurrent
+SQL uncertainty and previous release return conditions. Production evidence is in
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-final-corrected-20261214/production/`:
+`production-acceptance.json` (passed=false), `critical-acceptance-failure.json`,
+`protected-reconciliation.json`, encrypted protected/config/log snapshots,
+`public-verified.json`, `workers-and-health-verified.json`, resource observations,
+`media-fixture-cleaned.json` and `post-failure-availability.json`.
+
+### Final consolidated release preparation — 14 December 2026
+
+The owner initially approved **one** production build containing all completed pending
+changes: bounded server media processing, related-article ranking, conditional
+footer privacy settings, confirmed tag deletion, category updates and blog-only
+sharing. Existing completed source/resource/privacy/visual evidence is reused.
+GA4/IndexNow remain inactive; no new infrastructure, pricing or permission change.
+Production data reconciliation and deployment still require approval.
+
+**Category correction:** removed the four-name allowlist from validation, admin
+forms/page, editorial options and public category resolution/navigation. Categories
+remain database-driven, with arbitrary names and existing create/edit/retire,
+slug-alias, version and publication safeguards. The four approved definitions now
+live exclusively in the one-time local reconciliation script's data file, outside
+application source. They are not an application enum or future category limit.
+Existing local data has exactly four active categories: მედიტაცია, ცნობიერება,
+აიურვედა, ვასტუ. Inactive historical rows/IDs are retained to preserve references.
+
+The new focused local browser/SQL check passed: create a fifth arbitrary active,
+public category through admin; see it in editorial options, listing cards,
+navigation/filter; rename it through admin and see the published label/filter
+update without changing its immutable revision. Owned fixtures were removed;
+articles, revisions, original four active categories and IndexNow queue snapshots
+were restored exactly. Initial local HMR requests retained the removed validation
+message in a stale module; restarting only the host development server through
+`start-dev.ps1` resolved it. The refreshed running pages passed. No production
+restart and no database/media reseed occurred.
+
+**Read-only production compatibility:** all **18** migrations are applied; none
+pending and migration files match the deployed qualified source. Production has
+four articles and six active/private categories, including the two legacy names.
+Prepared `scripts/release/approved-categories.sql` will retain four active/public
+categories and retire the other two without deleting articles/revisions/IDs.
+It now stops if an unreviewed category name exists, protecting future admin-created
+categories from accidental re-execution. It is a separately approved one-time data
+sidecar, not startup code or a recurring migration. It has **not** run in production.
+Existing category/tag grants are reused; the later effective-identity check below
+supersedes the initial report's assumption that no new media grant was needed.
+B1/one-instance evidence and privacy/startup
+hotfix remain unchanged. Prior production homepage acceptance exceptions and the
+original untraced concurrent SQL uncertainty remain recorded.
+
+Release workspace/evidence:
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-final-20261214/`.
+`category-verification.json` and `deployment-compatibility.json` record the new
+checks. Source freezing, the one build, exact ZIP/hash/security/native checks and
+minimal compiled runtime checks will be recorded here when complete. No release
+readiness is claimed until those checks pass. Do not repeat the build on failure.
+
+**Post-freeze correction and replacement approval:** the initial candidate
+`XazLjezdBiVo7oeTiDsL8`, ZIP SHA-256
+`a4533a6f126093b37465d937f4d47d5501e79dd8ce8ed713e256a8d9a5eae31e`,
+is retained as **blocked**, not deployable. Its packaging, credential scan, native
+dependencies, cold privacy initialization and compiled public/worker checks
+passed independently of the known category display defect. The article detail
+renderer still displayed the immutable revision's historical category label.
+The local correction passes the already resolved current category as a render
+projection; it does not modify stored revisions. Before/after running-page and
+targeted TypeScript evidence confirms the correction. The owner explicitly
+approved **one replacement build** after the first candidate's checks. No third
+build is authorized. The corrected frozen inputs must differ only in that
+article route's build input; documentation updates are outside the build inputs.
+
+The first exact ZIP ran locally with one CPU and a page-aligned 1.75 GB memory
+limit (1,749,999,616 bytes), no swap, synthetic identity/local storage transport,
+and a disposable SQL database/Blob containers. Independent erasure-ledger replay
+completed before readiness (19.001 s including ZIP extraction). The homepage,
+health, robots, canonical-host sitemap, blog/category/article routes returned
+200. Dynamic categories, related section, inactive analytics and blog-only
+sharing were checked in the compiled artifact. Its actual packaged WebJob
+acknowledged in **638 ms**, scheduled encoding after the response, published
+ready renditions and served original/variant bytes with matching hashes and
+immutable rendition caching. Container peak **776,048,640 bytes (~740 MiB)**;
+zero OOM, kill or memory-limit events. The prior stronger source-level encoding
+and concurrent-transaction qualification remains applicable and is not repeated.
+Two harness assertions were corrected: localhost intentionally has an empty
+sitemap, and Docker rounds memory limits down to a page boundary. These did
+not require source changes or repeated encoding. The known category header
+defect alone blocks this initial candidate.
+
+Replacement workspace:
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-final-corrected-20261214/`.
+After strict ZIP/source checks, perform only corrected article-header/cold
+readiness/ready-rendition reuse checks; carry forward unchanged compiled worker
+evidence. Keep production data, settings, build and B1 tier unchanged. Apply the
+one-time category sidecar only with later explicit approval. Its isolated SQL
+rehearsal preserved articles/revisions, produced four active/public categories,
+and rejected an unreviewed future category without changing data. Sidecar SHA-256:
+`70ed153c4de09ee56315a23dbc3434bbbc63094a44e66f8d08102787dccbcbbd`.
+
+#### Qualified replacement and remaining approval gates
+
+**Artifact qualified; production deployment remains blocked pending approvals.**
+Build **`EWDogiiwS_izNWGDI1zxn`** completed at **15:35:50 UTC, 14 December**.
+The initial candidate remains blocked and must not be deployed. Exactly two
+builds were made: the initial authorized build and the explicitly authorized
+replacement. No further build was made or is required for the prepared sidecars.
+
+| Release identity | Qualified value |
+| --- | --- |
+| ZIP | `consolidated-final-corrected-20261214/web-release.zip` |
+| SHA-256 | `20e62329c847e75380fde0c016ae47353ab460c753971df61ec8b3881a05a6a3` |
+| ZIP bytes | 189,951,467 |
+| Manifest | `release.manifest.json`; 13,779 files, 364,815,831 expanded bytes |
+| Source | Frozen uncommitted `reconcile/azure-sql-blob` work; base HEAD `0d726aa6e660f7485dcb7fa501a797216e18ddb2` |
+| Source-freeze SHA-256 | `ab5ef7346e81dc71f5c2824a541a107d7930c4e1b9a8290a437dd86125dcdebf` |
+
+All source/build inputs matched their freeze at qualification; the only build
+input changed from the blocked candidate was the corrected article route.
+Compile, TypeScript, 43 static pages, standalone/private-file checks, native
+Sharp/Prisma loading, ZIP inventory/checksum and known-credential scan passed.
+The WebJob, media API route/trace, encoding worker, traced packaged dependencies
+and 108 Sharp/native files are byte-identical across candidates. The completed
+first-candidate encode and prior combined Linux/SQL source qualification are
+therefore reused; no second encode or repeated broad/visual suite was run.
+
+The replacement exact ZIP passed cold startup/readiness and privacy replay
+idempotence in the same one-CPU, 1.75 GB/no-swap disposable Linux environment.
+Readiness took **20.799 s including archive extraction**. First homepage 200 in
+**1.071 s**, health 200, corrected article 200 and arbitrary category page 200.
+The actual article header uses the live category while the stored revision
+retains its old label. Blog sharing remains present. Ready renditions and original
+bytes/URLs/manifest were reused unchanged, with verified hashes and immutable
+rendition caching. Peak container memory **777,330,688 bytes (~741 MiB)**;
+zero OOM, kills or memory-limit events. These are local synthetic-identity/storage
+transport measurements, not Azure performance or managed-identity acceptance.
+The owned runtime container, disposable database and two Blob containers were
+removed; main development database/media and pending work were preserved.
+
+**Actual permission blocker:** read-only impersonation of the existing production
+`app-learntm-prod-runtime` identity confirmed media SELECT=1, but UPDATE on
+`imageState`=0 and `imageManifest`=0 (table UPDATE/DELETE also 0). Original uploads
+can still insert; the new server worker cannot claim/complete jobs without these
+two column permissions. No permission was changed. Prepared
+`media-runtime-column-grants.sql` in the corrected release workspace grants only
+`UPDATE (imageState,imageManifest)` on `dbo.media` to the existing
+`learntm_runtime_role`, with production/identity/schema guards, a transaction and
+effective positive/negative boundary checks. SHA-256:
+`defe7e1106b80e9451f72ad26ba40249d275116c7e1c6523d9a3cf376e5e69e0`.
+The exact sidecar, with only its database guard substituted, passed in the owned
+disposable SQL database: runtime two-column update succeeded and rolled back;
+full-table UPDATE, original blob-name/size updates, DELETE, migration writes and
+DDL remained denied. This is a **new scoped approval requirement**, separate from
+the already applied operator Blob and tag DELETE grants. The earlier compatibility
+report's `newGrantsRequired=false` assumption is superseded by
+`effective-media-permissions.json`; it was not an effective media-write check.
+
+**Precise next steps:** obtain owner approval for the two-column grant, reviewed
+one-time category reconciliation and this exact ZIP deployment. There are **no
+pending schema migrations** and no required Azure setting/tier/infrastructure
+change. Use the prepared `production-release-sequence.md`: fresh protected/drift
+checkpoints, one controlled stop, approved guarded sidecars before the new worker
+starts, exact ZIP deployment without restart, one start, then privacy/readiness,
+both-host public/category checks, exact build, two natural worker executions,
+resource/SQL monitoring and protected-state/original reconciliation. Existing
+`WEBSITE_WARMUP_PATH=/api/ready` and `WEBSITE_WARMUP_STATUSES=200` stay unchanged.
+Stop and preserve evidence on any critical acceptance failure before further
+recovery action; retain the previous compatible artifact and additive data.
+Existing-media backfill stays a controlled resumable single-item post-deployment
+operation; ready images are skipped. Out-of-envelope processing remains disabled
+or deferred, original upload capabilities/quality remain intact, and GA4/IndexNow
+stay inactive. Historical homepage timeout exceptions and untraced concurrent
+SQL-trigger uncertainty remain; passing checks do not establish permanent
+concurrency safety or remove production acceptance requirements.
+
+Evidence in the corrected workspace: `release-candidate.json`,
+`release-ready.json`, `artifact-runtime.json`, `replacement-input-comparison.json`,
+`packaged-worker-comparison.json`, `effective-media-permissions.json`,
+`media-permission-sidecar-qualification.json` and the release manifest. The final
+plan update is documentation-only after source qualification; it does not alter
+the qualified executable inputs. No commit, push, deployment, production data
+write, grant, configuration change or restart occurred during this task.
+
+### Server implementation and missing Linux encoding qualification — 14 December 2026
+
+**Completed locally; no build, deployment or production changes.** This supersedes
+the missing bounded-encoding qualification and workstation operating model in the
+checkpoint below. Existing uncommitted work, original-upload capabilities and
+quality recipes are preserved. The implementation reuses the existing Azure
+WebJob, media table, managed identity/storage transport and immutable rendition
+pipeline; no infrastructure, dependency, migration, permission or pricing change
+is required by this source change.
+
+- The existing singleton minute-by-minute WebJob signs an independent request to
+  `/api/internal/media-renditions`. It works with meeting delivery and IndexNow
+  disabled, using the existing resolved `AUTH_SECRET` and a separate HMAC scope /
+  60-second freshness check. Unsigned requests return 404. The optional
+  `MEDIA_RENDITIONS_ENABLED=false` kill switch disables both trigger and endpoint;
+  no new setting is needed for the future deployed code's default operation.
+  No production settings were changed or switches activated here.
+- The endpoint requires completed, healthy privacy initialization and acknowledges
+  scheduling with **202** before running its awaited `after()` callback. A 202
+  means scheduled, not successfully optimized. The WebJob request has a 20-second
+  deadline; it does not wait for encoding and extend singleton execution across
+  later meeting-delivery ticks. Processing does not participate in startup or
+  readiness. Pending rows survive a browser closing or an application restart.
+- Select one oldest pending/null-state item under the existing shared host lease,
+  then claim it with a SQL compare-and-set to `processing`. Existing B1 has one
+  instance; this is not a distributed/multi-instance worker claim. Ready records
+  (including completed empty rendition sets) are never selected again. Immutable
+  Blob writes and atomic manifest publication are reused. No long database
+  transaction surrounds encoding.
+- Resource bounds remain **one worker**, static **8-bit JPEG/PNG/WebP**, **4 MiB**,
+  **2 MP**, **2048px edges**, **224 MiB renderer RSS**, **128 MiB renderer V8**,
+  Sharp concurrency 1/cache 32 MiB, **90-second renderer / 10-second per-encode**
+  deadlines. Original metadata inspection retains its separate 128 MiB ceiling.
+  Both server children run at Linux nice **19**. Admission requires **512 MiB**
+  available memory and **384 MiB** free temporary disk. During server processing,
+  the parent stops a child if available memory drops below **256 MiB**. The
+  170-second job signal also bounds download/encoding/publication; rendition
+  uploads now respect that signal as well as their existing 60-second deadline.
+- Admission contention/low memory leaves the row pending for a natural later tick.
+  Known unsupported/oversized sources become `deferred` before download/decode;
+  the inspector also checks actual depth/pages. Encoding failures do not loop:
+  `deferred`/`failed` items need controlled review/offline processing. A process
+  crash's `processing` claim waits through a **180-second new-process grace**, then
+  is quarantined as failed, never silently re-encoded. Native children exit on
+  unexpected IPC disconnect. This prevents automatic duplicate attempts after a
+  crash; no claim of transactional exactly-once CPU execution is made. The existing
+  offline tool can explicitly select deferred/failed items and excludes processing
+  or ready items. It also claims its selected item atomically as
+  `offline-processing`, so server and operator selection cannot encode the same
+  pending item concurrently. The server does not quarantine that separate
+  operator-owned state. An interrupted offline claim requires controlled review;
+  it is not silently reclaimed. No workstation watcher is required or running.
+- All original formats/security limits remain: **64 MiB streaming / 8 MiB multipart**,
+  JPEG/PNG/WebP/GIF/single-page TIFF and existing supported 8/16-bit source bounds.
+  Upload success persists original plus pending row independently of processing.
+  Pending/deferred/failed browser-readable images keep original delivery; TIFF
+  retains its existing placeholder/authenticated original until qualified offline
+  conversion. Public requests perform no unbounded optimization. Original URLs,
+  native-resolution/high-DPI candidates, lossless detail/alpha and photo quality 90
+  recipes remain. Large/16-bit/TIFF rendering is **not enabled on B1**.
+
+**Only missing Linux encoding contention qualification:** reused the existing
+runtime image and real 1500 × 1000 JPEG fixture, with current source mounted
+read-only. No image/application build. One CPU, **1,750,000,000-byte hard memory
+limit**, no swap; touched resident application surrogate approximately **529 MB**,
+with local SQL/Azurite outside the web budget as before. The full run completed
+in **12.169 seconds**. Renderer interval **+12,959–22,693 ms** contained **four real
+application transaction starts** (+13,059 / 13,068 / 13,090 / 13,235 ms). Registration
+for the final seat, publication, independent-ledger replay and public catalog read
+succeeded; the competing registration rolled back with expected capacity rejection.
+No driver/transaction error was recorded. This sample does not permanently resolve
+the original untraced concurrent `ENOTBEGUN` uncertainty.
+
+Renderer peak **171.55 MiB**; whole-container peak **609.31 MiB**; minimum sampled
+available memory **1059.62 MiB**; **zero OOM/max/kill events**. Original SHA-256 was
+unchanged; useful 320px / 640px lossless variants were **72,364 / 258,364 bytes**,
+with delivered hashes checked; larger candidates were omitted. Repeat discovery
+skipped the ready record. Owned fixtures were cleaned and unrelated data reconciled
+unchanged. Overall harness event-loop maximum **5.734 seconds** includes synchronous
+resident-surrogate allocation/source loading; it is not a public-page latency
+measurement. This is source/service qualification, not a new Next artifact or
+actual Azure platform headroom/managed-identity acceptance test.
+
+Focused new orchestration checks passed: real local SQL claims/deferred/failure
+states, overlapping invocations admitting one item, low-memory pending preservation,
+crash grace/quarantine without re-encoding, ready exclusion, separate HMAC validity/
+expiry, independent WebJob dispatch with other workers off, and response-before-work
+scheduling with privacy/not-authorized/disabled rejection. No second encoding run,
+old qualification suite or individual visual comparison was repeated. Initial
+browser launch found no matching bundled Playwright binary; reused installed Chrome
+without installing dependencies. Live host HMR verification passed: **zero** sharing
+buttons on `/blog/ra-aris-transtsendentuli-meditatsia`, **one** on
+`/blog/meditatsia-uketesi-dzilistvis`; unsigned internal media POST returned **404**.
+Sharing is now restricted to `kind=article`, explicitly excluding the introduction;
+other evergreen pages do not receive the control. Existing share design is unchanged.
+
+Evidence retained privately under
+`%LOCALAPPDATA%/learnTM/prelaunch/server-media-20261214/`: `encoding-overlap.json`,
+`queue-checks.json`, `scheduling-check.json`, `local-verification.json`,
+`final-source-check.json` and the reused harness/source inputs. Focused TypeScript
+diagnostics for the final changed source pass, along with worker syntax checks;
+no old suite was repeated. **Next release conditions:** owner approval before any build
+or deployment; qualify the resulting exact artifact/deployment compatibility, then
+verify one actual supported admin upload reaches ready through the natural WebJob
+using managed identity, original/hash preservation, ready reuse, unaffected natural
+meeting executions and actual B1 admission/resource behavior. Under sustained low
+headroom optimization may remain pending; do not weaken admission or increase tier
+automatically. Prior production timeout exceptions, category source/data rollout,
+other pending local work and GA4/IndexNow approval gates remain unchanged.
+
+### Server-owned image automation requirement — 14 December 2026
+
+**Historical blocker checkpoint:** bounded server implementation/encoding
+qualification is completed above. Its full-original-range limitations remain.
+
+The owner requires processing after successful admin uploads independently of the
+owner computer, browser, Codex and CLI authentication. The workstation watcher is
+**not an accepted permanent solution**. Read-only process inspection confirmed
+that recorded PID **8784** no longer exists; its last recorded stderr is `Media
+processing unavailable`. The exit time and underlying error are not established
+by that generic message. It was not restarted; no process termination was needed.
+The preceding successful backfill and ready rendition remain valid. Earlier
+watcher activation records below are historical, not the current operating model.
+
+**Focused findings:** both upload routes already persist the original and pending
+media row before returning success. Their post-response processing is conditional
+on `canProcessInApplication()`, which rejects production/App Service execution.
+The existing scheduled WebJob runs every minute with singleton scheduling and
+could initiate server work independently of a browser. However, moving the encoder
+into that job does not isolate its resource cost: [Azure documents that WebJobs
+share the plan's CPU and memory](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans).
+Neither removing this gate nor relocating the workstation command into a WebJob
+constitutes safe qualification.
+
+**Actual limits and remaining uncertainty:** the qualified Linux renderer is
+limited to static 8-bit JPEG/PNG/WebP, 4 MiB, 2 MP and 2048px edges, with one worker,
+224 MiB RSS, a 90-second parent deadline and existing 512 MiB available-memory /
+384 MiB temporary-disk admission. These are processing limits, never original
+upload restrictions. Larger-source rendering is qualified only on Windows; the
+earlier Linux RGB16 case timed out. The combined B1 cases qualified metadata
+inspection (103.05 MiB peak), not rendition encoding alongside public/SQL/privacy
+work. Last recorded production plan memory was 83%, CPU peaked at 98%; these are
+historical coarse observations, not a current per-process headroom measurement
+or proof that bounded encoding can never run on B1. They do not justify enabling
+it. Fully automatic optimization of every previously supported original is
+therefore **not qualified or implemented** on the existing server.
+
+**Smallest next implementation/qualification boundary:** reuse the existing
+pending/ready records, immutable rendition blobs and atomic manifest publication;
+add an independently authenticated media task to the existing scheduled WebJob,
+without coupling it to meeting delivery, public requests or startup readiness.
+Before activating it, qualify bounded Linux encoding together with the website's
+competing work and fail-closed admission. Claim one item across upload and worker
+paths; reuse ready manifests, including empty completed manifests; do not retry
+unsupported/failed encodes indefinitely or let a deferred item starve later work.
+Prove crash cleanup/recovery and distinguish one completed publication from a
+possible interrupted pre-publication re-encode. No claim of strict exactly-once
+execution across crashes is made by the existing host lease. Inputs outside the
+qualified envelope must retain their original and explicit deferred status; full
+unattended coverage of those inputs remains a separate genuine qualification
+blocker. Do not promise workstation preprocessing as fulfillment of this requirement.
+
+No application code, deployed artifact, permissions, settings, resources or pricing
+changed in this checkpoint. Encoding remains disabled on B1. Original upload
+capabilities, quality recipes, URLs, ready manifests and privacy/startup safeguards
+remain unchanged. No completed tests, image comparisons or production processing
+were repeated. Private process/source-preservation evidence:
+`%LOCALAPPDATA%/learnTM/prelaunch/server-media-20261214/checkpoint.json`.
+
+### Approved scoped grants and production offline backfill — 14 December 2026
+
+The owner explicitly approved **both scoped grants**. They were applied once on
+14 December, without a build, deployment, production restart, schema migration or
+application-setting change. Deployed build remains **`CPSaLftOiQgimjY4DMyfY`**;
+B1, application identities, existing permissions and the independent privacy
+ledger were preserved. This checkpoint supersedes the pending permission/backfill
+labels in the historical local checkpoints below.
+
+- **13:51–13:52 UTC:** add existing built-in **Storage Blob Data Contributor** to
+  the already authenticated operator, scoped only to
+  `stlearntmmedia/blobServices/default/containers/media`. Existing Reader and all
+  prior assignments retained. Assignment ID:
+  `7502d6b9-1c69-49c9-b88e-06f70fd18b81`.
+- Apply the exact approved SQL sidecar SHA-256
+  `207799b921584bf913b25438fcb7aabeec52fffefa700ea57c396a23a6e29e82`.
+  The only SQL permission added is **DELETE on `dbo.editorial_tags`** for existing
+  **`learntm_runtime_role`**. Effective runtime DELETE is **1**, database CREATE
+  TABLE **0**, migration-history SELECT **0**. Existing grants and memberships
+  preserved; no production tag or article deleted. SQL permission codes are fixed
+  width (`DL  `); the verifier was corrected to trim that padding without repeating
+  either grant. Encrypted checkpoints confirmed all protected data and the ledger
+  unchanged.
+- **13:53:50 UTC:** execute the existing explicit-ID, single-item offline tool for
+  media `64bb058c-a8a9-4f62-b913-9912888cd68e`, using the approved CLI identity.
+  Raster processing ran **on the owner Windows workstation**, not Azure B1.
+  Source bytes/hash were checked against the qualified original before execution.
+  Publish the complete beneficial manifest atomically: one lossless **320 × 487**
+  WebP, **134,012 bytes**; omit the three larger variants. Original remains
+  **1200 × 1825**, **284,984 bytes**, with unchanged hash/ETag/URL and metadata.
+  The small candidate is **53% fewer bytes**; larger/high-DPI displays retain the
+  original. Worker peak **145.47 MiB**, below unchanged 224 MiB ceiling.
+- **13:55:41 UTC:** original delivery on both hostnames **200**, original hashes
+  unchanged; rendition **200**, immutable caching and conditional **304**; actual
+  books HTML contains the **320w rendition and 1200w original**. Readiness and
+  health **200**. Protected reconciliation permits only the target media row's
+  `imageState`/`imageManifest` and natural heartbeat to differ. All other tables,
+  article/revision rows, SQL permissions after the approved grant, privacy ledger,
+  application/web/auth settings, identities and B1 unchanged. No backfill retry.
+  Accepted success cursor: `64bb058c-a8a9-4f62-b913-9912888cd68e`.
+- **13:56:19 UTC:** start exactly one prepared workstation watcher, PID **8784**,
+  hidden host process, one item per pass and 60 seconds between passes. It uses
+  the existing pending/ready records and approved CLI identity; no new Azure
+  infrastructure, credentials, background web job or production decoder. First
+  verified pass found **zero pending candidates**, confirming the ready item is
+  skipped. Source hashes match the qualified local operator path. Deployed
+  BUILD_ID independently verified unchanged at **13:57:05 UTC**.
+
+**Historical operating condition — superseded by the server requirement above:**
+the owner workstation had to stay on and the Azure CLI
+session must remain usable. Uploads remain successful with original delivery if
+the watcher is off, authentication expires, or processing fails; the watcher stops
+on error and requires review rather than automatic retry. It does not register
+for Windows startup. Stop it while idle before editing the image pipeline/worker
+source; do not start a second watcher. The PID/start time and private stdout/stderr
+are recorded in the checkpoint below. This is workstation automation, not an
+always-on cloud service.
+
+**Remaining rollout:** the footer, category projection/selection and permanent-tag
+delete UI source is still **local and undeployed**. The runtime DELETE grant is
+ready for its later rollout; no production delete action was exercised. The
+prepared four-category production data reconciliation remains **not executed**
+and needs the separately approved source/data rollout. No production original was
+deleted/replaced/recompressed. GA4/IndexNow and App Service rendition processing
+remain inactive. Existing incident acceptance exceptions and SQL/resource return
+conditions below are unchanged.
+
+Private evidence:
+`%LOCALAPPDATA%/learnTM/prelaunch/pending-finalization-20261214/production/`:
+`grants-applied.json`, encrypted before/after protected snapshots,
+`backfill-preflight.json`, `backfill-completed.json`,
+`production-backfill-verification.json`, `watcher-started.json`,
+`watcher-verified.json`, `approved-completion.json`. Rollback of the new permissions
+would remove only the named new Blob assignment and REVOKE the new table DELETE
+grant, with separate owner direction; original Reader permissions remain.
+
+### Pending-task finalization — 14 December 2026
+
+Historical local implementation checkpoint; subsequent owner-approved production
+grants, first backfill and watcher activation are recorded immediately above.
+
+No new infrastructure, dependency, production build, deployment, migration,
+production data mutation, permission grant, Azure setting change or production
+restart was performed. Existing local work and related-article ranking remain.
+The following local corrections are **not** in build `CPSaLftOiQgimjY4DMyfY`.
+
+**Images:** retain full-quality originals, immutable original URLs and existing
+64 MiB streamed / 8 MiB multipart upload capabilities. The existing bounded
+workstation processor now omits browser-readable renditions that are not smaller
+than the original, plus unused full-size photo derivatives; original high-DPI
+candidates remain. TIFF display conversion retains its existing guard. Ready
+manifests are skipped, including completed decisions with no useful derivatives.
+No quality reduction, additional compression recipe or runtime pool/timeout
+increase. App Service encoding remains prohibited.
+
+The existing single-item tool now has `--azure-operator` for the already
+authenticated CLI identity and an opt-in `--watch` for sequential pending records
+on the owner workstation. SQL tokens refresh per pass; connections close between
+passes. A job remains bounded by the existing lease/RSS/deadline/admission checks;
+failure stops without retry/cursor advance. Stop signals abort processing and
+clean up owned temporary state. No new queue or cloud service. **Future automatic
+optimization requires the authenticated workstation watcher to remain running**;
+while it is off or access expires, uploads succeed with unchanged originals and
+pending jobs. This does not promise unattended cloud operation. No production
+watcher was started. Exact guarded commands and limits:
+[media pipeline](media-image-pipeline.md#pending-local-finalization--14-december-2026).
+
+Focused new local SQL/Azurite publication check passed: preserve the 284,984-byte
+original WebP, publish only the **134,012-byte 320px** candidate, omit the three
+457,752–1,295,718-byte candidates, retain native **1200px original** in `srcset`,
+verify the delivered rendition hash, and skip repeat ready processing. Worker peak
+**146.27 MiB**, below unchanged 224 MiB ceiling. The storage transport injection
+uses the same immutable writes and atomic manifest publication. Owned fixtures
+were removed and pre-existing local media reconciled unchanged. Original upload,
+resource and visual-quality evidence was reused rather than rerun.
+The actual operator path completed a **read-only production dry run** selecting
+the known pending item. The previous authentication-path blocker is addressed;
+actual Blob write permission remains unapproved. **No production item published.**
+
+**Footer:** remove the unconditional privacy-settings control below the logo.
+Use the same existing production GA4 activation/approval decision as analytics;
+render the control alongside Privacy Policy and Terms only when active. Existing
+consent persistence, withdrawal, version/expiry and cross-tab code are unchanged.
+Live inactive footer verification passed; active/inactive gate checks passed
+without enabling analytics or sending GA requests.
+
+**Categories:** public catalog, listing cards and article reads now resolve current
+category IDs/names/active state from taxonomy rather than stale revision labels;
+matching handles UUID casing. Primary-category changes remove the previous
+automatically included primary ID instead of silently retaining it as secondary.
+No draft is exposed: article category-selection changes still require the existing
+explicit publication step. Public/admin navigation and category creation accept
+only **მედიტაცია, ცნობიერება, აიურვედა, ვასტუ**. Existing approved records keep
+their IDs and URLs; unsupported categories are retired, not deleted. Articles and
+immutable revisions remain untouched; no guessed reclassification or tag
+assignment. Articles referencing only retired categories remain available in the
+full listing until an editor selects/publishes an approved category.
+
+Local transactional reconciliation produced exactly four active/public approved
+categories and preserved all **four articles**. Empty approved categories remain
+navigable and noindex until their existing content/SEO conditions qualify them.
+Prepared production data payload **not executed**:
+`scripts/release/approved-categories.sql`. It preserves article/revision rows and
+historical IDs/aliases; future application rollout must approve/run this data
+reconciliation, otherwise missing approved production categories are not fabricated
+by public requests. This is not a new schema migration.
+
+A controlled published fixture passed: listing category updates to the new
+published selection; old filter excludes/new filter includes the article; previous
+revision remains byte-identical. Fixture cleanup restored pre-existing posts and
+revisions. Live navigation and editor options show exactly the four names.
+
+**Tags:** small accessible × controls sit beside existing selectable tag labels
+and on tag management forms. The × is a separate `type=button`, so it does not
+toggle selection or submit an article. Native confirmation names the tag, states
+that deletion is permanent and articles remain; cancel preserves the selection.
+Authenticated deletion uses the same taxonomy lock order and optimistic version
+check, deletes the tag and merged aliases atomically, and invalidates public/admin
+views. Immutable article/book revisions are not rewritten; deleted historical tag
+IDs resolve to no tag so articles remain readable/publishable. Cycle/depth failures
+remain guarded. Concurrent form edits retain current selections when deletion
+completes. Live cancellation/confirmed deletion and selection cleanup passed.
+SQL checks passed for stale-version rollback, alias removal and unchanged article/
+revision fingerprints. Only owned test tags were removed.
+
+**Focused verification:** three new category/activation/stale-tag checks, updated
+public-tag missing/cycle/depth checks, media publication/idempotency, live footer/
+four-category/editor/tag confirmation checks, published-category filter fixture,
+and real tag-deletion transaction checks passed. TypeScript checking passed after
+correcting one operator-script optional-hostname type. Browser harness selectors
+were corrected to await fetched options and select the actual category control;
+the application API returned 200. The local development server was refreshed to
+discard a stale render; no production restart. No completed general assessment,
+resource load test, original-upload size test or visual comparison was repeated.
+Private results: `%LOCALAPPDATA%/learnTM/prelaunch/pending-finalization-20261214/`.
+
+**Required production approvals, not applied:**
+
+1. Add existing built-in **Storage Blob Data Contributor** to the currently signed-in
+   operator **only on `stlearntmmedia/blobServices/default/containers/media`**.
+   Keep existing Reader/other assignments and all application identities unchanged.
+   The prepared operator writes conditional rendition blobs, never deletes originals.
+   Access supports the controlled first backfill item and opt-in future-upload watcher.
+2. Grant only **DELETE on `dbo.editorial_tags`** to existing
+   **`learntm_runtime_role`**, needed for the confirmed permanent-delete UI after
+   its future deployment. Reviewed payload:
+   `scripts/release/tag-delete-runtime-grant.sql`; rollback is REVOKE of that new
+   DELETE grant. No DDL, migration-history or broader data permission.
+
+Exact verified role definition, principal and scope are retained privately in
+`permission-plan.json`; no token or credential is stored there. Request owner
+approval before either grant. Later source/data rollout remains separately gated
+by the explicit no-build/no-deployment instruction. The new homepage timeout
+exception, B1 memory concern, original SQL concurrency uncertainty and deferred
+GA4/IndexNow/Google validation conditions remain unchanged.
+
+### Related-article correction and offline backfill — 14 December 2026
+
+Owner authorized only the related-article correction and existing-media offline
+backfill, with no new production build, application deployment or infrastructure.
+The new local selector correction is **not** part of deployed build
+`CPSaLftOiQgimjY4DMyfY`. All other pending local work and the deployed startup
+hotfix remain preserved; no tags, categories or editorial records were assigned.
+
+**Related selection:** shared tag count ranks first, shared categories (including
+primary categories and legacy-label fallback) next, then publication date descending
+and stable slug order. Include latest unrelated published articles after related
+matches rather than discarding them. Exclude the current post/canonical URL and
+deduplicate post identities and canonical URLs. Continue using the existing validated
+published catalog; no draft query or metadata write. The existing carousel markup,
+styles, responsive visible-card counts and total candidate behavior are unchanged.
+Four focused checks passed for tag priority over category matches, latest fallback,
+deduplication/current exclusion, untagged/legacy articles and input immutability.
+The former discovery assertion that excluded unrelated fallback was updated to
+the approved behavior; unrelated tests were not rerun.
+The live page at
+`http://localhost:31997/blog/meditatsia-uketesi-dzilistvis` returned 200 and its
+two related-card links matched the newly ranked local published catalog in order.
+An initially stale development render required refreshing only the host Next.js
+development server through `start-dev.ps1`; the final live browser check passed.
+Supporting local SQL/media were preserved, no seeds ran, and no production service
+was restarted. HMR remains enabled. Evidence: `related-live-check.json` in the
+private checkpoint directory named below.
+
+**Production backfill discovery and blocker:** current authorized SQL operator
+can select/update media. However, the existing operator's media-container data role
+is **Storage Blob Data Reader**; its subscription Owner role has no Blob write
+data action. Authenticated media-container HEAD succeeded. The prepared production
+storage client uses App Service managed identity, which cannot be exported to this
+workstation. The documented access prerequisite is therefore unmet. No account key,
+new credential, permission change, managed-identity export, write probe or new
+execution bridge was used to bypass it.
+
+Discovery found **one** uploaded production media row, **zero** ready rendition
+sets to skip: an existing **284,984-byte WebP**, **1200 × 1825** (2.19 MP).
+Only database-backed media falls within this prepared backfill; static repository
+artwork cannot be replaced through it without a separate application release.
+Header-only inspection correctly deferred this input from the small 2 MP envelope.
+The already qualified Windows-only large-source offline path then generated its
+existing lossless detail recipe on the owner workstation, using the same bounded
+worker and single-job lease. Encoding/download took **5.953 s**; worker peak RSS
+was **144.15 MiB**, below the unchanged 224 MiB ceiling. No raster processing ran
+on Azure B1, and no quality/compression recipe or original-upload limit changed.
+
+| Prepared width | Bytes | Compared with original |
+| --- | --- | --- |
+| 320 | 134,012 | 47.0% (smaller) |
+| 640 | 457,752 | 160.6% (larger) |
+| 960 | 906,450 | 318.1% (larger) |
+| 1200 | 1,295,718 | 454.7% (larger) |
+
+**Do not publish that complete rendition set as an optimization.** The original
+is already compact WebP; the lossless 640–1200 candidates would increase transfer
+size. The 320 candidate can benefit small displays, but a reviewed publication
+plan must retain the original/high-DPI fallback and omit counterproductive
+candidates without lowering visual quality. No additional quality comparisons,
+compression experiments or application changes were introduced for this finding.
+Prepared files, hashes, source inspection and existing recipe manifest are retained
+outside the checkout under
+`%LOCALAPPDATA%/learnTM/prelaunch/media-backfill-20261214/`.
+
+**Result: zero production items published; cursor unchanged.** Read-only
+reconciliation confirmed every production media row unchanged, and the original
+Blob ETag and byte length unchanged. Existing IDs, original Blob names, media URLs,
+references and image quality remain intact. The readiness/timeout exception and
+B1 memory concerns from deployment remain recorded below; they were not reassessed
+or silently cleared. Production encoding, GA4 and IndexNow remain inactive.
+
+**Precise next steps:** retain the prepared local files and original SHA-256;
+review an authorized existing-identity publication/access method before any Blob
+write; review smaller-only responsive candidates with original high-DPI coverage;
+then follow the existing explicit-ID/single-item atomic publication, hash/original
+reconciliation and success-only cursor procedure. Ready manifests remain skipped,
+and no automatic retry/batch/concurrent backfill is authorized by this checkpoint.
+The backfill authorization supersedes the historical "not authorized" labels
+below, but does not remove their access, integrity and resource prerequisites.
+
+### Consolidated production deployment — 14 December 2026
+
+The owner-approved exact ZIP was deployed once, without rebuilding, changing
+dependencies or committing/pushing any local work. **Current public and operational
+checks pass; unconditional release acceptance is not claimed.** The first public
+apex homepage acceptance request timed out after 30 seconds. This new failure is
+retained separately from the already accepted 13 December homepage exception.
+Further recovery mutations stopped, following step 8 of the prepared procedure;
+only read-only evidence and current-state checks followed. No rollback, repeated
+deployment, additional start/stop or configuration repair was performed.
+
+All times below are **UTC on 14 December** (add four hours for Tbilisi):
+
+| Checkpoint | Result |
+| --- | --- |
+| 10:08:03 baseline | Exact ZIP and prior rollback ZIP checksums verified; B1, existing settings, 16 completed migrations and zero in-flight `sending` deliveries confirmed. Settings and protected data/independent ledger snapshots encrypted outside the repository. |
+| 10:08:51 / 10:09:02 | One controlled stop submitted / confirmed. Editorial HTTP writes remained unavailable during the migration and file-verification window. |
+| By 10:10:27 | Existing restricted migrator ran Prisma **7.10.1 `migrate deploy`** against the frozen source: only `20261212000000_media_renditions` and `20261213000000_discovery_foundation` applied, in order. All **18** history entries completed; previous migration checksums preserved. |
+| 10:11:16 reconciliation | Reviewed owner grant payload applied: **16** narrow object permissions added to the existing runtime role, with existing grants and role membership preserved. All existing application data and the independent ledger unchanged. The initial verifier incorrectly classified the healthy heartbeat advancing at 10:09:01 as immutable data; read-only reconciliation isolated that expected worker change, without rerunning migrations or grants. |
+| 10:11:29 / 10:13:49 | One ZIP submission without restart / Azure OneDeploy completion, deployment ID `4a8b93d1-e42f-4c72-8780-c7b6d9493997`. |
+| 10:16:07 | All **13,776** deployed manifest entries verified. Existing checksum-verified staging procedure restored **19** Next.js files before start; final mismatches **zero**, including verification of 2,794 compressed root dependency entries. Artifact bytes were unchanged. |
+| 10:16:20 | One controlled start submitted. **Zero application-setting updates.** |
+| 10:18:35 / 10:19:15 | Independent `maintenance_success` recorded / `/api/ready` returned **200**, with `no-store`. Readiness polls timed out during platform startup before succeeding; no privacy gate bypass. |
+| 10:20:45 | First public homepage acceptance request timed out at its 30-second bound. Critical failure evidence preserved and further recovery actions stopped. No new acceptance exception has been approved. |
+| 10:21 / 10:22 | Two **natural**, singleton scheduled worker executions succeeded, with healthy matching heartbeats; no manual invocation or live test mail. Both hostnames returned `/api/health` **200**. |
+| 10:22–10:23 current-state checks | Both hostnames: home, articles listing, books, robots, sitemap and readiness **200**. Published sleep article **200**, canonical apex redirect **308**, sharing markup present; sitemap contains the article and excludes development review. Review route and inactive IndexNow endpoint **404**. Legacy image **284,984 bytes**, ETag conditional request **304**. |
+| 10:23:19 reconciliation | Correct deployed BUILD_ID; all settings, web/auth configuration, managed identity, plan and Key Vault references preserved/resolved. All database tables unchanged since approved migration/grants except natural heartbeat; independent ledger and erasure/withdrawal/receipt guarantees reconciled. |
+
+Deployed ZIP SHA-256:
+`8f5b6f4830b8d8d59222bf1d642d8066d2860b296b44bb620fefc30b58609dc4`.
+Manifest and frozen-source identities are in the qualification table below.
+Source remains the complete qualified uncommitted freeze based on
+`0d726aa6e660f7485dcb7fa501a797216e18ddb2`; there is no new source commit.
+The deploy CLI continued waiting locally after Azure had completed; only that
+exact owned local waiter was stopped after manifest verification, without cancelling
+the cloud operation or submitting another deployment.
+
+**Configuration differences: none.** Existing
+`WEBSITE_WARMUP_PATH=/api/ready` and `WEBSITE_WARMUP_STATUSES=200` retained.
+GA4 and IndexNow activation flags remain inactive. Production rendition processing
+remains hard-disabled; original upload capabilities and immutable originals are
+preserved. No production media processing, existing-media backfill, upload test,
+seed, resource upgrade, permission expansion beyond the reviewed SQL grants,
+storage change or identity change was performed. The packaged 66 MB original-upload
+qualification remains evidence; no new actual-Azure upload-write test is claimed.
+
+**Resource observations, not a load test:** available one-minute plan CPU averages
+peaked at **98%**, with the latest reported value **25%**. Plan memory averages
+peaked at **83%** and remained **83%** in the latest sample; application working
+set peaked at **395,087,871 bytes (~376.8 MiB)**, latest **362,925,738 bytes
+(~346.1 MiB)**. Available application metrics reported **zero HTTP 5xx**; client
+timeouts remain failures despite that count. Captured post-start logs show platform
+startup-probe success and no P2028, instrumentation failure or OOM marker. In 20
+recent SQL samples, maximum average CPU was **4.98%**, data I/O **0%**, log writes
+**0.12%**, workers **6.66%**, sessions **1.33%**. These delayed/coarse samples do
+not explain the initial homepage latency or establish long-term memory headroom.
+Later read-only page observations ranged **127–5,633 ms**, including redirects;
+the subsequent www homepage took **1,029 ms**. No performance fix was inferred
+from a cold-start timeout alone.
+
+**Remaining return conditions:** owner review of this new initial-homepage timeout
+before unconditional acceptance; retain the original accepted incident exception
+and uncertainty about the original SQL transaction-acquisition/concurrent
+`ENOTBEGUN` trigger. Keep high B1 startup CPU and memory pressure visible; do not
+enable in-app media processing based on these observations. Existing-media backfill
+is a subsequent controlled, resumable single-item offline operation under its
+prepared access/integrity checks, not performed by deployment. GA4/IndexNow remain
+subject to their existing separate activation approvals. External Google Rich
+Results validation remains unverified, without repeated retries. All earlier
+editorial, consent, privacy, visual-quality, monitoring and deferred-stage return
+conditions remain in force; no unrelated optimization or assessment was reopened.
+
+Protected evidence is outside the repository under
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-release-20261214/production/`:
+`database-execution.json`, `manifest-repair.json`, `critical-acceptance-failure.json`,
+`public-current-observation.json`, `workers-and-health-verified.json`,
+`protected-reconciliation.json`, `resource-observations.json`,
+`final-post-start-log-summary.json`, and `production-acceptance.json`.
+The last report deliberately records `passed:false`, `currentChecksPassed:true`;
+later successes do not erase the initial critical failure. Full protected snapshots
+and captured logs are encrypted; no credentials or protected records are published.
+
+### Qualified consolidated artifact — 14 December 2026
+
+**Technical artifact qualification passed. No demonstrated application/build
+blocker remains. Deployment was not yet authorized at this preparation checkpoint;
+the later owner-approved deployment is recorded above.** Exactly **one**
+production build was made through the existing frozen-input Linux/package
+process. No build/deployment workflow optimization, dependency upgrade, source
+correction or rebuild was introduced during this preparation. Completed feature,
+privacy, concurrency, resource and visual evidence was reused.
+
+| Identity | Qualified value |
+| --- | --- |
+| Build ID | `CPSaLftOiQgimjY4DMyfY` |
+| Artifact | `%LOCALAPPDATA%/learnTM/prelaunch/consolidated-release-20261214/web-release.zip` |
+| ZIP size / files | **189,934,094 bytes / 13,776 files**; 364,735,049 uncompressed bytes |
+| ZIP SHA-256 | `8f5b6f4830b8d8d59222bf1d642d8066d2860b296b44bb620fefc30b58609dc4` |
+| Runtime manifest SHA-256 | `dedf74632ad2793980f4c0d05b073bac3f7909cafdef1432a5eccb3f78bacee4` |
+| Source freeze SHA-256 | `b302cf8e1b1271a6d759da5e959f7d2ff33d6d643356443d546679b1c732f453` |
+| Build-input manifest SHA-256 | `7be42c54311fa0c961572855ffcf63d870cc9ef9d189fea5386373c115f50dc1` |
+| Source provenance | Base `0d726aa6e660f7485dcb7fa501a797216e18ddb2`, **819** tracked/untracked source files frozen from the uncommitted checkout; **614** allowlisted build-context files. This is not a new committed source revision. |
+
+Compilation, integrated production TypeScript and **42 static pages** passed.
+Dependency materialization, private-file/canary/content exclusions, offline native
+Sharp/Prisma adapter loading, ZIP structure/CRC/per-entry hashes and independent
+known-local-credential scanning passed with **zero findings**. Frozen source and
+build inputs matched at qualification. The packaged isolated worker matches the
+exact frozen corrected source. All pending local work remains uncommitted and
+unstaged; the deployed startup hotfix code is preserved. This documentation update
+is after the freeze and does not alter artifact/application input bytes.
+
+**Exact artifact runtime checks:** extract the independently verified ZIP into
+a clean instance of the existing qualified OS base, with no builder source or
+dependencies available. Enforce **one CPU / 1,750,000,000-byte hard memory limit /
+no swap**. Use real disposable local SQL and Blob storage; only identity/transport
+and trusted proxy headers are synthetic. No production data or cloud identity
+was substituted into the fixture.
+
+- Awaited privacy initialization replayed the owned independent erasure entry
+  before `/api/ready` returned **200**. The first **27.608 s** timing includes
+  archive extraction and verification, so it is not a production cold-start
+  benchmark. Prior failed-initialization/fail-closed tests were reused.
+- Homepage, About, article listing, a published article and books returned **200**;
+  article sharing/canonical markup was present. Robots and sitemap returned
+  **200 on the approved host**, with the new article in public inventory.
+  The development review route stayed **404**, anonymous upload **401**, and
+  inactive IndexNow **404**.
+- Legacy original URL/bytes and ETag **304** remained intact. A **66,000,398-byte
+  original TIFF** passed the packaged streaming HTTP API with **201**, exact
+  stored hash, pending state and empty renditions. Production rendition processing
+  remained disabled; its protected processing endpoint returned the intended
+  **503**. No original was resized/recompressed or backfill run.
+- The packaged WebJob launcher ran with delivery disabled and recorded a healthy
+  heartbeat, without external mail or IndexNow traffic. `/api/health` returned
+  **200** after respecting the existing five-second health cache; startup readiness
+  remains independent of the heartbeat.
+
+Qualification resumed only unfinished checks on the **same ZIP** after two harness
+issues: Node fetch ignored a supplied Host header (localhost correctly has an
+empty sitemap), and an immediate post-worker health assertion read its cached
+503. Actual Host-preserving HTTP requests and the documented cache interval
+resolved those assertions. There was no application correction or rebuild, and
+passed page/upload cases were retained. Original reports remain alongside the
+final merged result.
+
+All runtime phases used the hard resource envelope. The final resumed health
+phase recorded **596,099,072 bytes (568.48 MiB)** cgroup peak and **zero OOM/max/kill
+events**. Its counters do **not** represent the completed upload phase: that
+phase's peak was not captured before the early cache assertion. Its successful
+upload/readiness/worker execution under the hard limit is retained, alongside
+the earlier combined source/pressure evidence; do not repeat the passed upload
+solely to obtain another counter. Production platform headroom and actual edge
+ingress still require post-deployment acceptance.
+
+**Migration / deployment compatibility:** read-only Azure SQL inspection confirms
+**16 applied migrations, no failed migration and exactly these two pending**:
+
+1. `20261212000000_media_renditions` — additive nullable media state/manifest;
+   SQL SHA-256 `aab4003bc46efee259dd8eabdfa7b2e7f2eaddac7dde441187e1387ec84d657c`.
+2. `20261213000000_discovery_foundation` — additive publication timestamps,
+   taxonomy/contributor/outbox tables and bounded existing-label/teacher seeds;
+   SQL SHA-256 `ec59c8b6ad0ede8c8112ba45b2ee601adbec9f672d91b8997177bd1d9fd2a476`.
+
+Old migration SQL content matches the deployed baseline. Thirteen files differ
+only in LF/CRLF representation; production checksums match the supported
+line-ending variants. A disposable database was initialized to the deployed
+16-migration baseline, then **Prisma migrate deploy applied exactly the two frozen
+pending migrations**. Final history has 18 finished entries; previous history,
+legacy media rows and the owned private fixture were preserved, new media fields
+are nullable, and generated-client schema access passed. No working or production
+database migration was run.
+
+The prepared owner-operated `discovery-runtime-grants.sql` must follow migration
+and precede the new app's start. SHA-256:
+`47986e28b19cf969468288974ed9d7c5f51ac021c9cbc403095b5d85ad09ef58`.
+It grants the reviewed DML on new objects to the existing runtime role and keeps
+its no-DDL/no-migration-history boundary. No grant was applied to production.
+
+Read-only settings inspection confirms the existing `node apps/web/server.js`,
+Node 24 family, disabled Oryx/build-on-deploy, production origin/indexing, and
+`WEBSITE_WARMUP_PATH=/api/ready` / `WEBSITE_WARMUP_STATUSES=200` are compatible.
+**No configuration update is required.** GA4/IndexNow activation flags remain
+absent/inactive; privacy publication conditions and all production safeguards
+remain unchanged. Preserve B1, SQL/Blob/ledger data, identities and existing rights.
+
+**Next approval / remaining conditions:** approve this exact ZIP together with
+the two migration payloads and reviewed grants. Use the existing guarded
+quiescence/one-stop, migrate/grant, deploy-without-restart, one-start procedure;
+require initialization/readiness, both hostnames and public inventory/media,
+two natural worker successes, artifact identity and protected-state/resource
+reconciliation. Keep editorial writes closed through acceptance. Any critical
+failure stops further attempts pending owner direction. The previous exact
+hotfix ZIP remains the rollback candidate; retain additive schema and independent
+privacy state rather than down-migrating/restoring erased data.
+
+Actual Azure managed identity and 64 MiB-class edge ingress remain acceptance
+requirements; local transport does not certify them. The original SQL
+`ENOTBEGUN` trigger remains a documented uncertainty, with bounded concurrency
+qualification reused and no speculative SQL patch. The prior initial-homepage
+timeout remains an accepted exception. External Google Rich Results validation
+remains unverified under the recorded service limitation/owner return condition;
+no unavailable-service retry or silent pass is claimed. Existing-media backfill
+remains **after deployment** through the prepared mechanism, with its existing
+access/integrity preconditions. GA4 and IndexNow remain separately approval-gated.
+
+Detailed private records: `release-ready.json`, `deployment-plan.md`,
+`deployment-compatibility.json`, `migration-rehearsal.json`, `artifact-runtime.json`,
+the retained intermediate reports and `database/manifest.json` in the artifact
+directory. Disposable fixtures and temporary credentials are cleaned after
+qualification; all release/freeze manifests and the exact ZIP are retained.
+
+### SQL / B1 source qualification — 14 December 2026
+
+**Decision: the bounded pre-build SQL concurrency and B1 source-resource checks
+pass. Ready to prepare and qualify the consolidated release, not to deploy it
+yet.** This checkpoint supersedes the open *local/source qualification* gates
+below. It does not certify a production artifact that has not been built, or
+erase the uncertainty about the original `ENOTBEGUN` trigger. Final frozen-artifact
+qualification and Azure acceptance remain mandatory release steps.
+
+Reused the prior concurrent-category, transaction-expiry, late-driver-call,
+rollback/late-write integrity and connection-reuse evidence. No completed SQL,
+upload, image-quality or unrelated test suite was rerun. New cases address the
+missing combined workload and a demonstrated Linux memory-accounting defect.
+The combined case was checked again after correcting that defect; its first
+failure is retained. An additional inspection-overlap case was necessary because
+the upload's staging phase outlasted the initial SQL work: concurrent launch
+alone did not prove that the inspector and SQL transactions actually overlapped.
+
+**Demonstrated correction:** Linux `process.resourceUsage().maxRSS` can retain
+the pre-exec footprint. In the focused diagnostic, a parent at **602,222,592 bytes**
+produced a child reporting **560,271,360 bytes** through `maxRSS`, while its own RSS
+was **44,290,048 bytes** and `/proc/self/status` high-water mark **44,380,160 bytes**.
+The application inspector completed but its final manifest falsely exceeded the
+128 MiB ceiling, causing upload rejection (422). This explains the new combined
+upload failure, not the historical SQL error.
+
+`runtime/image-worker.cjs` now reads Linux **VmHWM** for its own executable's
+high-water mark, retaining sampled RSS as well. Other platforms retain their
+existing accounting. Missing/invalid Linux accounting fails closed. The 128 MiB
+inspection / 224 MiB rendition ceilings, independent parent supervision,
+deadlines, security checks and original upload limits are unchanged. RSS metrics
+remain approximate supervision, not a per-worker kernel hard limit. See the
+[Linux status contract](https://man7.org/linux/man-pages/man5/proc_pid_status.5.html)
+and [Node resource-usage contract](https://nodejs.org/api/process.html).
+A dedicated Linux regression test forks the real inspector from a resident
+parent above 128 MiB and verifies its own bounded peak and empty rendition list;
+it passed under a **512 MiB** container budget. Worker/test syntax checks pass.
+
+**Combined qualification environment:** existing runtime image
+`learntm-startup-hotfix:20261213` (`942043c4b1cc`), current source mounted read-only,
+Node **24.23.0**, Prisma/adapter **7.10.1**, mssql **12.8.3**, Sharp **0.35.6**;
+one CPU, **1,750,000,000-byte hard memory limit**, no swap. This deliberately uses
+a conservative decimal interpretation of B1's advertised
+[one core / 1.75 GB](https://azure.microsoft.com/en-us/pricing/details/app-service/linux/).
+Touched resident allocation approximates the previously observed **529 MB**
+application working set. Local SQL Server and Azurite remain outside the web
+budget, as the production database/storage are external services. The harness
+loads service TypeScript in memory; no website/artifact/image build was made.
+It uses local SQL credentials, emulator Blob access and a private throwaway
+filesystem ledger; it does not simulate Azure managed identity or the platform.
+
+| New focused case | Measured result |
+| --- | --- |
+| Original storage + competing services | **25.117 s** for concurrent launch of a **66,000,398-byte TIFF original**, two registrations competing for one seat, actual article publication, independent-ledger replay and public catalog read. Upload succeeded with its original SHA-256 unchanged and pending/empty renditions. Inspection peak **102.54 MiB**. |
+| Actual inspector / transaction overlap | Separate unfinished overlap requirement passed: inspector alive at trace **+8,902–10,586 ms**; all four application transactions began inside that interval (**+9,032 / 9,040 / 9,102 / 9,701 ms**). Publication, privacy replay and one registration committed; the full-capacity competitor rolled back with the expected `MeetingUnavailable`. No `ENOTBEGUN`, P2028 or unexpected driver error. Case **7.404 s**, **218 trace events**, inspector peak **103.05 MiB**, container peak **586.59 MiB**, event-loop maximum **741 ms**. |
+| Atomic state / privacy | Exactly **one seat** and **two delivery jobs**; the intended published revision was public; replay deleted only its owned private record and retained one erasure task. Prior rollback/late-write tests remain the expiry-safety evidence. No external email, IndexNow or GA traffic was initiated. |
+| Low-headroom behavior | Artificial pressure reduced available memory to **382,857,216 bytes**, below the unchanged **512 MiB** admission threshold. Original upload returned **503 before staging/worker creation**. SQL `SELECT 1` plus public meeting-service read completed in **826 ms**. Inspection/processing was not started. Full-case container peak **1,304.56 MiB**, **zero OOM/max/kill events**. |
+| Preservation | Both successful cases cleaned only owned rows/blobs. Hash reconciliation of unrelated posts, media, registrations, enquiries and IndexNow state passed. All privacy/startup hotfix source remains identical to deployed HEAD. |
+
+The first full-case event-loop maximum (**11.006 s**) includes the deliberate
+synchronous pressure-allocation harness, not a public-page benchmark or evidence
+of an application regression. CPU-throttling counters also include source-loader
+and allocation overhead. The explicit inspector-overlap trace is the relevant
+contention sample; this is bounded qualification, not production load testing or
+a promise of universal concurrency safety.
+
+**SQL conclusion:** no demonstrated application transaction defect warrants a
+patch. Keep dependencies, pool policy, transaction options and retry behavior
+unchanged. The original missing trace prevents assigning its trigger to the
+adapter, application or harness with certainty. The observed late-query-after-
+rollback mechanism remains a residual risk, with prior atomic rollback evidence
+and the new concurrent workload evidence. Stop/reconcile an unexpected
+transaction failure before manually retrying; never retry an expired callback.
+An unexpected transaction failure during frozen-artifact qualification or
+production acceptance still stops release. This is not a permanent-resolution
+claim based on sequential tests.
+
+**Media/release envelope:** retain **64 MiB streamed / 8 MiB multipart original
+uploads**, all previously supported formats/depth/dimensions and full-quality
+stored originals. Low-headroom 503 remains an explicit resource safeguard; upload
+success cannot be guaranteed while the unchanged admission guard is closed.
+Unqualified production rendition processing stays **disabled**. No new live
+processing permission follows from these inspection results. Existing-media
+backfill is **after deployment**, using the prepared resumable, explicit-ID,
+single-item offline mechanism; do not run it as a pre-deployment gate. Retain its
+documented access/integrity preconditions, without new backfill testing here.
+
+**Next required release steps (separate approval):** freeze the consolidated
+inputs, qualify the resulting exact production artifact on Linux/B1 constraints
+and confirm packaged worker presence, public startup/readiness and original-upload
+ingress behavior. Reuse these source results; do not restart completed suites.
+Then obtain deployment approval and verify actual Azure managed-identity/storage,
+privacy initialization, both public hostnames, readiness/operational jobs and
+resource headroom. No production restart, configuration/tier change, migration,
+commit, build or deployment was performed for this checkpoint. Earlier privacy,
+activation and publication conditions and the accepted initial-homepage-timeout
+exception remain unchanged.
+
+Sanitized traces, regression result, resource counters, source hashes and
+preservation records are retained privately under `combined-gates-20261214`.
+Diagnostic credentials are excluded from those records and removed after use.
+
+### Resumed checkpoint — focused loading improvements — 14 December 2026
+
+The owner authorized this focused performance follow-up after the media
+architecture correction. The earlier prohibition on general performance work
+applied to Part 1; it does not prohibit the bounded changes recorded here.
+Completed assessments, visual comparisons, approved designs and test evidence
+were reused. No further individual image-quality comparisons were performed.
+
+**Media reconciliation:** the original/rendition separation below is implemented.
+Original upload capabilities and full-quality bytes remain independent of
+derivative eligibility/failure; production encoding remains disabled. The final
+unfinished browser fallback check now passes: a deliberately missing prepared
+variant falls back to the original URL, clears `srcset`, and decodes successfully.
+Retina original selection passed in the earlier portion of the interrupted check.
+Two harness issues were isolated: temporary dev routes require time for HMR
+discovery, and Chrome's density-corrected `naturalWidth` is not necessarily the
+file's pixel width (the fallback reported 750 for the known 3000px fixture).
+Neither is evidence of an application image-delivery defect. Owned temporary
+routes, media rows and blobs were removed. The interrupted native-TIFF individual
+comparison was not repeated; retain the existing processing bounds and prior
+quality evidence, without broadening qualification claims.
+
+**Evidence used:** production article TTFB **1.235–2.754 seconds**; Blob media TTFB
+**0.613/0.666 seconds**; first optimizer variant **1.239 seconds** versus cached
+**0.382 seconds**; oversized related-card JPEG **1,410,145 bytes**; B1 memory
+maximum **87%**, latest captured mean **84%**; SQL warm probe **174–698 ms**.
+These are the retained 13 December observations, not new production samples.
+The external retrieval failures did not establish an outage. Available evidence
+still does not attribute every latency tail to SQL, restart/cache state or media.
+
+**Focused local corrections and checks:**
+
+- Article catalog tag resolution previously made serial `findUnique` calls for
+  each article/tag/merge hop. Resolve only the same referenced tags in batches of
+  at most **128 IDs**, with a request-local map and the existing **32-hop** bound.
+  A synthetic 100-article, four-tag-entry workload requires **one** read instead
+  of **400**; this is a query-count result, not a production speedup measurement.
+  Ordering, deduplication, case-insensitive IDs, missing-tag failure, merge-cycle
+  failure and depth failure are checked. Admin write/transaction resolution is
+  unchanged; no additional parallel SQL work was introduced.
+- Unconditional media GETs previously fetched Blob properties and then content.
+  Use the single download response's bytes and headers. Local Azurite transport
+  checks measured **one GET instead of HEAD + GET** after existing container
+  admission. Byte identity, private downloads, uncached missing-file 404, HEAD
+  content length and weak-ETag **304** behavior pass. HEAD/conditional reads and
+  offline processing retain metadata-first access. No media visibility bypass,
+  signed public storage URL, visitor-time decoder or new service was introduced.
+- Defer the below-fold About-page map with native `loading="lazy"`; the running
+  desktop page recorded **zero initial map resource requests**. The map URL,
+  dimensions and interaction remain. Existing eager/high-priority hero handling,
+  self-hosted fonts and prepared/static cache behavior remain unchanged: the
+  evidence does not justify speculative preload or global cache changes.
+- Preserve the already completed responsive `PostCard` correction (the earlier
+  mobile optimized example was **5,702 bytes**). Preserve lossless detail/alpha,
+  quality-90 camera processing, original fallback and high-DPI candidates.
+  Public article reads already use React request memoization; retain dynamic
+  publication eligibility and avoid cross-request caching that could retain
+  unpublished content. No new global HTML/database cache was added.
+- Apply the two exact approved project-description corrections on `/about`.
+  The running page verifies both replacements; its second paragraph is unchanged.
+  Legal descriptions and the approved shared policy are unchanged.
+
+Focused tag tests and TypeScript checks pass. The running `/blog` returned **200**
+with the new catalog code; its one local dev request took **2.63 seconds**, including
+development work, and is not a before/after performance comparison.
+Browser checks use the host Next
+development server at **http://localhost:31997**; compilation timings are not
+production benchmarks. Private sanitized results/source hashes are retained under
+`loading-20261214`, and the completed fallback evidence under
+`media-separation-20261213`. Previously passed upload, SQL, privacy, sharing and
+visual suites were not repeated. No build, commit, push, deployment, production
+migration/configuration/restart, tier change or GA4/IndexNow activation occurred.
+
+**Remaining release gates / next steps:** preserve the unresolved concurrent SQL
+`ENOTBEGUN` transaction/resource gate; sequential passes do not close it. Complete
+the previously specified combined B1 ingress/original-inspection qualification,
+verify remote operator access, and obtain separate migration/deployment/backfill
+approval. Keep unqualified production rendition processing disabled and retain
+the resumable, explicit-ID, single-item offline backfill with success-only cursor.
+Prior real release-artwork acceptance requirements remain; no further individual
+comparisons are part of this checkpoint. Review the frozen authorized release
+under B1 before enabling processing, and verify public timings/resource headroom
+after an approved deployment. Production impact of these local improvements is
+unmeasured. The deployed startup hotfix, accepted initial-homepage-timeout
+exception, privacy/consent publication conditions and all earlier pending tasks
+and return conditions remain in force.
+
+### Owner correction — original upload separated from renditions — 13 December 2026
+
+This is the current media architecture. The owner **did not approve applying
+rendition limits to original uploads**. It supersedes the Part 1 upload caps,
+restricted file pickers, and production-upload disablement below; that checkpoint
+is retained as historical evidence. Privacy wording, approved layouts, deployed
+startup code, SQL findings and all unrelated work remain unchanged.
+
+**Originals:** restore **64 MiB streamed uploads / 8 MiB legacy multipart** and
+JPEG, PNG, WebP, GIF and single-page TIFF, including previously supported 16-bit
+inputs and bounded animation. Retain the pre-Part-1 security limits (24 MP/frame,
+12,000 px per edge, four channels, 8/16-bit unsigned depth, 128 MiB decoded
+admission estimate, animation at most 200 frames / 32 MP aggregate). Those are
+existing upload safeguards, not the new 2 MP rendition envelope. Authentication,
+exact-origin checks, actual streamed byte counting, body/storage deadlines,
+private staging/container, conditional immutable Blob writes, filename hygiene,
+nosniff, existing identities and permissions remain. No original is resized,
+recompressed, replaced or deleted. The existing 512 MiB available-memory and
+384 MiB temporary-disk admission guards remain; low-resource uploads can still
+return 503 rather than jeopardize the web process.
+
+Original admission now uses a separate bounded **header/metadata inspection**
+mode in the existing credential-free worker: raster signatures, actual format,
+dimensions, depth/pages/animation bounds and original SHA-256, with no raster
+expansion or encoding. Its ceiling is **128 MiB RSS / 64 MiB V8 / 30 seconds**,
+Sharp cache off and concurrency one. This is intentionally not a complete scan
+of every compressed pixel: malformed raster payload can fail later processing
+despite a valid header. No such payload triggers unbounded server decoding.
+See [Sharp's metadata contract](https://sharp.pixelplumbing.com/api-input/) and
+[header sanity-check guidance](https://sharp.pixelplumbing.com/security/).
+The upload and rendition leases are separate, so a busy decoder cannot reject an
+otherwise admissible original merely because it holds the rendition lock.
+
+Only after original Blob storage and the media row succeed does the API return
+201 and the stable original URL. A pending provisional manifest retains original
+hash, dimensions, content type and encoding profile. Successful upload does not
+depend on rendering. Eligible local/non-production inputs schedule bounded work
+with Next's `after`, after the response; failure changes derivative state and
+preserves the original. Crashes leave resumable pending state. Unsupported inputs
+remain stored, available and deferred. Production/App Service encoding is still
+disabled in source: it does **not** schedule workers or silently bypass admission.
+
+**Focused upload defect corrected:** the SEO Proxy matched original-upload
+requests. This Next version clones/buffers Proxy bodies with a default **10 MB**
+limit, incompatible with the streamed upload path. Exclude only the two exact
+original-upload endpoints from Proxy matching; retain all route authentication,
+origin/body validation, API headers and other Proxy behavior. Do not increase the
+global body-buffer limit. The installed matcher helper verifies both exclusions
+and continued matching for public/admin/process/nearby paths.
+
+**Renditions:** retain **4 MiB / 2 MP / 2048 px / static 8-bit JPEG, PNG, WebP** for
+the normal bounded renderer, **224 MiB RSS**, 128 MiB V8, Sharp concurrency one,
+32 MiB cache, ten seconds per encoding and 90 seconds overall. These limits never
+reject a successfully validated original. No waiting render queue or public-page
+decoder was added. Native-original formats remain independent of WebP display
+normalization; all original precision, color metadata and animation bytes stay
+in Blob storage.
+
+The existing single-item operator backfill gains explicit `--large-source` only
+for the **owner Windows workstation** and offline execution; App Service and
+unqualified Linux large-source decoding remain blocked. It uses the retained
+original safety envelope, the same **224 MiB** supervised processing ceiling and
+existing deadlines/quality recipe. Reused prior Windows evidence plus new bounded
+RGB16/Georgian-cover checks support this selected path, not every file under the
+upload cap. Resource/deadline failures leave originals intact. TIFF requires a
+native-resolution browser rendition within the existing 3840×4096 output bounds;
+otherwise defer it for a separately qualified offline conversion. In-range TIFF
+can add its native-width candidate without overwriting any ready v1 manifest or
+existing immutable variant. This avoids publishing an intentionally undersized
+TIFF display version just to reduce bytes.
+
+**Delivery and visual quality:** pending/failed JPEG, PNG, GIF and WebP serve the
+stored original with the same URL, byte identity, ETag/304 and immutable caching.
+They remain selectable and visible in the media library. TIFF originals remain
+downloadable unchanged; browsers without TIFF support receive a fixed, uncached
+Georgian display placeholder until a prepared native display rendition is ready.
+The original itself is not replaced by that placeholder. Existing ready TIFFs
+retain their fixed WebP display URL behavior. Partial/unlisted rendition URLs
+remain uncached 404; public requests never start processing or fall through to
+Next's optimizer for uploaded media.
+
+Responsive candidates retain a full-original option for compatible browser
+formats when prepared candidates are smaller, and native-size photo selection
+can use the original. Missing prepared files fall back to the original in the
+actual `MediaImage` client, including errors occurring before hydration. Image
+aspect ratios, alpha and caller `sizes` remain. No upscaling invents detail: use
+adequate source pixels for the intended CSS width × device-pixel ratio. Color,
+orientation and content-specific recipes remain unchanged: lossless detail/alpha
+for covers, chapter/editor content, charts and uncertain material; quality-90
+camera photos retain their existing recipe rather than adopting aggressive
+compression. A visibly degraded rendition must stay unpublished or use the safe
+original path; review representative real release artwork before backfill, and
+do not overwrite immutable v1 files to change quality.
+
+**Focused measured checks:**
+
+- Linux header inspection, existing runtime image, one CPU / **160 MiB cgroup**:
+  29,559,910-byte RGB16 TIFF, **66,000,398-byte TIFF**, 3000px PNG, animated GIF and
+  small alpha PNG all accepted without any WebP/result generation. Worker peak
+  was **90,009,600 bytes (85.8 MiB)**; no OOM/kill. This is isolated validation
+  evidence, not a combined B1 workload qualification.
+- All five raw HTTP uploads returned **201**, stored/downloaded byte-identical
+  originals, and demonstrated pending-original/uncached-TIFF fallback. The small
+  PNG automatically reached ready state. Existing memory admission correctly
+  rejected a later multipart check at **370 MiB available**; only unfinished
+  checks resumed after releasing the large test-client buffers. The five completed
+  uploads were not repeated.
+- Resumed multipart, unsupported-format rejection, failed-derivative original
+  delivery and single-item offline RGB16 preparation passed. Offline RGB16 worker
+  peak was **137,908,224 bytes (131.5 MiB)**. Original/variant integrity and cleanup
+  checks passed, and the running HMR media library showed original thumbnails,
+  TIFF/GIF acceptance and derivative status independently.
+- Visual comparisons at intended **DPR 2/3** covered an actual article photograph,
+  chapter-style water illustration, scientific chart and a Georgian book-cover
+  fixture with explicit font rendering. Detail/chart/cover display pixels matched
+  normalized references exactly; the camera photo measured **41.03 dB RGB PSNR**
+  and was visually equivalent in the reviewed pair. Selected widths met the
+  tested device-pixel requirements (960, 1280 and native cover candidates).
+  Local books/media contain no real cover, so this is not a claim to have reviewed
+  the owner's final book artwork. The older Linux synthetic cover had missing
+  glyphs in its source and was not used to qualify text legibility.
+
+Evidence and side-by-side local visual artifacts are retained privately under
+`media-separation-20261213`; earlier evidence is unchanged. The operator still uses
+dry-run discovery / explicit reviewed ID / one item / success-only cursor, with
+remote opt-in and previously documented SQL/Blob authentication preconditions.
+Preview actual source artwork offline at the intended display size/DPR before
+authorizing its production backfill. Use `--large-source` only on the qualified
+owner workstation when necessary; never shrink or replace the stored original
+to force an item into the normal renderer. Stop on integrity, quality, resource
+or timeout failure; retain it as deferred and keep delivery independent.
+
+Remaining gates: combined B1 original-upload validation/resource behavior and
+ingress limits in the final authorized runtime; continued prohibition on in-app
+encoding until separately qualified; residual SQL `ENOTBEGUN` concurrency gate;
+verified remote operator data access; real release-artwork visual review; and
+separate deployment/migration/backfill approval. No production processing,
+configuration/tier/permission change, build, migration, commit or deployment was
+performed. GA4/IndexNow remain inactive, and no general performance work began.
+
+### Part 1 — technical stability and media qualification — 13 December 2026
+
+This is the current checkpoint. It supersedes the earlier pending IP-wording
+decision and the initial unqualified 64 MiB / 24 MP media proposal below. All
+previous evidence and approved article/consent designs remain preserved.
+
+**Privacy correction complete locally.** Section 10's analytics-data paragraph
+now contains the owner's exact unbolded wording:
+
+> Google Analytics-ის საშუალებით მუშავდება ვებგვერდის გამოყენებასთან დაკავშირებული სტატისტიკური მონაცემები, ინფორმაცია მონახულებული გვერდების, ვიზიტის ხანგრძლივობის, ვიზიტის წყაროს, მოწყობილობისა და ბრაუზერის შესახებ, აგრეთვე IP მისამართი და ფსევდონიმური იდენტიფიკატორები.
+
+The separate IP-address paragraph is removed entirely. Reconstructing the prior
+source from just these two edits matches the checkpoint hash: every other policy
+byte, formatting and the 22 November last-modified date is unchanged. The live
+local page and modal contain identical corrected text, with zero analytics
+requests. Publication/activation flags and conditions are unchanged; inactive
+production still retains its previous policy. The old IP-approval blocker is
+closed by this owner decision. GA4 and IndexNow remain inactive.
+
+**SQL investigation concluded with residual uncertainty; concurrency gate open.**
+Reused the ordinary-concurrency, expiry, injected late-driver and write-rollback
+evidence. Installed Prisma/adapter 7.10.1 awaits `tx.begin()`; its transaction
+mutex serializes query/commit/rollback. Installed mssql 12.8.3 raises `ENOTBEGUN`
+when the transaction no longer owns a connection. The existing injected trace
+proves a query can reach the driver after rollback; it does not identify the
+original trigger or prove a driver defect. The original application-service
+failure must not be dismissed as a test artifact. The later fixture-slug error
+was a separate harness mistake, already corrected. Awaited service calls and
+namespace lock order provide no evidence supporting a speculative runtime patch.
+See [node-mssql's transaction contract](https://github.com/tediousjs/node-mssql#transaction)
+and [Prisma 7 transaction options](https://www.prisma.io/docs/orm/v7/reference/prisma-client-reference).
+
+One additional bounded case ran two real category updates concurrently while a
+constrained Linux decoder was active: **1.371 seconds**, **89 trace events**,
+event-loop maximum **529 ms**, both commits and version/name state checks passed,
+**zero owned fixtures remaining**. This is a local combined sample, not a B1
+simulation or proof of universal concurrency safety. No further blind reproduction
+loop, SQL runtime fix, dependency/pool/global-timeout change or automatic retry
+was introduced. Transaction integrity and privacy/startup code remain unchanged.
+
+Practical safeguards: keep rendition work outside App Service, use one operator
+for taxonomy/publishing/backfill writes, avoid bulk writes during privacy jobs,
+and stop the affected operation on a transaction failure. Reconcile its committed
+state before a manual retry; never continue a callback or retry an expired
+transaction. Public registrations retain their existing handling and safeguards.
+Before releasing the combined pending application, qualify a bounded concurrent
+registration/publishing/privacy-job case in its final authorized runtime with
+begin/query/rollback timing and atomic-state checks. An unexplained transaction
+failure stops release. No new concurrency-safety claim follows from sequential
+tests or this one passing pair.
+
+**Media decision: offline bounded processing qualifies; in-app B1 processing
+remains unqualified and is disabled in the pending source.** All default
+production calls to `withImageJob` and direct `processImage` fail before admission
+or worker creation. App Service identity markers also reject explicit offline
+execution. Only the operator script selects offline execution on the owner's
+computer; no request/header/configuration flag can enable production decoding.
+Existing image delivery, originals, URLs, ready manifests and their compatibility
+parsers remain unchanged. After a future approved release, upload/optimization
+actions on App Service return a clear Georgian 503 with offline-preparation
+guidance and no short retry suggestion. This intentionally leaves production
+upload/processing unavailable until a separately qualified workflow is approved.
+No production setting has been changed now.
+
+| Current processing bound | Qualified/enforced policy |
+| --- | --- |
+| Encoded input | At most **4 MiB**, actual stream byte counting; multipart uses the same bound |
+| Formats/depth | Static **JPEG, PNG, WebP**, unsigned **8-bit**, at most four channels; metadata checked independently of filename/MIME |
+| Dimensions | At most **2,000,000 pixels** and **2048 pixels per edge**; decoded admission estimate at most **8 MiB** |
+| Deferred input | TIFF, GIF, animation, 16-bit/float and oversized input; preserve existing originals and prepare a separate eligible file offline, never replace a published original |
+| Execution | **Zero production jobs; one offline job per host, no queue**; one operator across hosts |
+| Memory | Existing **512 MiB available-memory** admission and **384 MiB free temporary disk** retained; sampled/final worker RSS ceiling lowered to **224 MiB**; 128 MiB V8 heap, Sharp cache 32 MiB |
+| CPU/time | Sharp concurrency **1**; **10 s per Sharp encoding**, **90 s parent deadline**, existing 60 s body/storage deadlines retained |
+| Quality/integrity | Existing orientation/sRGB, lossless detail/alpha and camera-photo quality recipe unchanged; originals and immutable v1 paths never overwritten |
+
+These are conservative admission limits, not a promise to accept every complex
+file within them: deadline/RSS failures reject safely before manifest publication.
+The sampled RSS supervisor is not an OS hard quota. Offline execution prevents
+these worker failures from consuming B1 application resources.
+
+New local Linux qualification reused the existing frozen runtime image, Node
+24.23.0 / Sharp 0.35.6 / libvips 8.18.8, **one CPU / 224 MiB hard cgroup budget**,
+network disabled and synthetic/private fixtures; no image or production build.
+
+| Accepted input | Dimensions / bytes | Worker peak RSS | Time |
+| --- | --- | --- | --- |
+| Maximum-area detail PNG | 1414×1414 / 70,604 | 168.5 MiB | 23.212 s |
+| Camera-tagged JPEG fixture | 1800×1000 / 11,189 | 118.1 MiB | 14.938 s |
+| Alpha WebP | 1000×1500 / 106 | 129.5 MiB | 33.924 s |
+| High-entropy PNG | 1000×1000 / 3,006,396 | 141.3 MiB | 31.914 s |
+| Real article photo, prepared offline | 1500×1000 / 473,329 | 205.9 MiB | 25.034 s |
+
+All **five accepted cases and seven rejection cases passed**. Seven rejects cover
+edge size, pixel count, RGB16 PNG, TIFF, animation, excess encoded bytes and corrupt
+input. Originals stayed byte-identical; no rejected case produced a result/ready
+manifest. Native normalized pixels of detail, transparency and entropy outputs
+matched exactly. No cgroup OOM/kill occurred. Cgroup-accounted peaks and worker RSS
+are different measurements and must not be equated. The previous ~225 MiB worker,
+RGB16 timeout, production memory up to 87% and response tails remain evidence
+against enabling on-app decoding. No new production load/metrics run was needed.
+
+**Final controlled backfill procedure (production execution not authorized):**
+
+1. First obtain separate release/migration/data-write approval, preserve the
+   SQL/Blob checkpoint and erasure-ledger continuity, and verify delivery code
+   compatible with additive media columns. Keep B1 runtime decoding disabled.
+2. Use the authenticated source/operator workspace outside App Service. Discovery
+   is dry-run only: `node --import tsx scripts/process-media.ts --limit=1`, with
+   `--after=<last-successful-id>` when resuming. Remote SQL additionally requires
+   `--allow-production`. Inspect the candidate's original format, bytes, dimensions,
+   bit depth and provisional profile; record its ID/hash and current cursor.
+   Verify that an **existing authorized operator identity** actually has the
+   required SQL and Blob data access before remote execution. Azure CLI login
+   alone does not prove that access. The application's system-assigned identity
+   cannot be exported to the workstation; the current SQL connector's App Service
+   MSI authentication cannot simply be reused there. Remote operator access was
+   not established by the local emulator test. If no compatible pre-existing
+   access is available, leave backfill blocked and request a separately reviewed
+   access/execution plan; do not create credentials or change permissions here.
+3. Apply only the reviewed ID: `node --import tsx scripts/process-media.ts --apply
+   --limit=1 --id=<reviewed-media-id>` (plus remote opt-in when authorized). Apply
+   without an explicit ID, batches larger than one, and execution on App Service
+   are rejected. This prevents a changed candidate list from selecting another
+   item between discovery and approval.
+4. The script stops on failure, emits no success cursor, and records
+   `cursorUnchanged: true`. It never skips onward automatically. Record unsupported
+   or exceptional originals as deferred; do not overwrite them to force processing.
+   Only a complete successful item emits `nextAfter`, original SHA-256, profile,
+   rendition hashes/lengths and worker peak. Preserve that record privately.
+5. Verify original bytes/old URL, complete ready manifest, variant hashes, existing
+   responsive delivery and ETag/304, and visual quality. Reconcile state before
+   accepting the cursor or starting another single item. Previously ready items
+   remain untouched. Stop on any failure, 429/503, deadline/RSS issue, incomplete
+   state or public latency regression; no parallel backfill or automatic retries.
+
+Focused local SQL/Azurite backfill verification **passed**: one explicit reviewed
+item published a complete hash-verified manifest, original bytes stayed identical,
+and retry skipped the ready record. A separate unsupported RGB16 item returned 422
+without a manifest/rendition or success cursor. Existing media fingerprints matched
+after removal of all owned test rows/blobs. The first harness attempt incorrectly
+used production mode against Azurite and hit the existing managed-identity-only
+storage guard; it was corrected to local test mode, without weakening that guard.
+The initial test-import failure likewise required loading the existing local test
+environment, not an application configuration change. Two focused admission/stream
+tests passed, and the live HMR media picker showed the updated accepted formats
+and Georgian 4 MiB/offline-preparation guidance without making an upload request.
+Final TypeScript checking (`tsc --noEmit --incremental false`) passed. An 812-file
+source checkpoint confirms unrelated work, all approved designs, the exact
+deployed startup hotfix, HEAD and the empty staging index are preserved. No
+database/storage credential or permission safeguard was relaxed.
+Private evidence is under `stability-media-20261213`; the new SQL trace
+is `release-followup-20261213/sql-lifecycle-combined-resource-part1.json`. Existing
+qualification evidence was retained, and completed unrelated suites were not rerun.
+
+**Release gates:** the privacy-wording gate is satisfied. The bounded offline media
+envelope and disabled-production processing safeguard qualify locally; enabling
+in-app B1 decoding does not qualify and remains prohibited. Technical stability
+is **not fully satisfied** while the original SQL concurrency trigger and final
+combined-runtime qualification remain open. Next steps are final focused checks
+below, then a separately authorized final-runtime concurrency/delivery release
+qualification and an explicitly approved first remote single-item backfill. Do
+not start general performance/cache/CWV/build optimization as part of this stage.
+Remote operator authentication/data access also remains an explicit precondition.
+GA4/IndexNow activation, actual policy publication date, and all other previously
+agreed return conditions remain separately gated. No commit, push, production
+build/deploy/migration/settings/restart/resource upgrade or production processing
+was performed.
+
+### Article sharing container follow-up — 13 December 2026
+
+The owner's follow-up supersedes the earlier fixed reading-width sharing row and
+8px visual offset. Sharing now fills a container supplied by the article renderer:
+the existing research grid's width/gutters for preserved two-column articles,
+the existing reading width/gutters for text-only articles, the references section
+when sources close the document, or the existing full-width document boundary.
+Nested legacy layouts retain their enclosing width. No slug-specific positioning
+or fixed narrow width remains in the interactive control.
+
+Sharing uses normal document flow: a shared **16px** gap after the final content
+block and **24px** before the CTA boundary, consistently across breakpoints. The
+closing row reuses the article's bottom spacing; body grids, typography, content
+and CTA internals remain unchanged. Negative margins and relative top offsets
+were removed. Rendering without sharing retains its previous closing spacing.
+The existing sharing behavior, menu contents, canonical URL handling and privacy
+policy proposal are unchanged.
+
+Focused local HMR verification covers the four published article templates and
+development fixtures for narrow prose, structured prose, two-column structured
+content, references and nested legacy content. The development-only comparison
+preview is `/discovery-review/sharing`; actual public article placement remains
+visible on `/blog/meditatsia-uketesi-dzilistvis` and the other published articles.
+Layout measurements and screenshots are retained separately from release inputs
+under the private `sharing-layout-20261213` evidence checkpoint. **27 layout checks
+passed** (nine article/fixture cases at **390, 820 and 1440px**): the trigger matched
+the relevant content edge, all measured closing gaps were exactly **16px/24px**,
+and no horizontal overflow occurred. Menu bounds and Escape focus restoration
+also passed at all three widths. Mobile and desktop screenshots were visually
+reviewed. An 811-file source checkpoint confirmed that unrelated pending work,
+the approved policy source and the deployed privacy-startup hotfix remain intact;
+HEAD and the empty staging index are unchanged. TypeScript (`tsc --noEmit
+--incremental false`) and the focused whitespace check passed; no build ran.
+
+No production requests, settings changes, build, deployment, commit or push were
+required for this follow-up. Existing release gates remain: concurrent SQL
+`ENOTBEGUN` transaction/resource qualification, B1 media resource qualification,
+the pending policy IP-disclosure decision and separate GA4/IndexNow activation
+approval. Earlier successful sequential SQL checks do not close the concurrency
+gate. Previously completed qualification tests were not repeated.
+
+### Latest owner-approved continuation — 13 December 2026
+
+This checkpoint supersedes earlier pending decisions about sharing-menu contents,
+Georgian policy wording, retention and DPA setup below. Earlier diagnostic/test
+records remain historical evidence; the production accessibility investigation,
+SEO assessment and unrelated passed suites were not repeated.
+
+- Sharing now has only **Facebook, WhatsApp and `ბმულის კოპირება`**. It reuses
+  the site's monochrome brand icons, adds a link icon and a subtle separator
+  before copying. The control moves **8 px upward**, leaving 8 px more room before
+  the CTA, with **no change to article height or CTA position**. Right alignment,
+  type/colors, transparent borderless trigger, canonical URLs and native sharing
+  logic remain. The changed three-item keyboard boundaries and clipboard action
+  were checked at 390/820/1440 px; no book/chapter sharing was introduced.
+- The exact approved additions/replacements in Privacy Policy sections **3, 4,
+  6, 7, 8 and 10** are implemented in the shared source. All other sections, the
+  website description, service retention, Workspace/Maps disclosures and Terms
+  remain unchanged. The new paragraphs have no bold markup. The original
+  last-modified date is unchanged during local development. Standalone page and
+  modal show identical approved text in development, with zero analytics requests.
+- Policy publication uses the **same two activation flags** as the analytics
+  provider. Inactive production retains the original policy; development previews
+  the approved version without analytics. Two targeted tests cover all nine flag
+  combinations and development behavior. At authorized actual publication, set
+  the shared policy date to that publication date in the final qualified release
+  input. Do not publish a policy claiming active analytics while collection is off,
+  or activate collection before the matching policy is effective.
+- **Owner-confirmed GA4 administration is complete:** event and user retention
+  **14 months**, reset on new activity **disabled**, DPA entity **owner as a natural
+  person**, Primary Contact configured, Google Data Processing Terms accepted and
+  saved, Georgian wording approved. These account steps were not repeated or
+  represented as independently reverified. Data Processing Terms acceptance does
+  not substitute for the separately gated Google User Data Collection
+  Acknowledgement. The owner's decision not to commission a separate Georgian-law
+  international-transfer assessment is recorded; it is not independent legal
+  compliance verification and is not reopened as a new assessment task.
+- The previous policy draft is retained as historical review evidence. Its open
+  retention/DPA/legal-review placeholders are superseded by these owner decisions;
+  the current approved wording is in `apps/web/src/content/privacy-policy.ts`.
+  **GA4 and IndexNow remain inactive.** Combine remaining safe-path/payload,
+  sensitive-context, real pageview/visible-chapter deduplication and account
+  automatic-event checks with the final authorized activation verification.
+
+#### IP-address factual qualification — approval still needed
+
+The owner's sentence `Google Analytics 4 არ ინახავს მომხმარებლის IP მისამართს.`
+was preserved verbatim locally, not silently rewritten. Google's general
+[regional collection guidance](https://support.google.com/analytics/answer/11598602?hl=en)
+still describes discarding IPs before logging, but its more specific current
+[EU/Switzerland/UK guidance](https://support.google.com/analytics/answer/12017362?hl=en)
+limits the no-log/no-store statement to those regions. Its separate
+[non-EU/Switzerland/UK guidance](https://support.google.com/analytics/answer/16871531?hl=en)
+says IPs are collected/used for basic functions, including spam filtering and
+coarse geography, then raw IPs are discarded without association to user IDs.
+This regional qualification matters for Georgian traffic. No claim that Google
+never receives/processes an IP should be inferred from the approved sentence.
+
+**Exact proposed replacement for owner approval (not applied):**
+
+> Google Analytics ტექნიკურად იღებს და იყენებს IP მისამართს, მათ შორის მიახლოებითი მდებარეობის დასადგენად. Google-ის რეგიონული წესების მიხედვით, ევროკავშირის, შვეიცარიისა და გაერთიანებული სამეფოს მომხმარებლების IP მისამართები არ აღირიცხება და არ ინახება; სხვა რეგიონების მომხმარებლების IP მისამართები გამოიყენება სერვისის ძირითადი ფუნქციებისთვის და გამოყენების შემდეგ იშლება. Google-ის განცხადებით, დაუმუშავებელი IP მისამართები მომხმარებლის იდენტიფიკატორებს არ უკავშირდება.
+
+Resolve this factual wording before publication/activation. No Google account,
+consent mechanism, collection flag or advertising setting was changed here.
+
+#### SQL lifecycle reproduction and remaining gate
+
+New controlled local traces use the installed Prisma/SQL Server adapter **7.10.1**,
+the existing connection policy and two concurrent calls to actual category
+services. There are no global timeout/pool/dependency changes or automatic retries.
+
+- Ordinary concurrent creates passed (~1.9 s). Concurrent updates passed (~4.9 s
+  total). The first update-control attempt had a **diagnostic harness mistake**:
+  unordered fixture rows were paired with different slugs, triggering the expected
+  namespace collision guard. The corrected control preserves each row's slug.
+  This explains that attempt, not the original `ENOTBEGUN`.
+- Callback execution after a five-second transaction expiry and an in-flight
+  `WAITFOR` across expiry produced **P2028**, with traced rollback and a usable
+  connection afterward. These controls did not reproduce `ENOTBEGUN` naturally.
+- A diagnostic-only delay **between Prisma's query guard and driver execution**
+  reproduced **ENOTBEGUN**: transaction began at trace +8,873 ms, rollback started
+  +13,888 ms, rollback ended +13,960 ms, and the delayed driver query failed
+  +14,563 ms. This confirms a late-operation/closed-transaction mechanism; it is
+  not failure to begin or cold connection acquisition in that fixture.
+- A separate write-safety case updated one private fixture inside the transaction,
+  delayed a later write across rollback and confirmed the earlier write was
+  rolled back and the late write did not apply. All owned fixtures were removed.
+  Connection reuse passed. Privacy/erasure tables and startup code were untouched.
+- **Remaining uncertainty:** the original run has no corresponding adapter trace.
+  Its exact trigger (queueing/expiry/resource contention/another abort) is not
+  established by fault injection. Local event-loop maxima were ~0.46–1.01 s.
+  Passing ordinary concurrent/sequential samples does not prove contention safety
+  under the final combined workload. Keep this release gate open. Next focused
+  step is a traced combined local resource case in the final source/runtime
+  qualification, retaining begin/query/rollback timing and atomicity evidence;
+  change runtime code only if an actual failing interleaving is established.
+
+#### B1 media qualification decision and conservative backfill
+
+Reused the existing media/security/quality evidence; no broad suite was rerun.
+A **new Linux resource-budget check** used the existing qualified runtime image
+`learntm-startup-hotfix:20261213` (image `942043c4b1cc`), Node **24.23.0**, Sharp
+**0.35.6**, libvips **8.18.8**, the current worker, **one CPU / 224 MiB** cgroup
+budget, no network and only synthetic private fixture mounts. No image build,
+website container, production operation or new Azure resource was involved.
+
+- A 1400×2000 detail fixture (81,421 input bytes) completed five variants in
+  **29.695 s**, sampled/reported worker RSS **235,454,464 bytes** (~224.5 MiB).
+  Container-accounted memory peak was **198,995,968 bytes**, with no recorded OOM;
+  RSS and cgroup accounting differ and must not be equated.
+- A 29,559,910-byte RGB16 cover failed after **41.153 s**, with libvips
+  `timeout: 95% complete / VipsImage: killed`; no complete manifest/result was
+  produced. No OOM was recorded. This is a controlled failure, not a pass.
+- These isolated local Linux measurements do **not** qualify the actual B1 app,
+  uploads, SQL, workers or latency together. They are new evidence against treating
+  the prior Windows successes as B1 approval. The 224 MiB surrogate approximates
+  the already measured narrow headroom, rather than pretending to simulate the
+  whole App Service environment. Existing production findings (memory up to 87%,
+  response tails 19.825 s) are reused without new production diagnostics/load.
+
+**Decision: the on-app 64 MiB / 24 MP large-input path is not qualified for B1.**
+Do not enable it on the basis of smaller-file success. Keep the current 512 MiB
+available-memory admission, one-job/no-queue behavior, 384 MiB worker-RSS ceiling,
+CPU/thread limits, deadlines and fail-closed publication. Do not lower admission
+thresholds or increase concurrency/timeouts to make a job run. App Service apps,
+WebJobs and other work share plan resources ([Microsoft](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans)).
+
+**Prepared conservative initial processing envelope:** zero new in-app processing
+jobs until combined B1 qualification; one offline/operator job at a time on the
+existing owner workstation; first candidates at most **8 MiB encoded**, **4 MP**,
+**4 channels**, **32 MiB decoded estimate**, longest edge **4096**, preserving the
+existing quality/original/variant rules. These are initial **operator selection
+limits**, not silently implemented/requalified global API limits or a guarantee
+that every matching file is safe. Reject/defer exceptional/animated/16-bit-large
+inputs for separate offline preparation; do not change or replace existing public
+original URLs. The Linux small-file RSS result means even this reduced envelope
+cannot be called safe for in-app B1 execution without whole-site evidence.
+
+**Controlled backfill procedure prepared; not executed:**
+
+1. After separate release/data-write approval, preserve SQL/Blob checkpoints and
+   privacy-ledger continuity; apply only the reviewed additive migration/grants,
+   and verify the compatible rendition-delivery artifact first. Do not restore an
+   old database over the erasure ledger or modify existing immutable originals.
+2. Use the existing authenticated source/operator workspace on the owner computer,
+   not the stripped artifact. Start with the existing script's **dry run** and
+   `--limit=1`; remote access additionally requires its explicit
+   `--allow-production`. Pre-screen candidate original bytes/dimensions/depth
+   against the envelope before applying. No credentials belong in command logs.
+3. Process **one item** using the existing `--apply --limit=1` path, retaining the
+   ID, source hash, profile/version, output hashes and cursor. Stop on any failure,
+   429/503, timeout, unsafe memory, partial manifest or public-latency regression;
+   do not advance the cursor on failure or automatically loop through failures.
+4. Verify byte-identical original/old URL, complete manifest-only publication,
+   responsive candidates, ETag/304 and real-image visual quality. Reconcile item
+   and queue state. Only then consider the next single item; no parallel operator
+   or in-app backfill. Resume with the recorded cursor and explicitly revisit
+   failed items. No blind global backfill or overwrite of published v1 variants.
+5. Actual B1 combined resource/readiness/first-homepage/worker/SQL qualification
+   remains a release blocker for in-app processing. If it cannot fit, keep the
+   offline route and conservative admission; do not upgrade the tier. Rollback
+   must retain compatible delivery after TIFF/manifest publication.
+
+**Precise next release steps:** resolve owner IP wording; finish the traced combined
+SQL/resource qualification or isolate/defer the unsafe processing path; approve
+the concrete conservative media/release envelope; complete existing additive
+migration/grant and protected-state review; perform the separately authorized
+frozen-input final build/artifact qualification and consolidated release. Pair
+policy effective date/publication with actual analytics activation and run the
+remaining payload/duplicate-view checks then. Preserve the homepage acceptance
+exception, deployed privacy/readiness hotfix, responsive static-card fix and all
+prior gates. Build/deployment workflow optimization is still the final separately
+approved technical stage. No commit, push, build, deployment, production migration,
+restart, Azure change, GA4 or IndexNow activation occurred in this continuation.
+
+Final focused verification: **2 activation-gate tests passed**, all **3 responsive
+sharing checks passed**, the final paragraph remains visually clear at all three
+widths, and the standalone policy/modal text matches with **zero analytics
+requests**. TypeScript and whitespace checks passed. All **808** files from this
+continuation's baseline remain present, with no unexpected changes; deployed
+startup/readiness files, Terms, the historical policy draft, media worker/limits,
+static-card optimization and dependency files match their baseline hashes. Only
+the authorized shared policy text changed; its inactive version and last-modified
+date match the previous policy exactly. HEAD/branch are unchanged and nothing is
+staged. Private traces, screenshots, source hashes and resource results are under
+`release-followup-20261213`; prior evidence was retained.
+
+The Linux resource probe called the decoder directly with synthetic fixtures; the
+normal 512 MiB admission would refuse its 224 MiB constrained environment. It did
+not bypass any production gate. Fixture generation emitted a Fontconfig warning;
+that is not evidence of a production image failure, and no Linux visual-quality
+pass is claimed from this budget probe.
+
+**Owner-confirmed alert receipt:** the owner confirms receipt of the Azure
+incident alert email. Delivery validation is closed; no additional alert test,
+receiver change or monitoring configuration change is required.
+
+### Approved local implementation checkpoint — 13 December 2026
+
+**Focused continuation:** (1) lightweight, read-only production HTTP,
+DNS/TLS, crawler, page/image/cache and Azure resource/SQL diagnostics following the
+owner's reported slowdown; distinguish application evidence from external-tool
+retrieval failures and assess the already pending rendition pipeline; (2) minimal
+reusable article-only sharing immediately before the existing CTA, native sharing
+on supported mobile/tablet devices and an accessible desktop/fallback menu.
+Preserve prior qualification and the unresolved concurrent `ENOTBEGUN` gate.
+No production changes, load tests, tier changes, rebuilds or external activation.
+The unpublished privacy-policy proposal remains unchanged pending owner review.
+
+#### Focused production performance evidence — 13 December 2026, UTC
+
+Bounded sequential public GETs were measured at 16:11–16:15 UTC from the owner's
+computer, plus read-only Azure metrics/log access and three trivial SQL reads.
+These are point samples, not load tests or field CWV measurements. First sample
+does not mean a cold application/browser cache; curl does not retain a browser
+cache. Azure metrics use 5-minute buckets through approximately 16:15 UTC. The
+00:00–10:45 window includes the incident and is **not** a healthy baseline.
+
+| Check | Measured result and interpretation |
+| --- | --- |
+| Requested public URLs | Both sleep-article hostnames, www robots and sitemap returned **200** on both direct passes. Bare hostname currently returns 200 without redirect; the already implemented, undeployed canonical redirect remains pending release. |
+| DNS/TLS | Both names resolved to `20.43.43.44`; certificate validation passed, with matching hostname certificates valid 4 December 2026–4 June 2027. No DNS/TLS failure was reproduced from this vantage point. |
+| HTTP redirects | Plain HTTP on both article hostnames returned **301** to HTTPS on the same hostname. HTTPS bare-to-www consolidation remains the already pending local canonical correction. |
+| Public crawler access | Googlebot-labelled GETs returned article **200**, TTFB **1.351 s**, and robots **200**, TTFB **0.448 s**. Robots permits public pages. This tests the response to a user agent, not traffic from Google's verified crawler network. The external web-access tool failed on all four URLs while direct requests succeeded; its failures alone do not establish a current application outage. |
+| Article timing | Bare host first/subsequent TTFB **2.754/1.659 s**, total **2.975/1.778 s**; www **1.235/1.637 s**, total **1.316/1.898 s**. www TLS setup itself varied **0.502/1.098 s**. HTML was ~20.6 KB compressed with dynamic/private/no-store headers. No consistent subsequent-page speedup or proven historical regression follows from these samples. |
+| Robots / sitemap | www robots TTFB **0.401/0.519 s**; sitemap **0.398/0.498 s**, all 200. Sitemap is the deployed static inventory, which omits individual articles; the completed publication-aware inventory and public-media crawler exception remain pending deployment. No separate SEO reassessment was performed. |
+| Static hero and optimizer | Original hero JPEG **1,582,966 bytes**, total **1.275/1.003 s**, `public,max-age=0`. Existing Next `w=828&q=90` WebP **65,804 bytes**: cache **MISS → HIT**, TTFB **1.239 → 0.382 s**, total **1.382 → 0.531 s**, 14,400-second cache lifetime and `Vary: Accept`. Optimization/cache work; a MISS does not establish that today's restart evicted this specific variant. |
+| Confirmed static-card inefficiency | Related-card JPEG **1,410,145 bytes**, total **1.008/1.028 s**, `max-age=0`, served directly despite its much smaller display. The pending uploaded-media rendition pipeline does not transform `/images/` artwork passed to raw `MediaImage`. A focused local fix now uses existing `EditorialImage` with `fill` and existing responsive `sizes` in `PostCard`, retaining uploaded-media manifest delivery and aspect-ratio layout. No global image/cache setting or dependency changed. |
+| Blob-backed public media | A public book cover `/api/media/64bb058c-a8a9-4f62-b913-9912888cd68e` returned **200**, **284,984 bytes**, TTFB **0.613/0.666 s**, total **0.928/0.994 s**, one-year immutable caching. The deployed path queries SQL and buffers Blob bytes through App Service. Pending renditions add responsive immutable variants and streaming/conditional delivery, but uncached transfers still traverse B1; no CDN or new service is introduced. |
+| Resource headroom | After 11:30 UTC: B1 CPU mean of 5-minute means **33.2%**, sampled maximum **81%**; memory mean **78.3%**, maximum **87%**, latest bucket mean **84%**. HTTP queue maximum **0**. Application working-set maximum **529,098,410 bytes**. These metrics demonstrate limited headroom, not proof of the cause of each slow request. Preserve B1. |
+| Server latency / errors | After 11:30 UTC, **0 recorded HTTP 5xx** across **439 requests** in the captured metric window. Mean of populated response-time bucket averages **0.689 s**, maximum **19.825 s** at 15:55 UTC; another maximum **16.743 s** at 16:00. Slow tails are real even though current availability checks passed. No per-path/request trace identifies those requests. |
+| SQL | Post-recovery CPU/DTU maximum **3%**, worker maximum **7%**, session maximum **2%**, with **0 recorded failed connections/deadlocks**. A fresh owner-CLI connection took **7.753 s**, including client/token/network setup; warm `SELECT 1` round trips were **698/174/226 ms**. This is not Prisma acquisition timing or proof that SQL transaction initialization is fixed. No write query or migration was run. |
+| Blob service | Availability samples **100%**; mean server-latency bucket average **8.33 ms**. There were tails: server maximum **532 ms** at 15:10, E2E maximum **6,824 ms** at 15:55 while that bucket's server maximum was **32 ms**. This suggests transfer/client-side delay in that interval, without identifying a particular image or proving causation. |
+| Logs and causal limits | Available platform logs show the recovered start at ~11:00 UTC and no later start in the retained files (latest platform file mtime ~11:01). Detailed application filesystem logging, HTTP filesystem logging, failed-request tracing and detailed errors are off. The files contain no observed OOM/image-error signatures, but this limited coverage cannot establish absence of application errors or slow SQL. No logging configuration was changed. |
+
+The exact hotfix source comparison changes readiness/privacy startup/maintenance,
+privacy service and its test, not image delivery. Evidence supports oversized
+static cards and a measurable first-variant optimization cost, plus resource and
+latency tails. It does **not** establish that the startup correction introduced a
+new image-delivery defect or fully explain the owner's perceived slowdown.
+Protected raw logs are encrypted; public timings and sanitized metric summaries
+are retained privately under `performance-sharing-20261213`. No credentials,
+connection strings, protected form data or private media were included in this plan.
+
+#### Article sharing continuation
+
+Implemented a reusable client control injected only by the public article route,
+after final content/sources and immediately before an existing CTA. Preserved
+stress/heart/sleep layouts receive the same slot; articles without a CTA receive
+it at the end. Existing closing padding is reused where safe; no extra section
+gap, banner, counter or colorful social icons were added. Trigger is right-aligned,
+borderless, transparent, with a small share icon and `გაზიარება`.
+
+Supported mobile/tablet contexts use native Web Share with the resolved canonical
+article URL and title. Desktop and unavailable/failed native sharing use one compact
+menu: Facebook, WhatsApp, Telegram, `ბმულის კოპირება`. Native `AbortError` is
+cancellation. The URL comes from the existing descriptor/canonical resolver and
+removes query/fragment data; Open Graph remains supplied by existing metadata.
+Menu semantics, arrow/Home/End navigation, Escape, Tab/focus-leave dismissal,
+outside-pointer dismissal, focus restoration and clipboard success/failure status
+are implemented without SDKs, tracking, dependencies or third-party calls until a
+visitor explicitly follows a sharing link. Admin previews, listings/cards, books
+and reader routes do not receive a sharing slot.
+
+Focused verification completed on the running host HMR server at **390/820/1440
+px**. Nine interaction groups passed across the retained mobile and remaining
+tablet/desktop runs: native success/cancellation/failure selection, canonical
+URL payload without test query/hash, desktop/custom social links, clipboard
+success/failure, unsupported-native fallback, menu keyboard navigation and focus
+restoration, Tab/Escape/outside dismissal and absence from listings/books/cards.
+The native API was stubbed in-browser to exercise deterministic outcomes; no real
+OS share sheet or external social posting was invoked. A physical-device native
+sheet check remains a release/manual check, not an inferred pass.
+
+All three preserved articles render exactly one sharing control immediately
+before their existing CTA; the evergreen article has one at the end. Static-card
+responsive candidates and visible aspect-ratio layout passed at the tested widths.
+The mobile local related image selected `w=384&q=75` and delivered **5,702 bytes**
+as WebP versus the measured **1,410,145-byte** production original. This single
+sample is not a universal size/quality guarantee or a B1 capacity qualification.
+Desktop/mobile menu previews are retained in ignored `private/article-sharing/`;
+the live preview is `/blog/meditatsia-uketesi-dzilistvis`, at the article end.
+TypeScript and whitespace checks passed. Prior unrelated implementation, reader,
+consent, media, cancellation and privacy qualification was retained, not rerun.
+
+The unpublished privacy proposal remains unchanged (SHA-256
+`492c71d58501d30270121350ccc4047de7d1d464c73b72f3e2a7375d553d0b15`).
+Remaining release gates include the unresolved concurrent SQL `ENOTBEGUN`, existing
+B1 startup/first-homepage/media/worker memory-CPU qualification, cold optimizer
+variant cost for the static-card fix, rendition backfill/quality and immutable URL
+preservation, owner policy/factual-content review and prior Google Rich Results
+service limitation. No claim of permanent SQL resolution follows from sequential
+passes. No production build, restart, deployment, configuration, tier, migration,
+GA4 or IndexNow activation is authorized by this continuation.
+
+- Phase A: canonical HTTPS www redirects for public GET/HEAD routes, shared
+  canonical/noindex rules and specific public-media crawl exceptions. Existing
+  API/auth/origin/health protections remain intact.
+- Phase B: additive category/tag/contributor management, collision-safe category
+  URLs and identity-based rename aliases; private/indexability controls; internal
+  tag normalization/merging and relevant related-content ranking. Existing labels
+  and revisions are preserved. Empty categories stay out of public discovery.
+  Missing biographies, founder status, authorship/translation/edition facts are
+  owner editorial gates; no invented facts or individual teacher pages.
+- Phase B reader: one chapter body per direct SSR URL, independent canonical and
+  metadata, progressive adjacent loading in both directions, measured distant
+  placeholders, crawlable TOC/previous/next links, preserved preferences/media/
+  copy deterrence and chapter-position progress. Dark background is the exact
+  existing mobile `#241c28` across mobile/tablet/desktop; normal/sepia unchanged.
+- Phase C: shared static/article/evergreen/book/chapter/category descriptors,
+  deterministic metadata, meaningful public dates, factual escaped JSON-LD and
+  publication-aware sitemap. Search/user/grounding crawler groups repeat private
+  restrictions; dedicated training groups are restricted where independent
+  controls exist. Explicit Google-Extended access preserves grounding because its
+  training/grounding control is coupled. Recheck Microsoft before 1 February 2027.
+- Phase D: exact public IndexNow key file plus transactional SQL coalescing outbox,
+  removal URLs, generation-safe acknowledgements, leases, 50-URL batches, 5-second
+  transport timeout, bounded retry/Retry-After and permanent/exhausted failures.
+  The existing minute scheduler calls an independent authenticated processor;
+  email switches/failures and privacy startup do not gate it. **Remote submission
+  remains off.** One deduplicated initial inventory is an approved-activation task,
+  not a repeated whole-site submission.
+- Phase E: Basic Consent Mode implementation, equal acceptance/rejection,
+  six-calendar-month preferences, expiry/version/cross-tab/loading-race handling,
+  footer/reader withdrawal controls and clean reload when necessary. Explicit
+  pageviews track actual visits/visible chapters, never prefetches; success hooks
+  require confirmed server success, current consent and approved context without
+  form/registration identifiers. **Production analytics remains off**, reviewed
+  path allowlists are empty by default, advertising consent stays denied, and
+  disabled production does not gather advance consent against unpublished text.
+- The additive discovery migration was applied **locally only**, after a native
+  COPY_ONLY/CHECKSUM SQL backup and RESTORE VERIFYONLY. Existing content, media,
+  registrations and privacy records were not seeded/reset. Prepared narrow runtime
+  grants are in `scripts/release/discovery-runtime-grants.sql`; neither these nor
+  production migrations have been executed.
+- Focused local lifecycle/browser checks passed: immutable published/draft
+  separation, unchanged public dates, category rename/reclaim and collision
+  guards, safe tag merging/recommendations, sitemap noindex/empty/unpublished
+  exclusions, removal outbox capture, one-body direct chapter SSR, forward/back
+  reader URL synchronization, exact dark colors and consent previews at 390/820/
+  1440 widths with zero analytics requests. Authenticated category creation,
+  inline tag creation and editorial API access/no-store boundaries passed.
+  Private evidence remains outside commits; the final verification record is
+  maintained with the implementation checkpoint.
+- Owner visual review is complete for category colors, rounded buttons, active
+  state and the category/tag architecture. The consent design, placement and
+  equal buttons are preserved. The exact approved Georgian title, body, policy
+  link and buttons (`არ ვეთანხმები` / `ვეთანხმები`) are implemented. Six-month
+  persistence, expiry, version renewal, withdrawal and cross-tab behavior remain.
+- Removed `გაშვებამდე ვერსია` from both legal modals and standalone legal pages,
+  removed the consent banner review label and reduced modal header whitespace
+  while retaining the close button. The shared Privacy Policy and Terms source
+  text, including existing website descriptions, remain byte-identical. Internal
+  diagnostics and `/discovery-review` remain available locally.
+- The unpublished [Georgian policy proposal](analytics-privacy-policy-draft.ka.md)
+  identifies exact additions to sections 3, 4, 6, 7 and 8 and quotes the two
+  paragraphs to replace in section 10. Changes concern analytics/consent only.
+  Owner policy approval, saved GA4 retention and provider/transfer facts remain
+  pending; the revised policy has not been published. No Terms rewrite or public
+  editorial policy was introduced.
+- Remaining verification resumed from the checkpoint: **11 isolated storage
+  checks passed** with an awaited SQL preflight. A previous concurrent run failed
+  at a category update with Prisma 7.10.1 / SQL Server adapter `ENOTBEGUN` after
+  earlier awaited queries in the same callback. This does not establish a cold
+  acquisition failure or skipped begin. The driver reports the error when the
+  transaction's acquired connection is absent. Timeout/rollback under contention
+  remains a hypothesis. No global timeout/pool change, transaction retry or
+  dependency change was made. Retain transaction/resource qualification as a
+  release concern; a passing isolated run does not prove the cause eliminated.
+- Actual blog-to-books client navigation now passes: canonical metadata and
+  route-owned JSON-LD match the destination without the previous collection graph.
+  The earlier timeout did not recur in a fresh session. Public canonical redirects,
+  readiness exemption and disabled-analytics behavior also passed. Google Rich
+  Results remains blocked by its external service/login error; no success is
+  claimed and no further retries were made. Prior Schema.org, reader `#241c28` /
+  `მუქი`, privacy and consent qualification results are retained.
+- Final presentation checks passed on the running host dev server: actual listing
+  category placement and populated navigation at **390/820/1440 px**, mobile wrap,
+  no horizontal overflow, category-link navigation and selected-category styling.
+  Temporary local noindex fixtures were removed and affected outbox rows restored;
+  existing category membership was not changed. The first category route needed
+  **31.0 s**, including **27.8 s** of dev compilation, exceeding the check's 30 s
+  deadline. Only the unfinished click check was repeated with a suitable dev
+  deadline and passed; this is not evidence of a production navigation defect.
+  Approved consent wording/equal controls, both modal close buttons and standalone
+  legal-label removal passed with **zero analytics requests**. Final TypeScript
+  and whitespace checks passed. All 757 baseline files remain present, all five
+  deployed startup-hotfix files and both shared legal source files are unchanged,
+  HEAD/branch are unchanged, and nothing is staged.
+- No production build, commit, push, deployment, Azure/GA4 setting change,
+  production migration, restart, tier upgrade, analytics collection or IndexNow
+  submission occurred. Existing media/cancellation/Workspace qualification is
+  reused; startup hotfix source and privacy gates remain preserved.
+
+**Release return conditions:** owner IP-qualification wording and factual-content review; current
+production baselines; existing pending media migration plus discovery migration/
+scoped-grant review; B1 combined startup/first-homepage/sitemap/reader/worker/media
+CPU-memory qualification, conservative upload/concurrency limits and offline
+handling of exceptional images; original-media/immutable-URL preservation and
+controlled resumable backfill; ledger/registration/queue/Calendar reconciliation;
+one separately authorized frozen-input qualified consolidated release. Keep the
+homepage-timeout exception, transaction-acquisition uncertainty and startup
+resource observations below. Do not use a tier upgrade or production load test.
+
+**Deferred items remain:** Search Console/Bing indexing/reporting and field CWV
+after data; search/AI citation monitoring after meaningful observations; GA4
+saved-state/privacy/internal-traffic/payload checks, safe Enhanced Measurement,
+history-view deduplication, acknowledgement/activation/key events; unified Georgian
+dashboard only after real data and free Bing integration feasibility without
+unapproved connector costs; owner editorial policy; future professional/tag pages
+only on genuine need; teacher/account integration when needed; campaign-only
+Meta Pixel/advertising features after approval/privacy review; Microsoft February
+2027 review; **30 December 2026 recovery and DMARC reviews**; startup latency/
+readiness and resource follow-up; media qualification/backfill; and final separately
+approved build/deployment workflow optimization. Earlier detailed deferred tables
+and unrelated pending work remain in force.
 
 The interrupted natural token observation is closed as **accepted incomplete**,
 not a renewal pass. The owner explicitly accepts the temporary unresolved risk
@@ -24,17 +2366,642 @@ Node 24 LTS. Review disclosures on or after **9 December** and verify Azure's
 actual main-container patch level; that follow-up is not an unresolved launch
 approval or an automatically scheduled background job.
 
-At that production checkpoint, meeting registration, corporate intake, automatic
+At the preceding 9 December production checkpoint, meeting registration, corporate intake, automatic
 Workspace delivery and the singleton worker were activated with the existing
 privacy readiness settings. The 7 December release-preparation read-only check
 confirmed the active configuration and resolved secret references; it changed no
 production settings. See the final 6 December activation checkpoint below and
-the [consolidated release plan](consolidated-release-20261207.md) for current status.
+the [consolidated release plan](consolidated-release-20261207.md) for historical context.
 Public indexing has a separate control. Historical collection/editor checklists and earlier NO-GO
 snapshots below are not current blanket public-reading gates. Recovery evidence
 remains protected through its **30 December 2026** review.
 
+## Production incident and development reconciliation — 13 December 2026
+
+All times in this checkpoint are **Asia/Tbilisi (UTC+04:00), 13 December 2026**.
+Protected operational evidence, encrypted configuration/SQL/ledger checkpoints,
+release manifests and monitoring histories remain outside Git under
+`%LOCALAPPDATA%/learnTM/prelaunch/startup-hotfix-20261213/`.
+
+### Incident evidence and failure mechanism
+
+Both public hostnames returned HTTP 500, independently confirmed by the owner in
+Chrome. App Service control-plane status Running did not imply application health.
+Next.js instrumentation awaited privacy maintenance; the independent erasure-ledger
+replay failed with Prisma **P2028, unable to start a transaction in the given time**.
+The rejected instrumentation promise remained failed for that process, blocking
+normal request handling. An owner-approved single restart reproduced the failure.
+
+The deployed stack was Next.js 16.4.6, Prisma/client and SQL Server adapter 7.10.1,
+mssql 12.8.3 and tedious 20.4.4. Replay previously used Prisma's **2000 ms acquisition
+maxWait**; the adapter/driver acquisition/connect allowance was 15000 ms. Adapter
+connection validation closes its test connection and does not prove the subsequent
+application pool/transaction is warm. Transaction acquisition encompasses obtaining
+the connection and beginning the transaction; it is separate from the retained
+5000 ms transaction execution timeout. The actual Prisma runtime reproduced a
+2250 ms acquisition failure and late rollback, while the scoped acquisition budget
+accepted that delay. This establishes the failed acquisition gate and unsafe cold
+startup budget, **not the precise source of production latency**.
+
+Remaining uncertainty: production evidence does not isolate cold socket/TLS,
+managed-identity/token acquisition, pool checkout, SQL BEGIN initialization, startup
+concurrency or CPU scheduling as the dominant delay. No production timing trace
+proved a specific component. SQL was online and responsive with no observed
+blocking/pressure sufficient to establish a SQL outage; Key Vault references were
+Resolved and existing settings/permissions were preserved. Do not blindly increase
+global timeouts or pool sizes, or claim the latency cause is solved by a restart.
+
+The owner's GitHub Connector authorization preceded discovery, but available
+repository/workflow/deployment/Azure evidence did not establish causation. The last
+production release/push was 9 December; no connector-caused deployment or credential
+change was demonstrated. Installation audit evidence was unavailable. Timing alone
+is not a root cause.
+
+| Time | Evidence / action |
+| --- | --- |
+| 05:03–05:12 | Platform instance replacement observed; last recorded healthy worker heartbeat approximately 05:12:06. This does not establish the exact outage onset. |
+| 05:10:29 / 05:20:49 | Azure HTTP5xx / dependency-health alerts fired; owner action-group execution is recorded at the same timestamps. |
+| 09:49:17 | Earlier single owner-authorized restart failed again with replay P2028. |
+| 14:47:48 | Approved recovery stop submitted once; Stopped and protected stopped-state checkpoints confirmed. |
+| 14:52:10 | OneDeploy `74b24f6b-cdcd-4ac2-9899-e891431af625` completed. Exactly one approved ZIP submission, restart disabled. |
+| 14:56:10 | Authoritative payload report: all 13821 files matched, zero mismatches after 120 retained Next files were corrected only from verified OneDeploy staging. Client timeout was not retried. |
+| Before start | Both approved warm-up settings merged in one update while Stopped; exactly two differences confirmed. |
+| 14:57:35 | One controlled start submitted. No additional restart call. |
+| 15:00:24 | Independent Blob operational log recorded maintenance_success, with zero newly retained-expired registration/corporate erasures. |
+| 15:01:34 | /api/ready returned 200 after earlier startup timeouts/503. |
+| 15:02:08 | Initial apex homepage acceptance timed out after 30000 ms; subsequent 15000 ms observations also timed out across both homepages. Further recovery actions stopped. |
+| 15:03:07 / 15:03:42 | Two natural singleton minute worker executions completed successfully, with matching healthy SQL heartbeats. No manual worker trigger or live test submission. |
+| 15:04–15:05 | Read-only follow-up: both homepages and both-host blog/books/robots/sitemap/readiness/operational-health checks returned 200 without additional corrective action. Homepages measured about 2.54 s / 1.49 s. |
+| 15:05–15:07 | Protected/configuration/resource reconciliation completed. Recovery confirmed by owner; initial homepage timeout retained as an acceptance exception, not an unconditional initial acceptance pass. |
+
+### Deployed correction, preservation and readiness
+
+Only the four startup/privacy/readiness source files and permanent startup regression
+test are in source commit `0d726aa6e660f7485dcb7fa501a797216e18ddb2`. Generated files,
+credentials, private reports, fixtures and pending media/cancellation/UI/SEO work
+are excluded. The committed source matches the deployed frozen input; the commit
+parent is exactly `16f3eb0f2b8ade1c71e125a54218bee1acebe7ed`.
+
+The fix awaits SELECT 1 before maintenance, allows at most two sequential preflight
+attempts only for classified transient failures (1000 ms delay; 90000 ms overall
+preflight deadline), shares maintenance/initialization promises and marks readiness
+only after complete successful initialization. Replay alone uses
+`{ maxWait: 15000, timeout: 5000 }`. Replay P2028 is never automatically retried;
+permissions/authentication/configuration failures remain fatal. No global timeout,
+pool size, dependency or privacy/erasure guarantee was weakened. The existing
+awaited instrumentation gate remains fail-closed; failed initialization cannot
+serve protected or public handlers. Public availability was not decoupled from it.
+
+The independent /api/ready checks initialization, SQL, private media and the
+independent ledger; it excludes the worker heartbeat. Initialization does not call
+readiness or wait for the worker, so no circular dependency was introduced.
+/api/health still checks operational worker health; its App Service health-check
+path is unchanged. The only production setting differences are:
+
+```text
+WEBSITE_WARMUP_PATH=/api/ready
+WEBSITE_WARMUP_STATUSES=200
+```
+
+Exactly one stop/deploy/settings-update/start sequence was used; both settings were
+applied while Stopped after the compatible payload was verified, avoiding a
+settings-triggered launch of the old artifact or an extra restart. All four Key
+Vault references resolved. Ledger identity/generation/content, protected records,
+queues, deletion tasks/receipts, SQL permissions and 16-entry migration history
+were unchanged; only the natural worker heartbeat advanced. No data, ledger,
+media or database restore occurred. Retain prior compatible ZIP and encrypted
+settings; rollback never restores an old SQL snapshot over ledger truth and is
+not automatically authorized after a failed acceptance check.
+
+Reuse completed 25/25 focused Linux checks, TypeScript/lint, actual Prisma delayed
+acquisition/late cleanup tests, isolated real-SQL idempotency/privacy tests and
+compiled cold-start/failure/readiness evidence. No tests or builds were repeated
+for this reconciliation. The source-only hotfix branch push did not match the
+existing build workflow's branch filters; the development branch was not pushed.
+The development checkout integrated by fast-forward with no stash/conflict and
+zero staged unrelated files. Its 752 unrelated recorded files and original pending
+status were verified intact before this deliberate plan edit. This document,
+including its earlier pending changes, remains uncommitted.
+
+### Resource observations and media-release return gate
+
+The existing Azure **B1** tier is a fixed constraint. Plan CPU climbed from 42–52%
+to 90–100% during startup/acceptance, peaking at 100%, then fell to 63% and **52%**
+in the latest 15:05/15:06 minute samples. Plan memory reached **80–81%** and remained
+81%; app working-set minute averages peaked around **382 MiB**. Sampled SQL CPU
+peaked at 1.33%, with data I/O 0%. Collected post-start platform logs showed startup
+probe success and no P2028, instrumentation failure or out-of-memory event. These
+observations do not prove spare B1 capacity or assign the latency cause. The
+readiness-to-first-homepage gap remains a reliability follow-up.
+
+**Before any media optimization production release:** qualify the exact combined
+candidate's cold and warm startup, first homepage/readiness latency and scheduled
+privacy/worker behavior on the existing tier. Exercise approved worst-case upload,
+decoded-pixel/output budgets, simultaneous reads and explicitly bounded image
+processing/backfill concurrency; measure whole-plan and web/worker CPU, memory,
+OOM/restarts, SQL acquisition and privacy-gate behavior over representative steady
+load and startup. Require documented headroom for normal traffic plus maintenance
+and image processing, bounded failures/cleanup, preserved originals/legacy URLs and
+TIFF-compatible rollback. Reuse prior functional tests; add only the resource/
+integration checks required by this incident and combined release. Reduce limits,
+concurrency or processing batches and manually preprocess exceptional files if B1
+cannot support the approved limits. **Do not upgrade resources or introduce a new
+service/dependency to fit image processing.** Additive production media migration,
+least-privilege review, controlled backfill and deployment still require separate
+approval. No media work was included in this hotfix.
+
+### Availability monitoring: detection and owner receipt confirmed
+
+Read-only inspection found seven enabled metric alerts, including HTTP5xx
+(total > 0 over 5 min) and dependency HealthCheckStatus (minimum < 100 over 5 min),
+both evaluated every minute and routed to enabled learntm-ops-owner. Health check
+remains /api/health and Always On is enabled. Resource/Service Health and SQL backup
+policy activity alerts also remain enabled. No alert-processing suppression rules
+or Azure availability web tests were found in the inspected subscription.
+
+Alert history **proves detection and action-group dispatch**: HTTP5xx fired at
+05:10:29 (and later episodes); dependency health fired at 05:20:49 and resolved at
+15:07:56. ActionsTriggered explicitly records learntm-ops-owner execution. The
+alerts were not suppressed. It would be incorrect to attribute the missed owner
+attention to absent/disabled detection. The enabled group has **one email receiver
+only**, with no secondary push/SMS/voice/webhook. Its recipient matches the Azure
+sign-in account, but differs from repository Git owner email; neither comparison
+proves the owner's intended monitored inbox. Addresses are withheld here.
+
+The Azure history alone did not prove inbox delivery. The owner has since
+**confirmed receipt of the incident alert email**, closing that uncertainty. No
+additional alert test or configuration correction is required. Stateful alerts
+do not keep issuing a new alert for the same continuing failure; retain their
+existing behavior rather than generating noise.
+
+The owner-confirmed delivery closes the proposed recipient/test follow-up; do not
+repeat it. If a later incident establishes a need for an independent owner
+channel, that remains a separately approved change. A later lightweight external
+GET monitor of the real homepage plus
+readiness (200 required; explicit timeout and consecutive-failure notification)
+would cover the observed public first-request gap; assess existing/free options
+before any new paid Azure monitoring resource. It complements existing detection,
+not a prerequisite to prove that today's alerts fired. No notification test,
+monitoring/configuration change, automatic restart or escalation message was sent.
+See [Azure notification troubleshooting](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-troubleshoot),
+[stateful metric alert behavior](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-troubleshoot-metric)
+and [external availability checks](https://learn.microsoft.com/en-us/azure/azure-monitor/app/availability).
+
+### Outstanding work and return conditions
+
+- The owner-approved local SEO/AEO/GEO implementation is recorded above. Keep
+  production and undeployed local behavior distinct; preserve its review and
+  activation gates and reuse the existing assessment/search evidence.
+- At the next separately approved startup/reliability step, isolate connection,
+  identity/pool/BEGIN and CPU timings without sensitive logging; retain bounded
+  classified preflight retry, no replay P2028 retry, transaction cleanup and all
+  fail-closed privacy invariants. Investigate first-homepage readiness coverage.
+- Monitoring notification delivery is now owner-confirmed; no repeat alert test
+  or configuration change is required.
+- Before media release, satisfy the B1 combined-resource gate above, existing
+  additive migration/runtime-grant review and controlled-backfill/rollback gates.
+- Preserve **all** pending CTA/address/templates/teacher/admin deletion/book/image/
+  cancellation/upload-origin changes and tests listed in the retained checkpoint.
+  None was committed, pushed or deployed with the emergency fix.
+- The full deferred-task table below remains binding: GA4 basic consent mode,
+  acceptance/rejection/withdrawal before any analytics requests, policy and data
+  exclusions, owner traffic testing, nonduplicated page views and consented
+  confirmed-success events/key events; saved-state verification, intentionally
+  unaccepted Google acknowledgement, IndexNow/public-key/publishing-event scope,
+  Search Console/Bing/indexing/canonical/field-CWV/AI visibility follow-ups,
+  dashboard only after real data, and campaign-only advertising/Pixel decisions.
+  Retain future-account/search/User-ID/sharing return conditions, named-recipient
+  live-send approval, Node security follow-up, final-stage build/deployment
+  optimization and **30 December 2026** protected evidence review. No automatic
+  reminder or new external permission is created. Supersede only explicitly
+  completed incident/Git steps; all other feature/editorial/privacy/security/
+  operations/content/reading/recovery tasks remain pending as previously agreed.
+
+## Retained development checkpoint and pending work — 12 December 2026
+
+**Current next step (13 December): SEO/AEO/GEO implementation planning from the
+previously assessed scope**, including shared automatic behavior for published and
+future content types and the owner's Search Console/Bing reports. The 12 December
+documentation task itself did not perform that assessment. External account setup is distinct from website tracking
+implementation, verified indexing and deployed application changes.
+
+Production status is superseded by the 13 December emergency checkpoint above.
+The work below is **local, uncommitted and not deployed** unless explicitly
+identified as owner-reported external account setup. Preserve all tracked edits,
+untracked files, local content/media, private evidence and prior agreed tasks.
+This checkpoint supersedes the next-step order and current-state labels in older
+dated sections; retain those sections as historical evidence, not fresh results.
+
+### Core priorities and long-term direction
+
+SEO (search engine optimization), AEO (answer engine optimization) and GEO
+(generative engine optimization) are core project priorities, not optional
+post-launch extras. The long-term goal is to make learnTM.ge **Georgia's most
+authoritative, trustworthy and comprehensive Georgian-language educational
+resource on consciousness, meditation and Transcendental Meditation, Veda and
+Vedic knowledge, Ayurveda, human potential and development, self-development,
+physical and mental well-being, holistic well-being, modern science and ancient
+knowledge, and related research, books and educational materials**. Do not
+restrict the long-term architecture or content strategy to Transcendental
+Meditation alone.
+
+Prioritize automatic technical SEO through shared publishing/rendering components
+for existing and future articles, evergreen/topic pages, books, chapters/reading
+pages, Ayurveda content and future educational categories. Provide sensible
+automatic metadata defaults while preserving manual SEO overrides. Assessment
+must cover technical discoverability, rendering, crawler access, authorship,
+content credibility and performance, and establish automatic
+canonical URLs, title/description and social metadata, publication-aware sitemaps,
+robots/indexability rules, stable URLs/redirects, appropriate structured data,
+internal linking, accessible/indexable full text, responsive media and crawlable
+navigation. Private/admin/preview/draft content must remain excluded. Preserve
+published URLs, media IDs, revision history, reading functionality and security.
+
+Editorial authority requires clear Georgian explanations, named authors/reviewers,
+reliable citations, source provenance, publication/review dates and consistent
+organization/topic identities. Distinguish research findings, traditional teaching
+and opinion; communicate evidence limits and avoid unsupported health claims.
+Build useful topic coverage and cross-links before speculative growth tactics.
+AEO/GEO should support legitimate AI search discovery and citation through answer
+clarity, attributable facts and machine-readable context. Avoid manipulative
+ranking techniques and guarantees of first-place recommendations, indexing or
+inclusion in generated answers.
+
+### Completed locally and still pending release
+
+- Retain every 9 December local refinement recorded below: responsive light-CTA
+  spacing; exact shared-address display; four confirmation/reminder templates
+  without teacher rows and with approved in-person phone links; teacher
+  administration/assignments; upcoming/past/cancelled admin grouping; and guarded,
+  confirmed deletion of eligible unused meetings. Existing protected history,
+  Calendar/Meet associations and unsafe deletion cases remain protected.
+- Image pipeline inspection and upload-origin investigation are complete. The
+  multipart upload helper now reuses strict `submissionOriginAllowed(request)`:
+  both approved HTTPS origins are accepted, missing/foreign origins are rejected,
+  and localhost behavior, authentication, CSRF/origin protection, multipart and
+  streamed bounds, and file validation remain intact. The narrowly scoped origin
+  check did not widen the security allowlist. The upload regression-test
+  TypeScript correction is retained without weakened assertions.
+- Homepage featured-book investigation is complete: publishing a book does not
+  replace manual featured selection. Preserve the admin-selected featured book
+  and existing eligibility/publication rules; no production content/configuration
+  change is implied by this local checkpoint.
+- Shared book refinements are complete: homepage cover/title spacing increased
+  approximately 15%, mobile browse button centered and zero chapter counts hidden;
+  library featured composition centered on desktop with approximately 20% larger
+  desktop covers, unchanged mobile covers, clamped descriptions and no single-book
+  carousel controls/reserved space; catalog zero page counts/separators hidden.
+  Book detail keeps its approved heavier title, smaller mobile cover/title,
+  preserved desktop sizes and spacing, and expandable paragraph-preserving full
+  descriptions with Georgian controls, fit detection and indexable text. The
+  homepage book-section heading was restored to its original weight matching
+  latest articles. Existing typography/colors, manual selection, chapters, SEO
+  metadata, content and reading behavior are preserved.
+- The upload-first hybrid image architecture is implemented locally using
+  existing Sharp, Next.js and private Azure Blob Storage. Raw uploads target
+  64 MiB subject to safe qualification; single-page TIFF is supported alongside
+  existing formats. Originals remain byte-for-byte unchanged. Isolated workers,
+  bounded streaming, decoded-pixel/memory/output budgets, admission/concurrency
+  controls, deadlines and cleanup protect the web process. Prepared WebP widths
+  are 320/640/960/1280/1920, without upscaling, with justified larger landscape
+  hero candidates. Covers/graphs/text/transparency/uncertain content use the
+  detail policy; eligible camera photographs use high-quality WebP. Animated
+  GIF/WebP originals are retained without complex animated rendition generation;
+  no AVIF, fallback-variant duplication, new dependency or new service was added.
+- Responsive delivery now covers book/homepage/catalog images, article covers and
+  cards, related articles, preserved layouts and structured/HTML/Markdown inline
+  article/book images. Ready manifests supply initial HTML `srcset`/`sizes`;
+  public requests stream existing immutable blobs with ETag/304 handling rather
+  than generate renditions. Static artwork retains existing Next optimization.
+  Original download is authenticated; legacy URL bytes/references are preserved.
+  Existing media can be processed additively through authenticated admin actions
+  or the guarded, dry-run-by-default resumable operator script.
+- Image schema/storage changes remain additive: nullable `Media.imageManifest`
+  and `Media.imageState`, migration `20261212000000_media_renditions` applied
+  **locally only**, and immutable rendition blobs in the existing container.
+  Existing release-input/assembly/allowlist code includes the isolated worker;
+  this is release preparation, not a built or deployed artifact. See
+  [image implementation, limits and production qualification](media-image-pipeline.md).
+  Linux/App Service qualification, production migration and controlled backfill
+  remain pending. Preserve TIFF-compatible delivery during rollback planning.
+- Meeting cancellation inspection and implementation are complete locally. One
+  shared Georgian cancellation template uses the approved wording, existing
+  branding/sender, shared existing signature, Tbilisi date/time and clickable
+  website/phone links. The first transition to cancelled atomically queues one
+  notice per eligible registration; repeated saves neither duplicate notices nor
+  cancel them. Pending confirmations/reminders stop. Cancellation delivery does
+  not require Calendar readiness or a future start instant. Privacy/retention
+  checks, locking, durable uniqueness, bounded retries, uncertain-send quarantine,
+  operator reconciliation and registration/delivery history remain in use. Admin
+  instructions accurately describe automatic queueing and possible delays. No
+  migration or additional infrastructure is required for cancellation emails.
+
+Completed verification is reusable; **none was rerun for this plan update**.
+Image evidence includes 16 worker/upload checks plus the structured-reference
+lookup check, 29.56 MB RGB16 TIFF and near-64-MiB fixtures, exact original/native
+normalized pixel checks, resource guards, HTTP/cache/recovery/legacy compatibility,
+mobile/tablet/desktop and DPR 3 browser delivery, TypeScript and targeted lint.
+Meeting cancellation has 27 targeted checks covering transactional rollback,
+eligibility, repeated saves, past-start/Calendar-independent scheduled delivery,
+safe retries/uncertain outcomes and existing meeting/email/Calendar regressions;
+mobile/desktop previews, TypeScript and targeted lint passed. All new email
+delivery verification used mocks, with browser POST requests blocked; no live
+cancellation emails or database writes were used. Temporary review routes were
+removed. Private previews/evidence remain under `apps/web/private/` (ignored).
+
+Pending worktree inventory includes all prior CTA/location/email/meeting-admin
+changes and tests; shared book components/CSS and description control; upload
+origin helper/regression test; image worker, upload/processing/storage/delivery
+routes and services, responsive renderers/admin controls, operator script,
+additive image schema/migration, packaging inputs/assembly/verification; and
+cancellation templates/queue/service/editor changes and tests. Preserve every
+tracked edit and untracked file, including `docs/media-image-pipeline.md` and this
+existing plan. Do not reset, clean, reseed, replace media or discard earlier work.
+
+### External service setup — owner-reported, 12 December 2026
+
+This records the owner's setup report; this documentation task did not access or
+change Google/Bing accounts, inspect live reports or install tracking code.
+Account setup/submission is not proof of indexing, data collection or consent.
+
+| Service/item | Current record |
+| --- | --- |
+| Google Search Console | Existing personal Google account; **learntm.ge Domain property**. Ownership successfully verified via DNS TXT at **namespace.ge**. Preserve the verification DNS record. |
+| Google sitemap submission | `https://www.learntm.ge/sitemap.xml` submitted; status **Success**. |
+| Google homepage inspection/indexing | Homepage live URL test passed; indexing request successfully submitted. Page indexing report is **still processing**. Recheck indexing and sitemap coverage within the next several days after 12 December. A submitted request is not confirmation of indexing. |
+| GA4 account/property/stream | Account **learnTM**; property **learnTM.ge**; web stream **learnTM.ge**, URL `https://www.learntm.ge`. Account and stream creation successful. |
+| GA4 identifiers | Stream ID **16536678966**; Measurement ID **G-6CXE9788B9**. These identify the future integration; no tag installation is authorized by recording them. |
+| GA4 reporting/business configuration | Country **Georgia**; time zone **Tbilisi (GMT+04:00)**; currency **GEL**; industry **Jobs & Education**; size **Small (1–10 employees)**; objectives **Generate leads** and **Understand web and/or app traffic**. |
+| Search Console–GA4 association | Successfully linked; link creation confirmed. Search Console **learntm.ge (Domain)** linked to web stream **learnTM.ge**. Preserve the completed association. |
+| Analytics installation | **Not installed on the website.** Consent signals are inactive because website integration is not implemented. Account configuration does not establish live visitor collection. |
+| Bing Webmaster Tools | Site successfully imported from Search Console; property **learntm.ge**. |
+| Bing sitemap | `https://www.learntm.ge/sitemap.xml`; status **Processing**. Known sitemaps **1**; errors **0**; warnings **0**; discovered URLs **0** at inspection. Recheck processing/coverage after data is available. |
+| Bing homepage inspection/indexing | Live URL test passed; homepage indexing requested. Bing reported **no SEO/GEO issues in that homepage live inspection**. This does not substitute for the planned comprehensive site assessment or establish indexing. |
+| Bing AI visibility | **AI Performance (Beta)** available; initial AI citations and cited-page metrics **zero**. Revisit search performance and AI visibility after sufficient data is available. |
+| IndexNow | Verification key generated; public verification file and website notification integration **not yet implemented**. Requirements below are pending technical SEO implementation/deployment. |
+
+**Agreed GA4 privacy/data configuration:** all four optional account-level
+data-sharing settings disabled; Google signals disabled; user-provided data
+collection disabled; User-ID not used; granular location and device data collection
+disabled; ads personalization disabled across all regions. Event data retention
+**14 months**; user data retention **14 months**; reset on new user activity
+disabled; optional email communications disabled. Verify the agreed saved settings
+during final integration wherever their saved state has not been independently
+confirmed; this document records the owner's decisions, not a new account readback.
+
+**Enhanced measurement:** page views, scrolls, outbound clicks, video engagement
+and file downloads **enabled**; site search and form interactions **disabled**.
+The Internal Traffic filter remains in **Testing** mode. Google **User Data
+Collection Acknowledgement intentionally has not been accepted**. Do not change
+these choices incidentally while installing Analytics or clearing setup prompts.
+
+**IndexNow verification key:** `fe7950faacb748029a366906f43b221b`.
+Use the root-level UTF-8 verification file approach at
+`https://www.learntm.ge/fe7950faacb748029a366906f43b221b.txt`, containing that exact
+key. This is a required public verification key/file, not a runtime credential;
+the file has **not** been created or deployed by this documentation task.
+
+During approved technical SEO implementation, integrate IndexNow with successful
+public content publication, updates, unpublishing and deletion. Notify only after
+the publishing transaction succeeds, preserve canonical URLs, and never submit
+drafts or unpublished revisions. Exclude previews, admin/private URLs and personal
+data. External notification failures must **not disrupt publishing**: reuse
+existing publishing boundaries with bounded, deduplicated submissions, safe retry
+and operator error visibility; consider a resumable initial inventory only if
+approved. Preserve sitemap discovery; IndexNow does not guarantee indexing. Verify
+the public key file and notification delivery **after deployment** at the agreed
+release stage. No new infrastructure, paid service or dependency is presumed
+necessary. No website IndexNow integration has been implemented yet.
+
+### Deferred work and concrete return conditions
+
+| Deferred task | Return condition / next authorized action |
+| --- | --- |
+| Analytics consent and Consent Mode | **Before enabling production Analytics:** implement acceptance, rejection and subsequent withdrawal. Implement Google Consent Mode, preferably **basic consent mode**, with no Analytics loading or Analytics requests before affirmative analytics consent. Keep advertising-related consent signals denied. These tasks are distinct from existing meeting-service privacy safeguards. |
+| Analytics privacy policy | **Before enabling production Analytics:** explain actual Analytics/cookie use, processing, retention and user choices in the policy, including applicable processor/transfer information. Account setup alone does not complete disclosures or establish the required rights. |
+| Analytics data minimization and exclusions | **Before enabling production Analytics:** prevent personally identifiable and sensitive personal data in URLs, event parameters and form contents; exclude admin routes, previews and local development traffic. Preserve the agreed disabled form-interaction/site-search/User-ID/user-provided-data settings. |
+| Internal traffic identification/filtering | **Before enabling production Analytics:** establish reliable owner/team traffic identification and test the filter before activating exclusions. Preserve **Testing** mode until the rules are verified; avoid excluding real visitors or all traffic. |
+| Next.js page-view tracking | **Before enabling production Analytics:** choose and verify one consistent navigation/page-view strategy so initial loads and client navigation do not generate duplicate page views. Account for the enabled enhanced page-view setting. |
+| Successful submission events and GA4 key events | **Before enabling production Analytics:** implement events for confirmed successful introductory-meeting registrations and corporate inquiries only, without personal data and only with analytics consent. Do not count attempts, failures or duplicate retries as new successful submissions. Mark the appropriate agreed success events as GA4 key events. |
+| Google User Data Collection Acknowledgement | Return only after necessary privacy disclosures and rights are actually established and the owner can truthfully accept. It is **intentionally not accepted**; do not accept merely to clear setup prompts. |
+| Final Analytics saved-state and production verification | At final integration, verify any agreed saved privacy/measurement settings not yet independently confirmed. Before enabling collection, complete the preceding consent/privacy/tracking gates; **after deployment**, verify consent behavior, withdrawal, event delivery and actual data collection at the approved release stage. Preserve the completed Search Console link. |
+| Google/Bing sitemap and indexing follow-up | Recheck within the **next several days after 12 December 2026**, when initial processing permits: Google/Bing homepage indexing, Google's successful sitemap coverage, Bing's processing sitemap/URL discovery, indexing exclusions and chosen canonical URLs. Review concrete errors rather than repeatedly requesting indexing. No automatic reminder or indexing guarantee is created here. |
+| Core Web Vitals and ongoing SEO/AEO/GEO monitoring | Return when sufficient field/reporting data is available. Review field Core Web Vitals, search performance, discoverability and AI citations/cited pages, and establish ongoing monitoring. Bing's initial zero AI metrics are a baseline, not a completed visibility assessment. |
+| IndexNow implementation/acceptance | Return during approved technical SEO implementation after canonical/indexability and publishing-event scope are assessed. Use the exact generated key/root UTF-8 file above; notify on successful public publication/update/unpublish/deletion, never drafts/unpublished revisions. Publishing must survive notification failures. Verify the public key file and notification delivery after deployment. |
+| Unified Georgian-language analytics dashboard | **After Analytics is operational and real data is available:** assess/create a unified dashboard using **Google Data Studio (formerly Looker Studio)**, preferably free existing connectors, combining GA4 and Search Console. Assess reliable Bing search/AI Performance integration without paid services or unnecessary infrastructure. Do not build a custom admin analytics system unless the external dashboard proves insufficient and the owner approves. |
+| Meta advertising and Pixel | **When actual future campaigns are planned:** configure Meta Ads Manager for Facebook/Instagram. Evaluate Meta Pixel only if necessary and permissible, considering health-related sensitive-data restrictions, consent and privacy. Do not enable advertising tracking prematurely. |
+| Google Ads, personalization and ad conversions | **When justified by an actual campaign:** reconsider Google Ads integrations/ads personalization only where permitted by applicable policies and supported by the required consent/disclosures. Do not enable signals, personalization or broader collection incidentally during GA4 setup. |
+| Site search measurement | Return only if an actual website search feature is introduced and the tracked data is privacy-safe; keep it disabled until then. |
+| User-ID | Return only if a public user-account system is introduced and a justified need is established; do not introduce it for the existing admin account or anonymous readers. |
+| Optional Google sharing/support features | Return only if a genuine operational/support need arises and the specific feature/privacy implications are approved; preserve the current disabled optional sharing/email choices. |
+| Production image processing and legacy-media backfill | Return after actual App Service qualification within the **existing pricing tier**, pending additive media migration/release review and explicit production approval. Reduce upload, pixel or processing limits (and unsafe output/rendition budgets) if necessary; **do not upgrade Azure solely for image processing**. The owner accepts manual preprocessing of exceptionally large images. Preserve controlled existing-media backfill and original files. |
+| Live meeting/corporate acceptance, including new cancellation emails | Return only after the relevant reviewed code is deployed and the owner explicitly authorizes named recipients, test records and real sends. Reuse mock/local evidence; retain the earlier deferred both-origin persistence/receipt/content/link checks. |
+| Future teacher Google-account connections | Return only when separately requested; the existing sole sender/organizer and scopes remain unchanged. |
+| Accepted Node security-release follow-up | Retain the prior owner-approved maintenance item: review the announced disclosures and actual Azure main-container patch level at the next authorized maintenance step; no upgrade or renewed audit is performed here. |
+| Recovery/evidence review | Retain the **30 December 2026** review and protected release/rollback/encrypted recovery evidence. No deletion or new automated schedule is authorized by this checkpoint. |
+
+These are explicit workflow return triggers; they do not assert a legal review,
+external-service approval, automatic reminder or new implementation permission.
+Retain all other previously agreed feature, editorial, privacy, security,
+operations, content/reading and release/recovery tasks in this plan. Supersede
+only steps whose completion is explicitly recorded, not unrelated remaining work.
+
+### Resume order and fixed resource budget
+
+1. **Next: previously assessed technical SEO, AEO and GEO implementation planning,**
+   followed by owner approval of the necessary implementation changes. Use current
+   code/content-type behavior and available owner-provided search reports to
+   identify concrete gaps, prioritize automatic shared behavior with manual SEO
+   overrides, and propose the smallest necessary work. Do not repeat completed
+   infrastructure/image/meeting audits or mistake Bing's homepage inspection for
+   this site-wide assessment.
+2. On separate approval, address the agreed technical/content-discovery work and
+   return-condition tasks above. Review all pending local previews and agree the
+   next consolidated release scope. Reuse completed evidence instead of rerunning
+   unrelated tests. Qualify image processing on the **existing Azure pricing tier**.
+3. Review the additive image migration and exact required runtime access before
+   production use. Keep existing least-privilege rules; do not silently broaden
+   grants. Cancellation emails themselves add no migration. Preserve original
+   files, published references and a TIFF-compatible release/rollback path.
+4. **Build/deployment optimization remains the final technical stage**, after
+   the other agreed functional, SEO/AEO/GEO and privacy/analytics work is settled.
+   Scope it separately within the existing qualified build/release architecture:
+   preserve isolated frozen inputs, credential/private-file exclusions, native
+   Sharp/Prisma closure, worker packaging, manifest verification and rollback.
+   No speculative tier upgrade, new infrastructure or dependency update is
+   authorized. If image processing exceeds safe resources, **reduce resource
+   limits, not the Azure pricing constraint**.
+5. Only with explicit release authorization, perform necessary final qualification,
+   build/commit/push and production migration/deployment through the established
+   approval sequence. Deploy the exact qualified artifact, preserve recovery and
+   pause/restore procedures, then perform only approved release acceptance/live
+   checks. This documentation request authorizes none of those operations.
+
+### Development stopped — 12 December 2026
+
+During this documentation task, Ctrl+C was sent to the identified host Next.js
+development session. The server completed its filesystem-cache shutdown and
+port **31997 has no listener**. Localhost/LAN previews are offline. SQL Server,
+Azurite, their data/media and production infrastructure were not stopped or
+changed. All uncommitted changes remain on disk. No additional audit, test,
+implementation, production build, commit, push, deployment or infrastructure
+change was performed. To resume when requested, use
+`powershell -ExecutionPolicy Bypass -File .\start-dev.ps1` for host Next.js with
+HMR; preserve database/media and do not run routine seeds.
+
+## Historical development checkpoint — 9 December 2026
+
+The dated status and next-step list in this section are superseded by the
+12 December checkpoint above; retain its production evidence and unfinished tasks.
+
+**Next step: Google Search Console and technical SEO.** This is planning only;
+no Search Console, SEO, verification or external configuration work was performed
+during this documentation/shutdown task. Resume other work only on owner instruction.
+
+### Completed production release today
+
+- The exact qualified `web-release.zip` (**190110092 bytes**, SHA-256
+  `5e198c404ce2f9bca4c40067a81ea00badfda369dca396b66dcd18c7e60f6a9a`)
+  was deployed without rebuilding. OneDeploy:
+  `3706bc14-80d9-4697-8719-da1c323b0636`. All **13,815 files** matched the
+  qualified manifest after the established staged checksum correction of 89
+  retained Next files. The consolidated changes were committed and pushed on
+  `reconcile/azure-sql-blob` as `16f3eb0f2b8ade1c71e125a54218bee1acebe7ed`.
+- Both public submission APIs use the shared strict allowlist for exactly
+  `https://www.learntm.ge` and `https://learntm.ge`; unapproved origins remain
+  rejected. Production boundary probes used no form payloads and created no
+  submissions or queued emails. Successful persistence/queue tests were local;
+  final live end-to-end submission checks remain explicitly deferred.
+- Prisma applied only `20261209000000_meeting_teachers` (16 successful migration
+  history entries afterwards), creating both teacher tables, active
+  **ავთანდილ კახიანი**, and his assignment to the one existing upcoming published
+  meeting. Scoped runtime grants passed: teachers SELECT/INSERT/UPDATE;
+  assignments SELECT/INSERT/DELETE; DDL and migration-history access remain denied.
+- Teacher administration, multiple meeting assignments, publication safeguards,
+  public singular/plural teacher labels and assigned teacher rows in all four
+  production meeting emails are live. The owner confirmed that the teacher
+  directory and sole-active-teacher default are visible in the production admin.
+  Existing Gmail sender/signatures, Calendar, Meet, scheduling and security remain
+  unchanged; no additional teacher Google accounts were connected.
+- The earlier approved responsive CTA refinements, scientific-section padding,
+  About introduction, final Step 04 description, and free-attendance notice in
+  modal/standalone meeting views are live. Later local refinements below are
+  **not** included in this deployed artifact.
+- Existing-table fingerprints passed for registrations, queue, meetings and
+  Calendar/Meet values. Exact original settings were restored. The established
+  controlled restart refreshed the paused environment; a fresh healthy worker
+  heartbeat and successful natural scheduled run passed final acceptance. The
+  pending reminder was due **16 December, 18:30 Asia/Tbilisi**. This is recorded
+  evidence, not a new observation or a newly scheduled task.
+
+Protected release evidence remains outside Git at
+`%LOCALAPPDATA%/learnTM/prelaunch/consolidated-teachers-release-20261209/`.
+Current production completion is recorded in
+`activation/production-release-complete.json`, `final-acceptance.json`,
+`database-execution.json`, manifest verification and owner-admin confirmation.
+Retain the qualified artifact, prior rollback ZIP, encrypted checkpoints and
+independent privacy ledger. Do not rebuild or repeat the completed qualification.
+
+### Completed locally after deployment — uncommitted and not deployed
+
+- Light introductory-meeting CTA with gold logo: mobile/tablet heading-to-description
+  gap increased another 10%, **18.4px → 20.24px**. Logo spacing, description/button
+  gap, section padding, typography and desktop remain unchanged; the gradient
+  article CTA is unchanged by these later local refinements.
+- All four local meeting email templates omit the assigned-teacher row while
+  preserving sender, signatures, design and remaining wording. Both in-person
+  variants place **საკონტაქტო ნომერი: +995 511 30 89 39** immediately below the
+  address, linked to `tel:+995511308939` in HTML. Online emails contain no contact
+  phone. The renderer permits only this exact approved telephone target; other
+  link safeguards remain in place. Teacher names remain on public meeting cards,
+  and teacher management/assignments are preserved.
+- The existing shared full address remains
+  **თბილისი, ვერა, სოფიკო ჭიაურელის ქ. 16, მეორე სადარბაზო**. The exact legacy default
+  without the entrance is expanded for public-card/email display using that
+  source. About already uses its complete components. Custom saved addresses,
+  the existing Maps link, stored data and Calendar links/associations are preserved.
+- Meeting administration now groups records as **მომავალი შეხვედრები** (open by
+  default), **გასული შეხვედრები**, and **გაუქმებული შეხვედრები**. Completion is
+  classified from the stored end instant using existing timezone handling;
+  ongoing meetings stay upcoming, and drafts stay upcoming with their status.
+  Upcoming meetings sort chronologically; past meetings sort newest first.
+- Manual deletion retains an explicit confirmation dialog and existing admin
+  authorization. Eligibility now includes unused drafts, completed meetings and
+  cancelled meetings whose start time has passed. Registrations, any delivery
+  history/jobs, Calendar/Meet associations or bookkeeping, and possible future
+  Calendar cleanup block deletion. Checks run again under existing directory and
+  meeting locks in a transaction. Only a safe meeting and its teacher-assignment
+  links are removed; teacher records and protected records are not cascade-deleted.
+  Future cancelled meetings awaiting Calendar work remain blocked. No automatic
+  deletion, retention change, statistics, schema change or infrastructure change
+  was added.
+
+Completed focused verification is reusable: five email/address checks; CTA and
+address/browser previews at **390/768/1440px**; all four rendered HTML/plain-text
+email variants and approved phone links; four admin grouping/timing/confirmation/
+authorization checks; isolated SQL cases for eligible past/cancelled/draft deletion,
+protected Calendar/Meet states and all delivery states, rollback and concurrent
+registration protection; actual local admin confirmation/deletion and responsive
+checks at **390/1440px**. Temporary local fixtures/test databases were cleaned up;
+no live emails were sent. Public-card address previews used browser-only fixtures
+because the local public meeting list was empty. Evidence:
+`%LOCALAPPDATA%/learnTM/local-refinements-20261209/` and
+`%LOCALAPPDATA%/learnTM/meeting-admin-refinements-20261209/`.
+No tests or audits were repeated to update this plan or stop the server.
+
+Pending source includes the CTA CSS, shared location helper, meeting templates,
+email renderer/delivery mapping, public meeting address mapping, admin page/actions,
+new deletion control and grouping/eligibility helper, and focused tests. Preserve
+**all tracked edits and untracked files**. No further commit, push or deployment
+has occurred since the production release recorded above.
+
+### Remaining work — resume in this order
+
+1. **Google Search Console and technical SEO — next.** Start with the existing
+   Search Console ownership/property state and agreed technical scope: sitemap,
+   robots/indexability, www/apex canonicals and redirects, metadata/structured data
+   and crawl/indexation findings. Keep any resulting changes separate and scoped;
+   this plan does not authorize external settings changes or an unrelated audit.
+2. Review the pending local previews and confirm the scope of the next consolidated
+   release, including any separately approved SEO changes. Preserve all existing
+   local refinements and reuse their completed targeted verification.
+3. Only under new release-preparation authorization, qualify the pending changes
+   through the established workflow. Confirm the existing runtime's meeting DELETE
+   permission is sufficient before production use; do not silently broaden grants.
+   No new schema migration is currently proposed for these local refinements.
+   Build, commit and push only as explicitly authorized for that release.
+4. After explicit production release approval, deploy the exact newly qualified
+   artifact with the existing recovery, pause/restore and manifest procedure, then
+   perform only required acceptance. The current production artifact does not
+   contain the pending local refinements and must not be presented as doing so.
+5. Perform the separately approved final live end-to-end checks for introductory
+   registrations and corporate inquiries, covering both approved origins,
+   persistence, queue receipts and real email delivery. Do not submit live forms
+   or send live test emails until that approval is given. Record confirmation and
+   reminder content/link acceptance against the actual deployed version.
+
+Future teacher Google-account connections remain deferred until separately
+requested. Retain the already accepted Node security-release follow-up and the
+**30 December** recovery/evidence review as separate maintenance items; no upgrade,
+infrastructure optimization or scheduled background work is authorized here.
+
+### Development stopped at owner request
+
+On **9 December 2026, 22:11 Asia/Tbilisi**, Ctrl+C was sent to the identified local
+development console/process tree. Port **31997 no longer has a listener**;
+localhost/LAN previews are offline. All uncommitted source remains on disk.
+SQL Server, Azurite, databases/media and production infrastructure were not stopped
+or changed. No tests, audits, builds, commits, pushes or deployments were performed
+for this documentation/shutdown task. To resume when requested, use
+`powershell -ExecutionPolicy Bypass -File .\start-dev.ps1`; keep Next.js on the host
+with HMR and preserve existing data without routine seeds.
+
 ## Consolidated origin, teachers and text release preparation — 9 December 2026
+
+**Historical preparation record:** the separately approved release subsequently
+completed as recorded in the current checkpoint above. Its dated approval holds
+and running-development statements are not current state. Retain the operational
+sequence as release/recovery history; it does not authorize another deployment.
 
 The owner approved preparing and qualifying all completed local changes, **one**
 production build, then commit/push to `reconcile/azure-sql-blob`. Production
