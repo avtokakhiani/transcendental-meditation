@@ -2,6 +2,26 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
+## Undeployed Peace gathering image correction - 21 December 2026
+
+The Peace page's Hyderabad group photograph now uses a native-resolution,
+lossless WebP source asset in the development branch. The 19 December
+production release used lossy responsive variants. The existing local
+correction retains the dense photograph's decoded pixel detail by selecting
+the full-resolution asset directly, including on cropped and high-density
+displays. The original PNG remains preserved. The image preparation script
+reproduces the lossless WebP, and the responsive manifest excludes the six
+superseded gathering variants.
+
+The prepared asset is 3,313,248 bytes and the original PNG is 4,517,089 bytes.
+The full-resolution selection increases the transferred payload compared with
+the previously deployed responsive variant. The six superseded source inputs
+remain in the qualified-release commit history and in ignored local storage.
+
+**Deployment status: pending.** This correction is committed separately from
+the qualified release source. No new tests, build, deployment or production
+change was performed as part of the Git consolidation.
+
 ## IndexNow activation attempt - 21 December 2026, Asia/Tbilisi
 
 **Activation acceptance remains open. The two activation flags were restored

@@ -23,7 +23,6 @@ const photos = [
   ['heart-article-hero-beach.jpeg', 90, [256, 384, 640, 750, 828, 1080, 1200, 1733]],
   ['peace-hero-man-mountain.jpeg', 90, [256, 384, 640, 750, 828, 1080, 1200, 1733]],
   ['books-hero-water.jpeg', 90, [640, 750, 828, 1080, 1200, 1920, 2048, 3840]],
-  ['tm-hyderabad-group-gathering.png', 95, [640, 750, 828, 1080, 1200, 1920]],
   ['david-lynch-testimonial.jpg', 90, [384, 640, 750, 828, 1080, 1200, 1920, 2000]],
 ];
 const imports = ["import type { StaticImageData } from 'next/image';"];
@@ -43,6 +42,13 @@ for (const [source, quality, widths] of photos) {
     variants.push(`    ${width}: ${variable},`);
   }
   entries.push(`  '/images/${source}': {\n${variants.join('\n')}\n  },`);
+}
+// Dense group photograph needs the native detail, including on cropped or
+// high-density displays. Keep the original's decoded pixels.
+const gathering = path.join(destination, 'tm-hyderabad-group-gathering-native-lossless.webp');
+if (await needsPreparation(gathering)) {
+  await sharp(path.join(sources, 'tm-hyderabad-group-gathering.png'))
+    .webp({ lossless: true, exact: true, effort: 6 }).toFile(gathering);
 }
 // Full-resolution backgrounds preserve the crop at all display densities.
 for (const [source, output] of [

@@ -32,20 +32,14 @@ import image28 from './static-image-assets/books-hero-water-1200-q90.webp';
 import image29 from './static-image-assets/books-hero-water-1920-q90.webp';
 import image30 from './static-image-assets/books-hero-water-2048-q90.webp';
 import image31 from './static-image-assets/books-hero-water-3840-q90.webp';
-import image32 from './static-image-assets/tm-hyderabad-group-gathering-640-q95.webp';
-import image33 from './static-image-assets/tm-hyderabad-group-gathering-750-q95.webp';
-import image34 from './static-image-assets/tm-hyderabad-group-gathering-828-q95.webp';
-import image35 from './static-image-assets/tm-hyderabad-group-gathering-1080-q95.webp';
-import image36 from './static-image-assets/tm-hyderabad-group-gathering-1200-q95.webp';
-import image37 from './static-image-assets/tm-hyderabad-group-gathering-1920-q95.webp';
-import image38 from './static-image-assets/david-lynch-testimonial-384-q90.webp';
-import image39 from './static-image-assets/david-lynch-testimonial-640-q90.webp';
-import image40 from './static-image-assets/david-lynch-testimonial-750-q90.webp';
-import image41 from './static-image-assets/david-lynch-testimonial-828-q90.webp';
-import image42 from './static-image-assets/david-lynch-testimonial-1080-q90.webp';
-import image43 from './static-image-assets/david-lynch-testimonial-1200-q90.webp';
-import image44 from './static-image-assets/david-lynch-testimonial-1920-q90.webp';
-import image45 from './static-image-assets/david-lynch-testimonial-2000-q90.webp';
+import image32 from './static-image-assets/david-lynch-testimonial-384-q90.webp';
+import image33 from './static-image-assets/david-lynch-testimonial-640-q90.webp';
+import image34 from './static-image-assets/david-lynch-testimonial-750-q90.webp';
+import image35 from './static-image-assets/david-lynch-testimonial-828-q90.webp';
+import image36 from './static-image-assets/david-lynch-testimonial-1080-q90.webp';
+import image37 from './static-image-assets/david-lynch-testimonial-1200-q90.webp';
+import image38 from './static-image-assets/david-lynch-testimonial-1920-q90.webp';
+import image39 from './static-image-assets/david-lynch-testimonial-2000-q90.webp';
 
 export const staticImages: Record<string, Record<number, StaticImageData>> = {
   '/images/peace-hero-sunlit-man.jpeg': {
@@ -88,22 +82,14 @@ export const staticImages: Record<string, Record<number, StaticImageData>> = {
     2048: image30,
     3840: image31,
   },
-  '/images/tm-hyderabad-group-gathering.png': {
-    640: image32,
-    750: image33,
-    828: image34,
-    1080: image35,
-    1200: image36,
-    1920: image37,
-  },
   '/images/david-lynch-testimonial.jpg': {
-    384: image38,
-    640: image39,
-    750: image40,
-    828: image41,
-    1080: image42,
-    1200: image43,
-    1920: image44,
-    2000: image45,
+    384: image32,
+    640: image33,
+    750: image34,
+    828: image35,
+    1080: image36,
+    1200: image37,
+    1920: image38,
+    2000: image39,
   },
 };

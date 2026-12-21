@@ -4,6 +4,7 @@ import {staticDescriptor} from '@/lib/seo/static-content';
 import research from '@/components/research-layout.module.css';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
+import gatheringPhoto from '@/components/site/static-image-assets/tm-hyderabad-group-gathering-native-lossless.webp';
 import benefitHero from '@/components/site/benefit-hero.module.css';
 import { ClosingCta } from '@/components/landing/closing-cta';
 import introduction from '../blog/[slug]/what-is-tm-intro.module.css';
@@ -123,10 +124,10 @@ function PeacePage() {
       <section aria-labelledby="world-peace-heading" className={styles.worldPeace}>
         <div className={styles.gatheringPhoto}>
           <Image
-            src="/images/tm-hyderabad-group-gathering.png"
+            src={gatheringPhoto}
             alt="ტრანსცენდენტული მედიტაციის პრაქტიკოსთა დიდი შეკრება ჰაიდერაბადში, ინდოეთი."
             fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            unoptimized
             className={styles.gatheringImage}
           />
         </div>
