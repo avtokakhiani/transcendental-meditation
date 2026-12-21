@@ -20,7 +20,7 @@ function appendPage(current: ArticleListingPage, next: ArticleListingPage): Arti
   return { ...next, items: [...current.items, ...next.items.filter(article => !seen.has(article.slug))] };
 }
 
-export function ArticleList({ initial }: { initial: ArticleListingPage }) {
+export function ArticleList({ initial, category }: { initial: ArticleListingPage; category?: string }) {
   const [feed, setFeed] = useState(initial);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -28,7 +28,7 @@ export function ArticleList({ initial }: { initial: ArticleListingPage }) {
   const feedRef = useRef(initial);
   const operation = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const storageKey = `blog-reading-position:${initial.page}`;
+  const storageKey = category ? `blog-reading-position:category:${category}` : `blog-reading-position:${initial.page}`;
   const commit = useCallback((next: ArticleListingPage) => { feedRef.current = next; setFeed(next); }, []);
 
   useEffect(() => () => { operation.current?.abort(); }, []);
@@ -108,7 +108,7 @@ export function ArticleList({ initial }: { initial: ArticleListingPage }) {
                     <h3 id={`article-title-${article.slug}`} className={styles.title}>{article.title}</h3>
                     <p className={styles.description}>{article.description}</p>
                     <p className={styles.author}>{article.author}</p>
-                    <p className={styles.meta}>{article.readingMinutes} წუთი · {article.category}</p>
+                    <p className={styles.meta}>{article.readingMinutes} წუთი{article.category?` · ${article.category}`:''}</p>
                   </div>
                 </Link>
               </article>

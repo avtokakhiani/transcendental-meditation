@@ -20,7 +20,7 @@ import { EditorToolbar } from './editor/toolbar';
 import { uploadImage } from './upload-image';
 import type { MediaOption } from './article-document-editor';
 
-const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
+const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/tiff,.tif,.tiff';
 
 function firstImage(files: FileList | null | undefined): File | null {
   return Array.from(files ?? []).find((file) => file.type.startsWith('image/')) ?? null;

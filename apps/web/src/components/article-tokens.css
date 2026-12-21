@@ -2,6 +2,8 @@
    Research sections also use these tokens; chart artwork keeps its own scale. */
 :root {
   --article-reading-width: 800px;
+  --article-sharing-gap: 1rem;
+  --article-closing-bottom: 1.5rem;
   --article-reading-gutter: 20px;
   --article-content-padding: 3rem;
   --article-sleep-bottom-padding: 3rem;

@@ -7,7 +7,7 @@ import { TermsContent } from './terms-content';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import styles from './privacy.module.css';
 
-function LegalDocumentModal({ documentType }: { documentType: 'privacy' | 'terms' }) {
+function LegalDocumentModal({ documentType,analyticsPolicyPublished=false }: { documentType: 'privacy' | 'terms';analyticsPolicyPublished?:boolean }) {
   const isPrivacy = documentType === 'privacy';
   const route = isPrivacy ? '/privacy-policy' : '/terms-of-use';
   const closeLabel = isPrivacy ? 'კონფიდენციალურობის პოლიტიკის დახურვა' : 'გამოყენების პირობების დახურვა';
@@ -52,14 +52,14 @@ function LegalDocumentModal({ documentType }: { documentType: 'privacy' | 'terms
       else if (!event.shiftKey && (document.activeElement === last || !items.includes(document.activeElement as HTMLElement))) { event.preventDefault(); first?.focus(); }
     }}>
     {open && <>
-      <div className={styles.toolbar}><span>გაშვებამდე ვერსია</span><button type="button" autoFocus aria-label={closeLabel} onClick={() => setOpen(false)}><X size={22} aria-hidden="true" /></button></div>
-      <div className={styles.scroll}>{isPrivacy ? <PrivacyContent titleId={titleId} /> : <TermsContent titleId={titleId} />}</div>
+      <div className={styles.toolbar}><button type="button" autoFocus aria-label={closeLabel} onClick={() => setOpen(false)}><X size={22} aria-hidden="true" /></button></div>
+      <div className={styles.scroll}>{isPrivacy ? <PrivacyContent titleId={titleId} analyticsPolicyPublished={analyticsPolicyPublished} /> : <TermsContent titleId={titleId} />}</div>
     </>}
   </dialog>;
 }
 
-export function PrivacyModal() {
-  return <LegalDocumentModal documentType="privacy" />;
+export function PrivacyModal({analyticsPolicyPublished=false}:{analyticsPolicyPublished?:boolean}={}) {
+  return <LegalDocumentModal documentType="privacy" analyticsPolicyPublished={analyticsPolicyPublished} />;
 }
 
 export function TermsModal() {

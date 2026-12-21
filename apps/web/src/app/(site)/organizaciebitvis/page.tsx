@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
 import Image from '@/components/site/hero-image';
@@ -8,13 +11,14 @@ import { CorporateForm } from './corporate-form';
 import styles from './corporate.module.css';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/organizaciebitvis')!),
   title: copy.hero.heading,
   description: copy.hero.description,
   alternates: { canonical: '/organizaciebitvis' },
   openGraph: { title: copy.hero.heading, description: copy.hero.description, images: ['/images/corporate-tm-hero.jpeg'] },
 };
 
-export default function CorporatePage() {
+function CorporatePage() {
   const collectionAvailable = publicCorporateInquiryEnabled();
   return (
     <div className={styles.page}>
@@ -81,3 +85,5 @@ export default function CorporatePage() {
     </div>
   );
 }
+
+export default withStaticContent("/organizaciebitvis",CorporatePage);

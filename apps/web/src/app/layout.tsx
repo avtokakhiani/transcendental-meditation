@@ -1,3 +1,5 @@
+import {SiteJsonLd} from '@/components/seo/site-json-ld';
+import {AnalyticsProvider} from '@/components/privacy/analytics-provider';
 import type { Metadata } from 'next';
 import { Noto_Sans_Georgian, Noto_Serif_Georgian } from 'next/font/google';
 import './globals.css';
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ka" className={`${sans.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body><SiteJsonLd/>{children}<AnalyticsProvider/></body>
     </html>
   );
 }

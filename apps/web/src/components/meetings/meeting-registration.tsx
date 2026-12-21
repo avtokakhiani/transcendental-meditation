@@ -1,4 +1,5 @@
 'use client';
+import {trackConfirmedSuccess} from '@/lib/analytics/runtime';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, MapPin, Video } from 'lucide-react';
@@ -89,7 +90,7 @@ function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: s
   useEffect(() => { if (success || error) feedback.current?.focus(); }, [success, error]);
 
   if (success) return <MeetingSuccess format={success.format} ref={feedback as React.RefObject<HTMLDivElement>} />;
-  return <form method="post" action="/api/meetings/register" aria-label="შეხვედრაზე რეგისტრაცია" aria-busy={pending} onSubmit={async event => {
+  return <form data-analytics-form-context method="post" action="/api/meetings/register" aria-label="შეხვედრაზე რეგისტრაცია" aria-busy={pending} onSubmit={async event => {
     event.preventDefault();
     if (sending.current || !available || !publicMeetingRegistrationEnabled()) return;
     const form = event.currentTarget;
@@ -113,7 +114,7 @@ function RegistrationForm({ meetingId, available, onRegistered }: { meetingId: s
       } else {
         const receipt = meetingConfirmationSchema.safeParse(result.confirmation);
         if (!receipt.success || !meetingMessages.approved) setError(registrationError);
-        else { setSuccess(receipt.data); onRegistered(); }
+        else { trackConfirmedSuccess('introductory_meeting_registration',receipt.data); setSuccess(receipt.data); onRegistered(); }
       }
     } catch { setError(registrationError); }
     finally { sending.current = false; setPending(false); }

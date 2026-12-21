@@ -1,5 +1,5 @@
 // Versioned geometry extracted from the approved original. Editorial values live in revisions.
-import Image from "next/image";
+import { EditorialImage as Image } from '@/components/media-image';
 import styles from "@/app/(site)/blog/[slug]/what-is-tm-maharishi.module.css";
 import portrait from "@/app/(site)/blog/[slug]/what-is-tm-tony-nader.module.css";
 import type { ReactNode } from 'react';

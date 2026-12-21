@@ -22,7 +22,7 @@ export function ContinueReading({ slug, pageNumbers, previewBasePath, previewQue
           className="inline-flex items-center justify-center gap-2 rounded-full bg-saffron-400 px-8 py-4 text-[15px] font-medium text-plum-900 transition hover:bg-saffron-500"
         >
           <BookOpen aria-hidden="true" className="size-4" />
-          გაგრძელება — გვერდი {pageNumbers.indexOf(lastPage) + 1}
+          კითხვის გაგრძელება
         </Link>
       ) : null}
       <Link

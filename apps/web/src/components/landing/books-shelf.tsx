@@ -35,11 +35,11 @@ export function BooksShelf({ featuredBook }: { featuredBook: FeaturedBook | null
               className="group block w-full max-w-sm rounded-sm text-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-plum-700"
             >
               <div className="mx-auto w-44 max-w-full sm:w-56">
-                <BookCover title={featuredBook.title} author={featuredBook.author} coverImageUrl={featuredBook.coverImageUrl} featured />
+                <BookCover title={featuredBook.title} author={featuredBook.author} coverImageUrl={featuredBook.coverImageUrl} featured sizes="(max-width: 639px) 176px, 224px" />
               </div>
-              <h3 id={`featured-book-${featuredBook.id}`} className="mt-3 text-lg leading-snug font-medium text-plum-800 group-hover:text-plum-500">{featuredBook.title}</h3>
+              <h3 id={`featured-book-${featuredBook.id}`} className="mt-[0.8625rem] text-lg leading-snug font-medium text-plum-800 group-hover:text-plum-500">{featuredBook.title}</h3>
               {featuredBook.author !== null ? <p className="mt-2 text-sm text-plum-500">{featuredBook.author}</p> : null}
-              <p className="mt-1 text-xs leading-relaxed text-plum-400">გამოქვეყნებული თავები: {featuredBook.chapterCount}</p>
+              {featuredBook.chapterCount > 0 ? <p className="mt-1 text-xs leading-relaxed text-plum-400">გამოქვეყნებული თავები: {featuredBook.chapterCount}</p> : null}
             </Link>
           </div>
         ) : null}

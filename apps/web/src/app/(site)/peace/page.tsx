@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import research from '@/components/research-layout.module.css';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
@@ -12,10 +15,11 @@ import { PeaceResearchCarousel } from './peace-research-carousel';
 const HEADING = 'ტრანსცენდენტული მედიტაცია მსოფლიო მშვიდობის ხელშეწყობისთვის';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/peace')!),
   title: { absolute: `${HEADING} | learnTM.ge` },
 };
 
-export default function PeacePage() {
+function PeacePage() {
   return (
     <article>
       <section aria-labelledby="peace-heading" className={`${hero.hero} ${benefitHero.hero} ${benefitHero.peace}`}>
@@ -122,7 +126,6 @@ export default function PeacePage() {
             src="/images/tm-hyderabad-group-gathering.png"
             alt="ტრანსცენდენტული მედიტაციის პრაქტიკოსთა დიდი შეკრება ჰაიდერაბადში, ინდოეთი."
             fill
-            unoptimized
             sizes="(min-width: 1024px) 50vw, 100vw"
             className={styles.gatheringImage}
           />
@@ -141,3 +144,5 @@ export default function PeacePage() {
     </article>
   );
 }
+
+export default withStaticContent("/peace",PeacePage);

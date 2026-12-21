@@ -11,7 +11,7 @@ export const buildInputs = [
   'apps/web/postcss.config.mjs', 'apps/web/prisma.config.ts',
   'apps/web/build-inputs.mjs',
   'apps/web/src', 'apps/web/public', 'apps/web/prisma', 'apps/web/content',
-  'apps/web/webjobs',
+  'apps/web/webjobs', 'apps/web/runtime/image-worker.cjs',
   'packages/shared/package.json', 'packages/shared/tsconfig.json', 'packages/shared/src',
 ];
 

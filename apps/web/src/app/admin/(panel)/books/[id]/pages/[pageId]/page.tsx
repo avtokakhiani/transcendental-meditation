@@ -51,7 +51,7 @@ export default async function EditBookPagePage({
         </div>
       </div>
       <p className="mb-6 break-all text-xs leading-6 text-plum-500">მისამართი უცვლელია: /books/{book.slug}/{page.number}</p>
-      <BookPageForm key={`${page.version}:${page.updatedAt.toISOString()}`} bookId={book.id} page={page} saved={saved === '1'} media={media} />
+      <BookPageForm key={`${page.version}:${page.updatedAt.toISOString()}`} bookId={book.id} bookSlug={book.slug} bookTitle={book.title} chapterPosition={page.position} page={page} saved={saved === '1'} media={media} />
     </div>
   );
 }

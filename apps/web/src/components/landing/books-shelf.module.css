@@ -52,3 +52,9 @@
     margin-top: 0;
   }
 }
+
+@media (width < 40rem) {
+  .shelf .cta {
+    justify-self: center;
+  }
+}

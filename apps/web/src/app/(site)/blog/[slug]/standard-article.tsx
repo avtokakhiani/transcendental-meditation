@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { PreparedStaticImage as Image } from '@/components/site/hero-image';
 import type { Article } from '@/lib/articles/presentation';
 import { ArticleContent, ArticleSections, ArticleCta } from '@/components/article-layout';
 import hero from '../../stress-and-anxiety/stress-and-anxiety.module.css';

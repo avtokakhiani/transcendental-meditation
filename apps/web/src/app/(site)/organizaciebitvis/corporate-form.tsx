@@ -1,4 +1,5 @@
 'use client';
+import {trackConfirmedSuccess} from '@/lib/analytics/runtime';
 
 import { useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle } from 'lucide-react';
@@ -31,6 +32,7 @@ export function CorporateForm() {
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(result.error || corporateDeliveryError);
+      trackConfirmedSuccess('corporate_inquiry',result);
       setStatus('success');
     } catch (cause) {
       setError(cause instanceof Error && cause.name === 'Error' ? cause.message : corporateDeliveryError);
@@ -43,7 +45,7 @@ export function CorporateForm() {
   if (status === 'success') return <CorporateSuccess />;
 
   return (
-    <form method="post" action="/api/corporate-inquiries" className={styles.form} onSubmit={submit} onFocusCapture={() => { startedAt.current ??= Date.now(); }} aria-label={corporate.form.heading} aria-busy={status === 'pending'}>
+    <form data-analytics-form-context method="post" action="/api/corporate-inquiries" className={styles.form} onSubmit={submit} onFocusCapture={() => { startedAt.current ??= Date.now(); }} aria-label={corporate.form.heading} aria-busy={status === 'pending'}>
       <div className={styles.trap} aria-hidden="true">
         <label htmlFor="corporate-website">Website</label>
         <input id="corporate-website" name="website" tabIndex={-1} autoComplete="off" />

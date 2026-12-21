@@ -1,12 +1,12 @@
 // Versioned geometry extracted from the approved original. Editorial values live in revisions.
 import { ArticleContent, ArticleText, ArticleResearch, ArticleChart, ArticleCta, } from "@/components/article-layout";
-import Image from "next/image";
+import { EditorialImage as Image } from '@/components/media-image';
 import hero from "@/app/(site)/stress-and-anxiety/stress-and-anxiety.module.css";
 import overlay from "@/app/(site)/blog/articles-hero.module.css";
 import { ArticlesHeaderBackground } from "@/app/(site)/blog/articles-header-background";
 import styles from "@/app/(site)/blog/[slug]/sleep-article-hero.module.css";
 import type { ReactNode } from 'react';
-export function PresetSleepArticleHeroV1({fields: f, visuals = []}: {fields: Record<string,string>; visuals?: ReactNode[]}) { return ((<article>
+export function PresetSleepArticleHeroV1({fields: f, visuals = [], sharing}: {fields: Record<string,string>; visuals?: ReactNode[]; sharing?:ReactNode}) { return ((<article>
       <ArticlesHeaderBackground />
       <section aria-labelledby="sleep-article-heading" className={`${hero.hero} ${overlay.hero} ${styles.hero}`}>
         <Image src={f["f1"]!} alt={f["f2"]!} fill preload quality={90} sizes="100vw" className={`${hero.photograph} ${styles.photograph}`}/>
@@ -14,7 +14,7 @@ export function PresetSleepArticleHeroV1({fields: f, visuals = []}: {fields: Rec
           {f["f3"]!}
         </h1>
       </section>
-      <ArticleContent variant="sleep">
+      <ArticleContent variant="sleep" sharing={sharing}>
         <ArticleText>
           <p>{f["f4"]!}</p>
           <p>{f["f5"]!}<strong>{f["f6"]!}</strong>{f["f7"]!}</p>

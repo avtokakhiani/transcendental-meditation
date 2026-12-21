@@ -1,15 +1,17 @@
 import styles from './david-lynch-testimonial.module.css';
+import { PreparedStaticImage } from '@/components/site/hero-image';
 
 export function DavidLynchTestimonial() {
   return (
     <section aria-label="დევიდ ლინჩის გამოცდილება" className={styles.section}>
       <div className={styles.portrait}>
-        <img
+        <PreparedStaticImage
           src="/images/david-lynch-testimonial.jpg"
           width={2000}
           height={1335}
           alt="დევიდ ლინჩი ფერადი ხელოვნების ნამუშევრის წინ."
           loading="lazy"
+          sizes="(min-width: 768px) 50vw, 100vw"
           className={styles.photograph}
         />
       </div>

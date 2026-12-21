@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { articleLayoutSchema, safeLinkSchema } from './document';
 import { DEFAULT_HERO_OVERLAY, MAX_HERO_OVERLAY } from './hero';
+import { discoverySchema } from '../seo/discovery';
 
 const optionalText = (max: number) => z.string().trim().max(max).nullable().transform(value => value || null);
 export const coverCropSchema = z.enum(['center', 'top', 'bottom']);
 export const articleInputSchema = z.strictObject({
+  discovery: discoverySchema.optional(),
   title: z.string().trim().min(1, 'შეიყვანეთ სტატიის სათაური').max(300),
   slug: z.string().max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'მისამართში გამოიყენეთ ლათინური ასოები, ციფრები და ტირე'),
   displayHeading: optionalText(300), cardTitle: optionalText(300), excerpt: optionalText(500), cardExcerpt: optionalText(500),

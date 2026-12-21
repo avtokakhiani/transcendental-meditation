@@ -42,6 +42,10 @@
 }
 
 .description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
   max-width: 35rem;
   margin: 1.25rem auto 0;
   color: var(--color-plum-700);
@@ -53,7 +57,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
   padding-block: 0.25rem;
   font-size: 0.9375rem;
   text-decoration: underline;
@@ -140,11 +144,13 @@
   }
 
   .slide {
-    grid-template-columns: 11.25rem minmax(0, 1fr);
+    grid-template-columns: 13.5rem minmax(0, 35rem);
+    max-width: calc(48.5rem + clamp(2.5rem, 6vw, 6rem));
+    margin-inline: auto;
   }
 
   .cover {
-    width: 11.25rem;
+    width: 13.5rem;
   }
 }
 

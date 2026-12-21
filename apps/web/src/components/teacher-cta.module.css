@@ -11,7 +11,7 @@
   padding: 3rem 1.25rem;
   color: var(--color-plum-800);
   text-align: center;
-  background-image: url('/images/tm-transitional-warm-yellow-blue.jpeg');
+  background-image: url('./site/static-image-assets/transition-q95.webp');
   background-position: center;
   background-size: cover;
 }

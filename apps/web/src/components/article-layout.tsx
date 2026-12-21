@@ -1,6 +1,7 @@
-import type { CSSProperties, ImgHTMLAttributes, ReactNode } from 'react';
+import { Children, isValidElement, type CSSProperties, type ImgHTMLAttributes, type ReactNode } from 'react';
 import type { ArticleChartData, ArticleSection } from '@/content/article-sections';
 import { RichContent } from './rich-content';
+import { MediaImage } from './media-image';
 import { TeacherCta } from './teacher-cta';
 import { INTRODUCTORY_MEETING_ROUTE } from '@/lib/routes';
 import research from './research-layout.module.css';
@@ -10,13 +11,26 @@ import styles from './article-layout.module.css';
 export function ArticleContent({
   children,
   variant = 'balanced',
+  sharing,
+  sharingWidth,
 }: {
   children: ReactNode;
   variant?: 'balanced' | 'sleep';
+  sharing?: ReactNode;
+  sharingWidth?: 'reading' | 'research' | 'full';
 }) {
+  const width = sharingWidth ?? (Children.toArray(children).some(child => isValidElement(child) && child.type === ArticleResearch) ? 'research' : 'reading');
   return (
-    <div className={`${styles.content} ${variant === 'sleep' ? styles.sleep : ''}`}>{children}</div>
+    <div className={`${styles.content} ${variant === 'sleep' ? styles.sleep : ''} ${sharing ? styles.withSharing : ''}`}>
+      {children}
+      {sharing ? <ArticleClosing width={width}>{sharing}</ArticleClosing> : null}
+    </div>
   );
+}
+
+/** The renderer owns geometry; the interactive control simply fills its container. */
+export function ArticleClosing({ children, width = 'full' }: { children: ReactNode; width?: 'reading' | 'research' | 'full' }) {
+  return <div data-article-closing={width} className={`${width === 'reading' ? styles.text : width === 'research' ? research.layout : ''} ${styles.closing}`}>{children}</div>;
 }
 
 /** Reading width, typography, headings, paragraphs and lists share one rhythm. */
@@ -91,7 +105,7 @@ export function ArticleChart({
       className={`${research.figure} ${frame ? styles.framed : ''} ${figureClassName}`}
       style={variables}
     >
-      <img
+      <MediaImage
         {...image}
         className={`${research.chart} ${frame ? styles.framedImage : ''} ${className}`}
       />

@@ -186,6 +186,7 @@ model User {
 }
 
 model Post {
+  publicModifiedAt DateTime? @db.DateTime2
   id            String    @id @default(uuid()) @db.UniqueIdentifier
   /// Latin-only so shared links stay readable; see slugify in @tm/shared.
   slug          String    @unique @db.NVarChar(120)
@@ -291,6 +292,7 @@ model PostRevisionMedia {
 }
 
 model Book {
+  publicModifiedAt DateTime? @db.DateTime2
   id            String    @id @default(uuid()) @db.UniqueIdentifier
   slug          String    @unique @db.NVarChar(120)
   title         String    @db.NVarChar(300)
@@ -322,6 +324,7 @@ model Book {
 
 /// One screen of reading. Number is a permanent URL identity; position controls reading order.
 model BookPage {
+  publicModifiedAt DateTime? @db.DateTime2
   id        String   @id @default(uuid()) @db.UniqueIdentifier
   bookId    String   @db.UniqueIdentifier
   number    Int
@@ -414,10 +417,74 @@ model Media {
   contentType  String   @db.NVarChar(100)
   byteSize     Int
   originalName String   @db.NVarChar(260)
+  /// Null means legacy/unprocessed; a complete immutable rendition set is published atomically.
+  imageManifest String? @db.NVarChar(Max)
+  imageState String? @db.NVarChar(20)
   uploadedById String?  @db.UniqueIdentifier
   createdAt    DateTime @default(now())
   revisionReferences PostRevisionMedia[]
 
   @@index([createdAt])
   @@map("media")
+}
+
+/// Independent of authentication accounts. Only verified public facts are entered.
+model Contributor {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  name String @db.NVarChar(201)
+  teacherId String? @db.UniqueIdentifier
+  description String? @db.NVarChar(2000)
+  publicUrl String? @db.NVarChar(1000)
+  isActive Boolean @default(true)
+  version Int @default(0)
+  @@map("contributors")
+}
+
+model ArticleCategory {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  name String @db.NVarChar(150)
+  slug String @unique @db.VarChar(120)
+  description String? @db.NVarChar(2000)
+  position Int @default(0)
+  isActive Boolean @default(true)
+  isPublic Boolean @default(false)
+  noindex Boolean @default(true)
+  seoTitle String? @db.NVarChar(300)
+  seoDescription String? @db.NVarChar(2000)
+  version Int @default(0)
+  publicModifiedAt DateTime? @db.DateTime2
+  aliases ArticleCategoryAlias[]
+  @@map("article_categories")
+}
+
+model ArticleCategoryAlias {
+  slug String @id @db.VarChar(120)
+  categoryId String @db.UniqueIdentifier
+  category ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@index([categoryId])
+  @@map("article_category_aliases")
+}
+
+/// Merged tags remain as redirects, so immutable historical revision IDs still resolve.
+model EditorialTag {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  name String @db.NVarChar(120)
+  normalized String @unique @db.NVarChar(120)
+  mergedIntoId String? @db.UniqueIdentifier
+  version Int @default(0)
+  @@map("editorial_tags")
+}
+
+/// Coalescing outbox: publication transactions only; no private data or provider secrets.
+model IndexNowJob {
+  url String @id @db.NVarChar(450)
+  generation Int @default(1)
+  state String @default("pending") @db.VarChar(20)
+  attempts Int @default(0)
+  dueAt DateTime @default(now()) @db.DateTime2
+  leaseUntil DateTime? @db.DateTime2
+  lastStatus Int?
+  updatedAt DateTime @default(now()) @db.DateTime2
+  @@index([state, dueAt])
+  @@map("indexnow_jobs")
 }

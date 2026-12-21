@@ -55,7 +55,7 @@ export function CoverField({ name = 'coverImageUrl', defaultValue = '', aspect =
           </button>
         )}
       </div>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(event) => onFile(event.target.files?.[0])} />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/tiff,.tif,.tiff" hidden onChange={(event) => onFile(event.target.files?.[0])} />
       {error !== null ? <p className="mt-2 text-sm text-rose-600">{error}</p> : null}
     </div>
   );

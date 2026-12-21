@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { saveBookPageAction } from '@/app/admin/(panel)/books/actions';
 import { FormMessages, type FormState } from './form-feedback';
 import { RichTextEditor } from './rich-text-editor';
@@ -14,16 +14,20 @@ const INITIAL: FormState = { error: null };
 
 export function BookPageForm({
   bookId,
+  bookSlug,
+  bookTitle,
+  chapterPosition,
   page,
   saved,
   media = [],
 }: {
-  bookId: string;
-  page?: { id: string; number: number; title: string | null; content: string; contentFormat: string; status: string; context: PublishingContext; seoTitle?: string | null; seoDescription?: string | null; socialImageUrl?: string | null };
+  bookId: string;bookSlug?:string;bookTitle?:string;chapterPosition?:number;
+  page?: { numbering?: 'auto' | 'none' | 'custom'; customNumber?: string; id: string; number: number; title: string | null; content: string; contentFormat: string; status: string; context: PublishingContext; seoTitle?: string | null; seoDescription?: string | null; socialImageUrl?: string | null;noindex?:boolean };
   saved?: boolean;
   media?: MediaOption[];
 }) {
   const [state, action] = useActionState(saveBookPageAction, INITIAL);
+  const [numbering, setNumbering] = useState<string>(page?.numbering ?? 'auto');
   const formRef = useBookUnsavedChanges();
 
   return (
@@ -34,11 +38,24 @@ export function BookPageForm({
       <div className={cardClass}>
         <label className={labelClass}>
           თავის სათაური <span className="text-plum-400">(არასავალდებულო — სათაურიანი გვერდები სარჩევში ჩანს)</span>
-          <input name="title" defaultValue={page?.title ?? ''} placeholder="მაგ. თავი 1. დასაწყისი" className={inputClass} />
+          <input name="title" defaultValue={page?.title ?? ''} placeholder="მაგ. დასაწყისი" className={inputClass} />
         </label>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className={labelClass}>თავის ნუმერაცია
+            <select className={inputClass} name="numbering" value={numbering} onChange={e => setNumbering(e.target.value)}>
+              <option value="auto">ავტომატური ნუმერაცია</option>
+              <option value="none">ნუმერაციის გარეშე</option>
+              <option value="custom">ინდივიდუალური ნომერი</option>
+            </select>
+          </label>
+          <label hidden={numbering !== 'custom'} className={labelClass}>თავის ნომერი
+            <input className={inputClass} name="customNumber" defaultValue={page?.customNumber}
+              disabled={numbering !== 'custom'} required={numbering === 'custom'} maxLength={24} placeholder="02.1" />
+          </label>
+        </div>
       </div>
       <RichTextEditor name="content" defaultValue={page?.content} defaultFormat={page?.contentFormat ?? 'html'} minHeight="30rem" media={media} imageCaptions />
-      <BookSeoFields values={page}/>
+      <BookSeoFields values={page} bookTitle={bookTitle} chapterPosition={chapterPosition??page?.number} path={bookSlug&&page?`/books/${bookSlug}/${page.number}`:undefined}/>
       <BookPublishingControls context={page?.context} previewUrl={page ? `/admin/book-preview/${bookId}/${page.number}` : undefined}/>
       <div className="flex flex-wrap gap-3">
         {page === undefined ? (

@@ -10,7 +10,7 @@ import { PresetWhatIsTmTonyNaderV1,  } from './what-is-tm-tony-nader-v1';
 import type { ComponentType, ReactNode } from 'react';
 import type { ArticleDocument } from '@/lib/articles/document';
 import { articleComponentRegistry } from '@/lib/articles/component-registry';
-const layouts: Record<string, ComponentType<{fields: Record<string,string>; visuals?: ReactNode[]}>> = {"stress-v1": PresetStressArticleHeroV1,
+const layouts: Record<string, ComponentType<{fields: Record<string,string>; visuals?: ReactNode[]; sharing?: ReactNode}>> = {"stress-v1": PresetStressArticleHeroV1,
 "heart-v1": PresetHeartArticleHeroV1,
 "sleep-v1": PresetSleepArticleHeroV1,
 "what-is-tm-intro-v1": PresetWhatIsTmIntroV1,
@@ -29,4 +29,4 @@ const graphs: Record<string, ComponentType<{fields: Record<string,string>}>> = {
 export function PreservedVisual({reference}: {reference: import('@/lib/articles/component-registry').ComponentReference}) {
  try { const ref = articleComponentRegistry.validate(reference); const Visual = graphs[ref.componentId]; if (!Visual) return <p>გრაფიკი დროებით მიუწვდომელია.</p>; return <Visual fields={ref.props.fields as Record<string,string>} />; } catch { return <p>გრაფიკი დროებით მიუწვდომელია.</p>; }
 }
-export function PreservedSection({block}: {block: Extract<ArticleDocument['blocks'][number], {type:'preserved'}>}) {const Layout = layouts[block.preset]; return Layout ? <Layout fields={block.fields} visuals={block.visuals.map((reference, index) => <PreservedVisual key={index} reference={reference}/>)} /> : <p>განლაგება დროებით მიუწვდომელია.</p>;}
+export function PreservedSection({block,sharing}: {sharing?:ReactNode;block: Extract<ArticleDocument['blocks'][number], {type:'preserved'}>}) {const Layout = layouts[block.preset]; return Layout ? <Layout fields={block.fields} sharing={sharing} visuals={block.visuals.map((reference, index) => <PreservedVisual key={index} reference={reference}/>)} /> : <p>განლაგება დროებით მიუწვდომელია.</p>;}

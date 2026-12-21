@@ -19,7 +19,7 @@
 }
 
 .benefitsBackground {
-  background-image: url('/images/tm-transitional-warm-yellow-blue.jpeg');
+  background-image: url('../site/static-image-assets/transition-q95.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -30,7 +30,7 @@
   .light { padding-block: var(--closing-padding); }
   .light > div { padding-block: 0; }
   .light h2 { margin-top: .875rem; min-height: 0; }
-  .light p { margin-top: calc(1rem * 1.15); min-height: 0; }
+  .light p { margin-top: calc(1rem * 1.15 * 1.1); min-height: 0; }
   .light p + div { margin-top: calc(1.25rem * 1.1); }
   .light .withoutSymbol > h2 { margin-top: 0; }
 }

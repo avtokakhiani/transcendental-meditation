@@ -1,5 +1,23 @@
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { adminPagination, adminPage, adminSearch } from '../../lib/admin-pagination';
+import { parseImageManifest, type MediaImages, type ImageManifest } from '../../lib/media-images';
+
+/** Batch only referenced media, never the complete catalog or an external URL. */
+export async function loadMediaImages(db: PrismaClient, sources: (string | null | undefined)[]): Promise<MediaImages> {
+  const ids = [...new Set(sources.flatMap(source => [
+    ...[...(source ?? '').matchAll(/\/api\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?![0-9a-f-])/gi)].map(match => match[1]!.toLowerCase()),
+    // Structured article assets store mediaId rather than a delivery URL.
+    ...[...(source ?? '').matchAll(/"mediaId"\s*:\s*"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/gi)].map(match => match[1]!.toLowerCase()),
+  ]))];
+  if (!ids.length) return {};
+  const rows: { id: string; imageManifest: string | null; contentType: string }[] = [];
+  for (let offset = 0; offset < ids.length; offset += 128) rows.push(...await db.media.findMany({
+    where: { id: { in: ids.slice(offset, offset + 128) }, imageState: 'ready' }, select: { id: true, imageManifest: true, contentType: true },
+  }));
+  const images: MediaImages = {};
+  for (const row of rows) { const image = parseImageManifest(row.imageManifest); if (image) images[row.id.toLowerCase()] = { ...image, originalContentType: row.contentType as ImageManifest['originalContentType'] }; }
+  return images;
+}
 
 export function mediaUrl(id: string): string {
   return `/api/media/${id}`;
@@ -14,7 +32,7 @@ export async function recordMedia(
 }
 
 export async function findMedia(db: PrismaClient, id: string) {
-  return db.media.findUnique({ where: { id }, select: { blobName: true, contentType: true } });
+  return db.media.findUnique({ where: { id }, select: { blobName: true, contentType: true, originalName: true, imageManifest: true, imageState: true } });
 }
 
 /** Existing editorial selectors need the complete catalog, including older assets. */
@@ -33,7 +51,7 @@ export async function searchMedia(db: PrismaClient, query?: string, requestedPag
   const pagination = adminPagination(await db.media.count({ where }), adminPage(requestedPage));
   const rows = await db.media.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: pagination.take, skip: pagination.skip,
-    select: { id: true, originalName: true, contentType: true, byteSize: true, createdAt: true },
+    select: { id: true, originalName: true, contentType: true, byteSize: true, createdAt: true, imageState: true },
   });
   return { ...pagination, query: q, items: rows.map(row => ({ ...row, url: mediaUrl(row.id) })) };
 }

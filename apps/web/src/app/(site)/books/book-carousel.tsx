@@ -18,9 +18,6 @@ export function BookCarousel({ books }: { books: BookCard[] }) {
   const book = books[currentIndex]!;
   const description = book.description?.trim()
     || 'დროებითი აღწერა — წიგნის მოკლე მიმოხილვა მალე დაემატება.';
-  const shortDescription = description.length > 300
-    ? `${description.slice(0, 300).replace(/\s+\S*$/, '')}…`
-    : description;
 
   function move(direction: number) {
     setIndex(Math.max(0, Math.min(currentIndex + direction, books.length - 1)));
@@ -90,12 +87,13 @@ export function BookCarousel({ books }: { books: BookCard[] }) {
                 author={book.author}
                 coverImageUrl={book.coverImageUrl}
                 className="block w-full"
+                sizes="(min-width: 1024px) 216px, (min-width: 640px) 170px, 160px"
               />
             </div>
             <div className={styles.copy}>
               <h2 id={`carousel-title-${book.id}`} className={styles.title} data-book-title>{book.title}</h2>
               {book.author !== null && <p className={styles.author}>{book.author}</p>}
-              <p className={styles.description}>{shortDescription}</p>
+              <p className={styles.description}>{description}</p>
               <span className={styles.link}>
                 {isPreviewBook(book) ? 'კატალოგში ნახვა' : 'წიგნის შესახებ'}
                 <ArrowRight aria-hidden="true" size={16} />
@@ -104,7 +102,7 @@ export function BookCarousel({ books }: { books: BookCard[] }) {
           </BookContentLink>
         </div>
 
-        <div className={styles.navigation}>
+        {books.length > 1 ? <div className={styles.navigation}>
           <button
             type="button"
             aria-label="წინა წიგნი"
@@ -129,7 +127,7 @@ export function BookCarousel({ books }: { books: BookCard[] }) {
           >
             <ArrowRight aria-hidden="true" size={20} />
           </button>
-        </div>
+        </div> : null}
       </div>
     </section>
   );

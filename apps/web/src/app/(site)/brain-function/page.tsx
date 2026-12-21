@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
 import benefitHero from '@/components/site/benefit-hero.module.css';
@@ -14,10 +17,11 @@ import { BrainResearchCarousel } from './brain-research-carousel';
 const HEADING = 'ტრანსცენდენტული მედიტაცია გონების მეტი სიცხადისთვის';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/brain-function')!),
   title: { absolute: `${HEADING} | learnTM.ge` },
 };
 
-export default function BrainFunctionPage() {
+function BrainFunctionPage() {
   return (
     <article>
       <section aria-labelledby="brain-function-heading" className={`${hero.hero} ${benefitHero.hero} ${benefitHero.brain}`}>
@@ -62,3 +66,5 @@ export default function BrainFunctionPage() {
     </article>
   );
 }
+
+export default withStaticContent("/brain-function",BrainFunctionPage);

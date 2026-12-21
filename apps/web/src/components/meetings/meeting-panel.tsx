@@ -1,4 +1,5 @@
 'use client';
+import {enterAnalyticsFormContext} from '@/lib/analytics/runtime';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -23,6 +24,7 @@ export function MeetingPanel() {
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
       const url = new URL(link.href, window.location.href);
       if (url.origin !== window.location.origin || url.pathname.replace(/\/$/, '') !== INTRODUCTORY_MEETING_ROUTE) return;
+      if(enterAnalyticsFormContext(INTRODUCTORY_MEETING_ROUTE)){event.preventDefault();return;}
       event.preventDefault();
       // Let link handlers run (e.g. closing mobile navigation). preventDefault
       // also tells Next Link to leave the current route unchanged.
@@ -48,7 +50,7 @@ export function MeetingPanel() {
     };
   }, [open]);
 
-  return <dialog ref={dialog} className={styles.panel} aria-labelledby={titleId}
+  return <dialog ref={dialog} data-analytics-form-context className={styles.panel} aria-labelledby={titleId}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;
       const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled):not([type="hidden"]), a[href], [tabindex="0"]'))

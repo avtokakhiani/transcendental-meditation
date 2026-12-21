@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
 import benefitHero from '@/components/site/benefit-hero.module.css';
@@ -12,10 +15,11 @@ import { RelationshipsResearchCarousel } from './relationships-research-carousel
 const HEADING = 'ტრანსცენდენტული მედიტაცია ურთიერთობების გასაუმჯობესებლად';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/relationships')!),
   title: { absolute: `${HEADING} | learnTM.ge` },
 };
 
-export default function RelationshipsPage() {
+function RelationshipsPage() {
   return (
     <article>
       <section aria-labelledby="relationships-heading" className={`${hero.hero} ${benefitHero.hero} ${benefitHero.relationships}`}>
@@ -61,3 +65,5 @@ export default function RelationshipsPage() {
     </article>
   );
 }
+
+export default withStaticContent("/relationships",RelationshipsPage);

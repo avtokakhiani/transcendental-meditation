@@ -9,7 +9,7 @@ import { gunzipSync } from 'node:zlib';
 
 const forbiddenName = /(^|\/)(?:\.env(?:[^/]*)?|private|backups?|erasures|logs|\.git|\.github|coverage)(\/|$)|\.(?:bak|enc|pem|key|pfx|p12|log|jsonl|tsbuildinfo)$/i;
 const firstPartyTools = /^(?:apps\/web\/(?:src|content|tests?|scripts|docs)|packages\/|docs\/|scripts\/|output\/|.*\.next\/(?:cache|build|dev|article-tests|dev-recovery-[^/]+))(\/|$)/;
-const runtimeRoot = /^(?:package\.json|node_modules\/|apps\/web\/(?:server\.js$|package\.json$|\.next\/|public\/|node_modules\/))/;
+const runtimeRoot = /^(?:package\.json|node_modules\/|apps\/web\/(?:server\.js$|package\.json$|runtime\/image-worker\.cjs$|\.next\/|public\/|node_modules\/))/;
 const webJobFiles = new Set(['run.sh', 'run.mjs', 'settings.job'].map(name => `App_Data/jobs/triggered/meeting-delivery/${name}`));
 // Webpack retains this workspace identity for Next's package resolution. No
 // workspace source, test, configuration or arbitrary sibling metadata is allowed.

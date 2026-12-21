@@ -1,12 +1,12 @@
-import type {Metadata} from 'next';
 import type {PublishedArticle} from './services/published-articles';
-export function publishedArticleMetadata(article: PublishedArticle): Metadata {
-  const r=article.revision, presentation=r.presentation?JSON.parse(r.presentation):{};
-  const original = presentation.legacyMetadata;
-  const social = !original || original.meta.some((entry:{name:string})=>entry.name.startsWith('og:'));
-  const title=r.seoTitle??r.title, description=r.seoDescription??r.excerpt??article.description;
-  return {title,description,
-    ...(original?.canonical?{alternates:{canonical:original.canonical}}:{}),
-    ...(social?{openGraph:{title,description,type:'article',...(r.socialImageUrl??r.coverImageUrl?{images:[(r.socialImageUrl??r.coverImageUrl)!]}:{})}}:{}),
-  };
+import {contentMetadata} from './content-metadata';
+import type {PublicContent} from '../lib/seo/public-content';
+export function articleDescriptor(article:PublishedArticle):PublicContent {
+  const r=article.revision,p=JSON.parse(r.presentation??'{}');
+  return {path:'/blog/'+article.canonicalSlug,kind:'Article',title:r.seoTitle??r.title,
+    description:r.seoDescription??r.excerpt??article.description,canonical:p.legacyMetadata?.canonical,
+    noindex:p.discovery?.noindex===true,image:r.socialImageUrl??r.coverImageUrl,imageAlt:r.coverImageAlt??undefined,
+    publishedAt:article.publishedAt,modifiedAt:article.modifiedAt,categoryIds:[...(article.categoryIds??[]),...(article.primaryCategoryId?[article.primaryCategoryId]:[])],categoryLabel:article.category,
+    ...(article.author?{authors:[{name:article.author}]}:{})};
 }
+export function publishedArticleMetadata(article:PublishedArticle){return contentMetadata(articleDescriptor(article));}

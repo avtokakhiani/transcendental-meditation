@@ -9,6 +9,7 @@ import { MeetingPanel } from '@/components/meetings/meeting-panel';
 import { PrivacyModal, TermsModal } from '@/components/privacy/privacy-modal';
 import { RelatedArticles } from '@/components/related-articles';
 import { RevisionArticle } from '@/components/articles/document-renderer';
+import {showApprovedAnalyticsPolicy} from '@/lib/analytics/activation';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'სტატიის კერძო წინასწარი ნახვა', robots: { index: false, follow: false } };
@@ -21,5 +22,5 @@ export default async function MigratedPreview({ params, searchParams }: { params
   if (!post) notFound();
   const revision = await prisma.postRevision.findFirst({where: {id: requested ?? post.draftRevisionId ?? '', postId: id}});
   if (!revision?.document || !JSON.parse(revision.document).blocks.some((block: {type: string}) => block.type === 'preserved')) notFound();
-  return <><a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-plum-800 focus:px-5 focus:py-3 focus:text-cream-100">შინაარსზე გადასვლა</a><SiteHeader previewPathname={`/blog/${post.slug}`}/><main id="main"><RevisionArticle revision={revision}/><RelatedArticles currentSlug={post.slug}/></main><SiteFooter/><MeetingPanel/><PrivacyModal/><TermsModal/></>;
+  return <><a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-plum-800 focus:px-5 focus:py-3 focus:text-cream-100">შინაარსზე გადასვლა</a><SiteHeader previewPathname={`/blog/${post.slug}`}/><main id="main"><RevisionArticle revision={revision}/><RelatedArticles currentSlug={post.slug}/></main><SiteFooter/><MeetingPanel/><PrivacyModal analyticsPolicyPublished={showApprovedAnalyticsPolicy()}/><TermsModal/></>;
 }

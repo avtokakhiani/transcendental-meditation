@@ -18,6 +18,9 @@ await mkdir(output); // No reuse of a contaminated or previous release.
 await cp(path.join(dist, 'standalone'), output, { recursive: true, dereference: true });
 process.stdout.write('Standalone runtime copied.\n');
 await mkdir(path.join(output, 'apps/web/.next'), { recursive: true });
+// The isolated decoder is intentionally outside bundled server code and has no private inputs.
+await mkdir(path.join(output, 'apps/web/runtime'), { recursive: true });
+await cp(path.join(web, 'runtime/image-worker.cjs'), path.join(output, 'apps/web/runtime/image-worker.cjs'));
 await cp(path.join(dist, 'static'), path.join(output, 'apps/web/.next/static'), { recursive: true, dereference: true });
 await cp(path.join(web, 'public'), path.join(output, 'apps/web/public'), { recursive: true, dereference: true });
 const jobTarget = path.join(output, 'App_Data/jobs/triggered/meeting-delivery');

@@ -8,8 +8,12 @@
 .prose { display: flow-root; }
 .prose a, .caption a, .references a { text-decoration: underline; text-underline-offset: .2em; }
 .references { max-width: 800px; margin: 3rem auto; padding-inline: 1.5rem; overflow-wrap: anywhere; }
+.references.referencesWithSharing { margin-bottom: var(--article-closing-bottom); }
+.standaloneClosing { display: flow-root; padding-bottom: var(--article-closing-bottom); }
+/* A terminal visual's section margin must not add another closing gap. */
+.prose:has(+ :global([data-article-closing])) > :last-child { margin-bottom: 0; }
 @media (width < 64rem) {
-  .standard > .references { margin-bottom: 32px; }
+  .standard > .references:not(.referencesWithSharing) { margin-bottom: 32px; }
   .prose > .figure {
     margin-block: 32px;
   }

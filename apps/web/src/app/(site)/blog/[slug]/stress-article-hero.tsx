@@ -5,7 +5,7 @@ import {
   ArticleChart,
   ArticleCta,
 } from '@/components/article-layout';
-import Image from 'next/image';
+import { PreparedStaticImage as Image } from '@/components/site/hero-image';
 import type { Article } from '@/lib/articles/presentation';
 import hero from '../../stress-and-anxiety/stress-and-anxiety.module.css';
 import overlay from '../articles-hero.module.css';

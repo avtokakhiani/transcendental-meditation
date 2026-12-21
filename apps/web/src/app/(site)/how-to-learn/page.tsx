@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 ﻿import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
 import Link from 'next/link';
@@ -8,6 +11,7 @@ import hero from '../stress-and-anxiety/stress-and-anxiety.module.css';
 import styles from './how-to-learn.module.css';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/how-to-learn')!),
   title: 'როგორ ვისწავლო ტრანსცენდენტული მედიტაცია?',
 };
 
@@ -55,7 +59,7 @@ const questions = [
   },
 ];
 
-export default function HowToLearnPage() {
+function HowToLearnPage() {
   return (
     <>
     <section aria-labelledby="learn-heading" className={`${hero.hero} ${styles.hero}`}>
@@ -167,3 +171,5 @@ export default function HowToLearnPage() {
     </>
   );
 }
+
+export default withStaticContent("/how-to-learn",HowToLearnPage);

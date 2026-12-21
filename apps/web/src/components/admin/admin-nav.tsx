@@ -10,6 +10,7 @@ const ITEMS = [
   { label: 'ორგანიზაციების მოთხოვნები', href: '/admin/inquiries', Icon: CalendarDays },
   { label: 'Workspace', href: '/admin/workspace', Icon: CalendarDays },
   { label: 'სტატიები', href: '/admin/posts', Icon: Newspaper },
+  { label: 'კატეგორიები და ავტორები', href: '/admin/taxonomy', Icon: Newspaper },
   { label: 'წიგნები', href: '/admin/books', Icon: BookOpen },
   { label: 'მედია', href: '/admin/media', Icon: ImageIcon },
 ] as const;

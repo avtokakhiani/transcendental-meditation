@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
 import benefitHero from '@/components/site/benefit-hero.module.css';
@@ -12,11 +15,12 @@ import { ResearchCarousel } from './research-carousel';
 const HEADING = 'ტრანსცენდენტული მედიტაცია სტრესისა და შფოთვის შესამცირებლად';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/stress-and-anxiety')!),
   title: { absolute: `${HEADING} | learnTM.ge` },
   description: 'გაეცანი ტრანსცენდენტულ მედიტაციას და მის შესაძლო გავლენას სტრესისა და შფოთვის შემცირებაზე. შეიტყვე მეტი TM-ის პრაქტიკის შესახებ.',
 };
 
-export default function StressAndAnxietyPage() {
+function StressAndAnxietyPage() {
   return (
     <article>
       <section aria-labelledby="stress-anxiety-heading" className={`${styles.hero} ${benefitHero.hero} ${benefitHero.stress}`}>
@@ -61,3 +65,5 @@ export default function StressAndAnxietyPage() {
     </article>
   );
 }
+
+export default withStaticContent("/stress-and-anxiety",StressAndAnxietyPage);

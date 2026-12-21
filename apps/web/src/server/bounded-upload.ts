@@ -1,10 +1,11 @@
+import { submissionOriginAllowed } from '@/lib/submission-origin';
+
 export class UploadRejected extends Error {
   constructor(public status: number) { super('Upload request rejected'); }
 }
 /** Limit actual streamed bytes before multipart parsing, including chunked bodies. */
 export async function boundedUploadForm(request: Request, maximum: number) {
-  const origin = process.env.NODE_ENV === 'production' ? process.env.SITE_URL : new URL(request.url).origin;
-  if (!origin || request.headers.get('origin') !== origin) throw new UploadRejected(403);
+  if (!submissionOriginAllowed(request)) throw new UploadRejected(403);
   if (!request.headers.get('content-type')?.startsWith('multipart/form-data;')) throw new UploadRejected(415);
   const length = request.headers.get('content-length');
   if (length !== null && (!/^\d+$/.test(length) || Number(length) > maximum)) throw new UploadRejected(413);

@@ -1,9 +1,12 @@
 import type { ContentFormat } from '@tm/shared';
-import { sanitizeRichHtml } from '@/server/sanitize';
+import { renderRichHtmlWithImages } from '@/server/sanitize';
+import { loadMediaImages } from '@/server/services/media';
+import { prisma } from '@/server/db';
+import { MediaScope } from './media-scope';
 import { Markdown } from './markdown';
 
 /** Renders stored content in whichever format it was saved in. */
-export function RichContent({
+export async function RichContent({
   content,
   format,
   className = '',
@@ -16,9 +19,9 @@ export function RichContent({
     return (
       <div
         className={`prose prose-tm rich-content max-w-none ${className}`}
-        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(content) }}
+        dangerouslySetInnerHTML={{ __html: renderRichHtmlWithImages(content, await loadMediaImages(prisma, [content])) }}
       />
     );
   }
-  return <Markdown source={content} className={className} />;
+  return <MediaScope sources={[content]}><Markdown source={content} className={className} /></MediaScope>;
 }

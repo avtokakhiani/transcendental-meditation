@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
 import benefitHero from '@/components/site/benefit-hero.module.css';
@@ -14,10 +17,11 @@ import { HealthResearchCarousel } from './health-research-carousel';
 const HEADING = 'ტრანსცენდენტული მედიტაცია ჯანმრთელობის გაუმჯობესებისთვის';
 
 export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/health')!),
   title: { absolute: `${HEADING} | learnTM.ge` },
 };
 
-export default function HealthPage() {
+function HealthPage() {
   return (
     <article>
       <section aria-labelledby="health-heading" className={`${hero.hero} ${styles.hero} ${benefitHero.hero} ${benefitHero.health}`}>
@@ -64,3 +68,5 @@ export default function HealthPage() {
     </article>
   );
 }
+
+export default withStaticContent("/health",HealthPage);

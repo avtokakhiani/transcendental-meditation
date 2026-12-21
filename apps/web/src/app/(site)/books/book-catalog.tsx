@@ -74,9 +74,9 @@ export function BookCatalog({ books }: { books: BookCard[] }) {
   }
 
   return (
-    <section aria-labelledby="catalog-heading" className="mt-4 bg-cream-100 pb-12 sm:mt-6 sm:pb-16 lg:mt-8 lg:pb-[5.5rem]">
+    <section aria-labelledby="catalog-heading" className="mt-3 bg-cream-100 pb-12 sm:mt-5 sm:pb-16 lg:mt-6 lg:pb-[5.5rem]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <h2 id="catalog-heading" className="mb-10 text-center text-2xl font-normal leading-normal text-plum-800 sm:mb-12 sm:text-3xl">ყველა წიგნი</h2>
+        <h2 id="catalog-heading" className="mb-8 text-center text-2xl font-normal leading-normal text-plum-800 sm:mb-10 sm:text-3xl">ყველა წიგნი</h2>
         <div ref={contentRef}>
           {books.length === 0 ? (
             <p className="rounded-3xl bg-cream-200 p-10 text-center text-plum-500">წიგნები მალე დაემატება.</p>
@@ -93,14 +93,16 @@ export function BookCatalog({ books }: { books: BookCard[] }) {
                           coverImageUrl={book.coverImageUrl}
                           featured
                           className="block"
+                          sizes="192px"
                         />
                       </div>
                     </div>
                     <h3 id={`catalog-title-${book.id}`} data-book-title className="mt-5 text-base leading-snug text-plum-800 sm:text-lg">{book.title}</h3>
-                    <p className="mt-1 text-sm text-plum-400">
-                      {book.author !== null ? `${book.author} · ` : ''}
-                      {book.pageCount} გვერდი
-                    </p>
+                    {book.author !== null || book.pageCount > 0 ? <p className="mt-1 text-sm text-plum-400">
+                      {book.author}
+                      {book.author !== null && book.pageCount > 0 ? ' · ' : ''}
+                      {book.pageCount > 0 ? `${book.pageCount} თავი` : null}
+                    </p> : null}
                   </BookContentLink>
                 </li>
               ))}

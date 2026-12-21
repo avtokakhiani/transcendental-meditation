@@ -9,6 +9,10 @@
   padding-bottom: var(--article-sleep-bottom-padding);
 }
 
+/* Closing controls use ordinary flow, with the same gaps on every viewport. */
+.content.withSharing { padding-bottom: var(--article-closing-bottom); }
+.closing.closing { display: block; margin-top: var(--article-sharing-gap); }
+
 .text {
   width: 100%;
   max-width: var(--article-reading-width);
@@ -156,7 +160,7 @@
     min-height: 0;
     padding-block: var(--article-cta-padding);
   }
-  .content:has(+ .cta) { padding-bottom: 32px; }
+  .content:not(.withSharing):has(+ .cta) { padding-bottom: 32px; }
   .cta h2 { font-size: 1.59375rem; }
   .cta h2 + div { margin-top: calc(1.5rem * 1.15); }
   .cta a { margin-top: calc(1.5rem * 1.1); }

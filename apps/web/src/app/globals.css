@@ -114,10 +114,17 @@ button:disabled {
 
 [data-reader-theme='dark'] {
   --reader-bg: #241c28;
-  --reader-desk: #161118;
+  --reader-desk: #241c28;
   --reader-fg: #e6dde8;
   --reader-muted: #a593ab;
   --reader-line: #3a2e3f;
+}
+
+/* Rich text can carry inline foreground colors from the editor. */
+[data-reader-theme='dark'] .reader-text,
+[data-reader-theme='dark'] .reader-text :where(*) {
+  color: var(--reader-fg) !important;
+  -webkit-text-fill-color: currentColor;
 }
 
 [data-reader-theme] .prose-tm {

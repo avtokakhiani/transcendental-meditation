@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import homeHero from '../site/hero-image-assets/home-lossless.webp';
+import homeHero from '../site/static-image-assets/home-q95.webp';
 import { INTRODUCTORY_MEETING_ROUTE } from '@/lib/routes';
 import styles from './hero.module.css';
 

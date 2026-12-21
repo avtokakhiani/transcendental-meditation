@@ -1,0 +1,3 @@
+import {requireUser} from '@/server/auth';
+import {prisma} from '@/server/db';
+export async function GET(){await requireUser();const[categories,tags,contributors]=await Promise.all([prisma.articleCategory.findMany({where:{isActive:true},select:{id:true,name:true},orderBy:{position:'asc'}}),prisma.editorialTag.findMany({where:{mergedIntoId:null},select:{id:true,name:true},orderBy:{name:'asc'}}),prisma.contributor.findMany({where:{isActive:true},select:{id:true,name:true},orderBy:{name:'asc'}})]);return Response.json({categories,tags,contributors},{headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}});}

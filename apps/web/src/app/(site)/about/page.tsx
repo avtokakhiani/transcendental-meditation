@@ -1,3 +1,6 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import { tmCenterLocation } from '@/content/location';
 import type { Metadata } from 'next';
 import Image from '@/components/site/hero-image';
@@ -7,8 +10,10 @@ import benefitHero from '@/components/site/benefit-hero.module.css';
 import introduction from '../blog/[slug]/what-is-tm-intro.module.css';
 import hero from '../stress-and-anxiety/stress-and-anxiety.module.css';
 import styles from './about.module.css';
+import {prisma} from '@/server/db';
 
-export const metadata: Metadata = { title: 'ჩვენ შესახებ' };
+export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/about')!), title: 'ჩვენ შესახებ' };
 
 type TeacherSlot = {
   id: string;
@@ -27,7 +32,9 @@ const teacherSlots: TeacherSlot[] = ['01', '02'].map((id) => ({
   phone: null,
 }));
 
-export default function AboutPage() {
+async function AboutPage() {
+  // Existing placeholders remain until factual public biography text is supplied.
+  const identities=await prisma.contributor.findMany({where:{teacherId:{not:null},isActive:true},select:{id:true,teacherId:true,name:true,description:true}});
   return (
     <div className="bg-cream-100">
       <section aria-labelledby="about-heading" className={`${hero.hero} ${benefitHero.hero} ${styles.hero}`}>
@@ -44,15 +51,16 @@ export default function AboutPage() {
 
       <section className={`${introduction.continuation} ${styles.sectionSpacing}`}>
         <div className={styles.introductionCopy}>
-          <p>learnTM.ge არის საგანმანათლებლო პროექტი, რომლის მიზანია, ტრანსცენდენტული მედიტაციის შესახებ ცოდნა და მისი შესწავლის შესაძლებლობა საქართველოში უფრო ხელმისაწვდომი გახადოს, რათა მეტ ადამიანს ჰქონდეს შესაძლებლობა, განავითაროს საკუთარი პოტენციალი, მიაღწიოს შინაგან სიმშვიდეს და გაიუმჯობესოს ცხოვრების ხარისხი.</p>
+          <p>learnTM.ge არის საგანმანათლებლო პროექტი, რომლის მიზანია, ტრანსცენდენტული მედიტაციის შესახებ ცოდნა და მისი შესწავლის შესაძლებლობა საქართველოში უფრო ხელმისაწვდომი გახადოს, რათა მეტმა ადამიანმა შეძლოს საკუთარი პოტენციალის განვითარება, შინაგანი სიმშვიდის მიღწევა და ცხოვრების ხარისხის გაუმჯობესება.</p>
           <p>ჩვენს ვებგვერდზე გაეცნობით ტრანსცენდენტული მედიტაციის ტექნიკას, მის სარგებელსა და მასთან დაკავშირებულ სამეცნიერო კვლევებს. ასევე იპოვით სტატიებს, წიგნებსა და სხვა საგანმანათლებლო მასალებს მედიტაციის, ცნობიერებისა და პიროვნული განვითარების შესახებ.</p>
-          <p>საიტის მეშვეობით შეგიძლიათ დაუკავშირდეთ ჩვენს სერტიფიცირებულ მასწავლებლებს, ჩაეწეროთ უფასო გაცნობით შეხვედრაზე და გაიაროთ ტრანსცენდენტული მედიტაციის სასწავლო კურსი.</p>
+          <p>ვებგვერდის საშუალებით შეგიძლიათ დაუკავშირდეთ ჩვენს სერტიფიცირებულ მასწავლებლებს, ჩაეწეროთ უფასო გაცნობით შეხვედრაზე და გაიაროთ ტრანსცენდენტული მედიტაციის სასწავლო კურსი.</p>
         </div>
       </section>
 
       <div className="bg-cream-200">
         <section aria-labelledby="teachers-heading" className={`mx-auto max-w-6xl px-5 sm:px-6 lg:px-10 ${styles.sectionSpacing}`}>
           <h2 id="teachers-heading" className="text-center text-2xl font-normal leading-snug sm:text-3xl">ჩვენი მასწავლებლები</h2>
+          {identities.map(p=><div key={p.id} id={'teacher-'+p.teacherId} className="scroll-mt-28">{p.description?<div className="mx-auto mt-8 max-w-3xl"><h3 className="text-xl">{p.name}</h3><p className="mt-3 whitespace-pre-line leading-8">{p.description}</p></div>:null}</div>)}
           <div className={styles.teachersGrid}>
             {teacherSlots.map((teacher) => (
               <article key={teacher.id} className={styles.teacher} aria-labelledby={`teacher-${teacher.id}`}>
@@ -117,7 +125,7 @@ export default function AboutPage() {
               title={tmCenterLocation.mapTitle}
               src={tmCenterLocation.embedUrl}
               className={styles.locationMap}
-              loading="eager"
+              loading="lazy"
               allowFullScreen
               referrerPolicy="no-referrer-when-downgrade"
             />
@@ -127,3 +135,5 @@ export default function AboutPage() {
     </div>
   );
 }
+
+export default withStaticContent("/about",AboutPage);

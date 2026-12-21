@@ -1,11 +1,17 @@
+import {withStaticContent} from '@/components/seo/static-page';
+import {contentMetadata} from '@/server/content-metadata';
+import {staticDescriptor} from '@/lib/seo/static-content';
 import type { Metadata } from 'next';
 import { PrivacyContent } from '@/components/privacy/privacy-content';
+import {showApprovedAnalyticsPolicy} from '@/lib/analytics/activation';
 
-export const metadata: Metadata = { title: 'კონფიდენციალურობის პოლიტიკა', robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  ...contentMetadata(staticDescriptor('/privacy-policy')!), title: 'კონფიდენციალურობის პოლიტიკა', robots: { index: false, follow: false } };
 
-export default function PrivacyPolicyPage() {
+function PrivacyPolicyPage() {
   return <section className="mx-auto max-w-4xl px-5 py-16 sm:px-8">
-    <p className="mb-6 text-sm text-plum-500">გაშვებამდე ვერსია</p>
-    <PrivacyContent titleId="privacy-policy-heading" />
+    <PrivacyContent titleId="privacy-policy-heading" analyticsPolicyPublished={showApprovedAnalyticsPolicy()} />
   </section>;
 }
+
+export default withStaticContent("/privacy-policy",PrivacyPolicyPage);

@@ -9,18 +9,46 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 21rem;
+  max-height: 18.375rem;
   aspect-ratio: auto;
   object-fit: contain;
 }
 
 .coverFrame > div.cover {
-  width: min(100%, 14rem);
+  width: min(100%, 12.25rem);
   aspect-ratio: 2 / 3;
   overflow-wrap: anywhere;
 }
 
+.title { font-size: 1.8rem; }
+
+.descriptionBlock { display: flow-root; }
+.description { overflow: hidden; }
+.descriptionToggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  color: var(--color-plum-700);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.descriptionBlock:has(.descriptionToggle:not([hidden])) + p { margin-top: 0.625rem; }
+.descriptionToggle[hidden] { display: none; }
+.descriptionToggle:focus-visible {
+  outline: 2px solid var(--color-plum-700);
+  outline-offset: 4px;
+}
+
+@media (min-width: 40rem) {
+  .title { font-size: 2.3625rem; }
+}
+
 @media (min-width: 48rem) {
+  .title { font-size: 2.625rem; }
   .coverFrame > img.cover {
     max-height: 23.75rem;
   }

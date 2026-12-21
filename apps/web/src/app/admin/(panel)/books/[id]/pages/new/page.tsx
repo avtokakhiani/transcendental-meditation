@@ -8,7 +8,7 @@ import { listRecentMedia } from '@/server/services/media';
 export default async function NewBookPagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const book = await prisma.book
-    .findUnique({ where: { id }, select: { id: true, title: true, _count: { select: { pages: true } } } })
+    .findUnique({ where: { id }, select: { id: true, slug: true, title: true, _count: { select: { pages: true } } } })
     .catch(() => null);
   if (book === null) notFound();
   const media = await listRecentMedia(prisma);
@@ -20,7 +20,7 @@ export default async function NewBookPagePage({ params }: { params: Promise<{ id
         {book.title}
       </Link>
       <h1 className="mb-8 mt-4 text-2xl font-normal text-plum-900">ახალი გვერდი <span className="text-plum-400">— №{book._count.pages + 1}</span></h1>
-      <BookPageForm bookId={book.id} media={media} />
+      <BookPageForm bookId={book.id} bookSlug={book.slug} bookTitle={book.title} chapterPosition={book._count.pages+1} media={media} />
     </div>
   );
 }

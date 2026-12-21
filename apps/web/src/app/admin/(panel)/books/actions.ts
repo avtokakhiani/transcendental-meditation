@@ -39,7 +39,8 @@ export async function saveBookAction(_previous: FormState, formData: FormData): 
   let saved: { id: string };
   try {
     const intent = publishingIntentSchema.parse(read(formData, 'intent') || 'save');
-    const input = ['save', 'publish'].includes(intent) ? bookDraftSchema.parse(Object.fromEntries(formData)) : undefined;
+    const discovery=formData.has('discovery')?JSON.parse(read(formData,'discovery')):{};
+    const input = ['save', 'publish'].includes(intent) ? bookDraftSchema.parse({...Object.fromEntries(formData),contributions:discovery.contributions}) : undefined;
     saved = await changeBook(prisma, { id: read(formData, 'id') || undefined, version: version(formData), intent, input,
       revisionId: read(formData, 'revisionId') || undefined, alias: read(formData, 'aliasSlug'), actorId: actor.id });
   } catch (error) { return failure(error); }

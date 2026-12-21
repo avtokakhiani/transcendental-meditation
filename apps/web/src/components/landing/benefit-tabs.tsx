@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import type { Route } from 'next';
-import Image from 'next/image';
+import { PreparedStaticImage as Image } from '@/components/site/hero-image';
 import Link from 'next/link';
 import { Artwork, type ArtworkVariant } from '@/components/site/artwork';
 import { CarouselControls } from './carousel-controls';
@@ -157,20 +157,20 @@ export function BenefitTabs() {
               </div>
 
               <div className={`${styles.image} aspect-[100/89] w-full min-w-0 overflow-hidden rounded-2xl [&>img]:size-full [&>img]:object-cover [&>img]:object-center`}>
-                {tab.image ? (
+                {tab.image && index === active ? (
                   <Image
                     src={tab.image}
                     alt={tab.imageAlt ?? 'მომღიმარი ქალი გაშლილი ხელებით ღია ცის ქვეშ.'}
                     width={tab.imageWidth ?? 1734}
                     height={tab.imageHeight ?? 1154}
                     quality={90}
-                    sizes="(min-width: 768px) 45vw, 100vw"
+                    sizes="(min-width: 1152px) 504px, (min-width: 768px) 45vw, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
                     className="size-full object-cover"
                     style={{ objectPosition: '58% center' }}
                   />
-                ) : (
+                ) : !tab.image ? (
                   <Artwork variant={tab.art} label={tab.label} className="size-full" />
-                )}
+                ) : null}
               </div>
               <div className={styles.navigation}><CarouselControls active={active} labels={TABS.map(item => item.label)} select={selectTab} controls={`${baseId}-panels`} label="სარგებლის ნავიგაცია" loop /></div>
             </div>

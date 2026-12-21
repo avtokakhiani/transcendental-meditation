@@ -1,3 +1,5 @@
+import { MediaImage } from './media-image';
+
 const PALETTES = [
   ['#4a3352', '#8e7695', '#f3cf78'],
   ['#5f6d87', '#b4c9da', '#f8f5ea'],
@@ -18,17 +20,19 @@ export function BookCover({
   coverImageUrl,
   className = '',
   featured = false,
+  sizes = '(max-width: 639px) 196px, (max-width: 1023px) 254px, 280px',
 }: {
   title: string;
   author: string | null;
   coverImageUrl: string | null;
   className?: string;
   featured?: boolean;
+  sizes?: string;
 }) {
   const base = `relative ${featured && coverImageUrl !== null ? '' : 'aspect-[2/3]'} overflow-hidden rounded-r-xl rounded-l-sm ${featured ? 'shadow-[0_12px_28px_-12px_rgba(42,27,48,0.3)]' : 'shadow-[0_18px_40px_-18px_rgba(42,27,48,0.55)]'} ${className}`;
 
   if (coverImageUrl !== null) {
-    return <img src={coverImageUrl} alt={title} loading={featured ? 'lazy' : undefined} className={`${base} ${featured ? 'h-auto w-full object-contain' : 'object-cover'}`} />;
+    return <MediaImage src={coverImageUrl} alt={title} sizes={sizes} loading={featured ? 'lazy' : undefined} className={`${base} ${featured ? 'h-auto w-full object-contain' : 'object-cover'}`} />;
   }
 
   const [bg, accent, ink] = PALETTES[hash(title) % PALETTES.length]!;
