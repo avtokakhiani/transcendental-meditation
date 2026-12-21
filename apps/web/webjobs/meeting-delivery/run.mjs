@@ -18,10 +18,22 @@ async function run() {
 async function indexNow(){
  if(process.env.INDEXNOW_ENABLED!=='true'||process.env.INDEXNOW_ACTIVATION_APPROVED!=='true')return;
  const secret=process.env.AUTH_SECRET,port=process.env.PORT||'8080';
- if(!secret||secret.length<32||secret.startsWith('@Microsoft.KeyVault')||!/^\d{2,5}$/.test(port))throw new Error('IndexNow worker configuration requires attention');
+ if(!secret||secret.length<32||secret.startsWith('@Microsoft.KeyVault')||!/^\d{2,5}$/.test(port)){
+  console.error('IndexNow worker configuration requires attention');
+  process.exitCode=1;
+  return;
+ }
  const timestamp=String(Date.now()),signature=createHmac('sha256',secret).update('learntm-indexnow-v1:'+timestamp).digest('hex');
- const response=await fetch('http://127.0.0.1:'+port+'/api/internal/indexnow',{method:'POST',headers:{'x-tm-job-time':timestamp,'x-tm-job-signature':signature},signal:AbortSignal.timeout(20000)});
- if(!response.ok)throw new Error('IndexNow worker requires attention');
+ try{
+  const response=await fetch('http://127.0.0.1:'+port+'/api/internal/indexnow',{method:'POST',headers:{'x-tm-job-time':timestamp,'x-tm-job-signature':signature},signal:AbortSignal.timeout(20000)});
+  if(!response.ok){
+   console.error(`IndexNow worker callback returned HTTP ${response.status}`);
+   process.exitCode=1;
+  }
+ }catch(error){
+  console.error(error?.name==='TimeoutError'?'IndexNow worker callback timed out':'IndexNow worker callback transport failed');
+  process.exitCode=1;
+ }
 }
 async function mediaRenditions() {
   if (process.env.MEDIA_RENDITIONS_ENABLED === 'false') return;
