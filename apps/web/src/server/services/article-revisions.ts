@@ -95,7 +95,8 @@ export async function loadArticleEditor(db: PrismaClient, id: string) {
   const post = await db.post.findUnique({ where: { id }, include: { draftRevision: true, publishedRevision: true,
     slugAliases: true, revisions: { orderBy: { number: 'desc' }, select: { id: true, number: true, createdAt: true, title: true, createdById: true } } } });
   if (!post) return null;
-  const input: ArticleInput = post.draftRevision ? revisionInput(post.draftRevision) : {
+  const editable = post.draftRevision ?? post.publishedRevision;
+  const input: ArticleInput = editable ? revisionInput(editable) : {
     title: post.title, slug: post.slug, displayHeading: null, cardTitle: null, excerpt: post.excerpt, cardExcerpt: null,
     editorialByline: null, category: null, coverImageUrl: post.coverImageUrl, coverImageAlt: null,
     coverCrop: 'center', seoTitle: null, seoDescription: null, layoutKey: 'standard-v1',
@@ -226,7 +227,15 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       body: { format: post.contentFormat as 'html' | 'markdown', serialized: post.content } };
     }
     const parsed = articleInputSchema.parse(input);
-    parsed.discovery=await validateDiscovery(tx,parsed.discovery,provenance.discovery);
+    // A saved draft may already contain category and SEO edits absent from the live revision.
+    // Only an explicit restore should take its discovery snapshot from history.
+    const editing = command.intent === 'save' || command.intent === 'publish';
+    const base = editing && post.draftRevisionId && post.draftRevisionId !== currentRevision?.id
+      ? await tx.postRevision.findUniqueOrThrow({ where: { id: post.draftRevisionId } })
+      : currentRevision;
+    const previous = base?.presentation ? JSON.parse(base.presentation).discovery : undefined;
+    const submitted = editing && previous ? { ...previous, ...parsed.discovery } : parsed.discovery;
+    parsed.discovery = await validateDiscovery(tx, submitted, previous);
     if (parsed.slug !== post.slug) throw new ArticleValidation('შენახული სტატიის მისამართი ამ ეტაპზე უცვლელია.');
     if (protectedPage && (parsed.body.format === 'document' || parsed.body.serialized !== post.content || parsed.layoutKey !== 'tm-introduction-v1')) throw new ArticleValidation('ამ გვერდის ტექსტი და განლაგება დაცულია ცალკე მიგრაციამდე.');
     if (post.slug !== INTRODUCTION_SLUG && parsed.layoutKey === 'tm-introduction-v1') throw new ArticleValidation('ეს განლაგება დაცული გვერდისთვისაა განკუთვნილი.');
