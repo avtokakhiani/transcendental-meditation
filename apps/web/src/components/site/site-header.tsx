@@ -4,7 +4,7 @@ import { ChevronDown, Menu, Phone, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
 import { INTRODUCTORY_MEETING_ROUTE } from '@/lib/routes';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { Logo } from './logo';
@@ -51,7 +51,7 @@ const NAV: ReadonlyArray<NavLink | NavGroup> = [
   },
 ];
 
-function Dropdown({ group }: { group: NavGroup }) {
+function Dropdown({ group, onArticles }: { group: NavGroup; onArticles: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -103,6 +103,8 @@ function Dropdown({ group }: { group: NavGroup }) {
               <li key={item.label}>
                 <Link
                   href={item.href}
+                  scroll={item.href !== '/blog'}
+                  onNavigate={item.href === '/blog' ? onArticles : undefined}
                   onClick={() => setOpen(false)}
                   className="block rounded-xl px-4 py-2.5 text-sm text-plum-700 transition hover:bg-cream-200 hover:text-plum-900"
                 >
@@ -149,6 +151,19 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
     || pathname === '/peace'
     || pathname === '/blog/ra-aris-transtsendentuli-meditatsia';
   const isHomepage = pathname === '/';
+  // Next can keep the previous scroll offset when the listing is already in view.
+  // Only an explicit menu navigation should override the browser's saved position.
+  const articlesRequested = useRef(false);
+  function openArticles() {
+    if (pathname === '/blog') window.scrollTo({ top: 0, behavior: 'instant' });
+    else articlesRequested.current = true;
+  }
+  useLayoutEffect(() => {
+    if (articlesRequested.current && pathname === '/blog' && !window.location.hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    articlesRequested.current = false;
+  }, [pathname]);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [pastHeader, setPastHeader] = useState(false);
@@ -218,7 +233,7 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
         <nav aria-label="მთავარი ნავიგაცია" className={`${styles.desktopNav} items-center gap-7 whitespace-nowrap`}>
           {NAV.map((entry) =>
             'items' in entry ? (
-              <Dropdown key={entry.label} group={entry} />
+              <Dropdown key={entry.label} group={entry} onArticles={openArticles} />
             ) : (
               <Link
                 key={entry.label}
@@ -288,7 +303,7 @@ export function SiteHeader({ previewPathname }: { previewPathname?: string } = {
                 <div key={entry.label} className="border-b border-cream-300 py-4">
                   <p className="pb-2 text-xs uppercase tracking-[0.2em] text-plum-400">{entry.label}</p>
                   {entry.items.map((item) => (
-                    <Link key={item.label} href={item.href} onClick={() => setMenuOpen(false)} className="block py-2 text-lg text-plum-800">
+                    <Link key={item.label} href={item.href} scroll={item.href !== '/blog'} onNavigate={item.href === '/blog' ? openArticles : undefined} onClick={() => setMenuOpen(false)} className="block py-2 text-lg text-plum-800">
                       {item.label}
                     </Link>
                   ))}
