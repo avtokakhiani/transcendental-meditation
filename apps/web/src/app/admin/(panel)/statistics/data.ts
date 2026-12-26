@@ -5,29 +5,91 @@ import { publicArticleCatalog } from '@/server/public-articles';
 import { prisma } from '@/server/db';
 import { publicCategories } from '@/server/public-taxonomy';
 import { publishedBookHeader } from '@/server/services/books';
+import { listPublishedEvergreen } from '@/server/services/published-articles';
 
-export async function titles(paths: string[]) {
- const names=new Map<string,string>();
- for(const path of PUBLIC_LANDINGS) {
- const page=staticDescriptor(path||'/');
- if(page) names.set(page.path,page.title);
- }
- const articles=await publicArticleCatalog().catch(()=>[]);
- for(const article of articles) names.set('/blog/'+article.slug,article.title);
- if(paths.some(path=>path.startsWith('/blog/category/'))){
- const categories=await publicCategories().catch(()=>[]);
- for(const category of categories) names.set('/blog/category/'+category.slug,category.name);
- }
- const slugs=new Set(paths.flatMap(path=>path.match(/^\/books\/([a-z0-9-]+)(?:\/\d+)?$/)?.[1]??[]));
- // Resolve only ranked books, never arbitrary unknown paths from historical traffic.
- const published = slugs.size ? await prisma.book.findMany({where:{status:'published',slug:{in:[...slugs]}},select:{slug:true}}).catch(()=>[]) : [];
- for(const {slug} of published){
- const book=await publishedBookHeader(prisma,slug).catch(()=>null);
- if(!book) continue;
- names.set('/books/'+slug,book.title);
- for(const chapter of book.toc) names.set('/books/'+slug+'/'+chapter.number,book.title+' · '+chapter.title);
- }
- return names;
+type ContentRow = { path: string; label: string; count: number };
+const contentLimit = 10000;
+
+export async function contentRankings(rows: Report['requestPath']) {
+  // A partial path ranking can omit enough chapters to change even the first place.
+  if (rows.length >= contentLimit) return null;
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const raw = row.dimensions?.requestPath;
+    if (!raw?.startsWith('/')) continue;
+    const path = raw.replace(/\/$/, '') || '/';
+    counts.set(path, (counts.get(path) ?? 0) + row.count);
+  }
+  const pages: ContentRow[] = [];
+  const articles: ContentRow[] = [];
+  const books: ContentRow[] = [];
+  function add(group: ContentRow[], path: string, label: string, count = counts.get(path)) {
+    if (count) group.push({ path, label, count });
+  }
+
+  for (const path of [...PUBLIC_LANDINGS, '/terms-of-use']) {
+    const page = staticDescriptor(path || '/');
+    if (page) add(pages, path || '/', page.title);
+  }
+  if ([...counts.keys()].some(path => path.startsWith('/blog/category/'))) {
+    for (const category of await publicCategories()) add(pages, '/blog/category/' + category.slug, category.name);
+  }
+  if ([...counts.keys()].some(path => path.startsWith('/blog/'))) {
+    const [articlesForListing, evergreen] = await Promise.all([
+      publicArticleCatalog(),
+      listPublishedEvergreen(prisma),
+    ]);
+    const catalog = [...articlesForListing, ...evergreen];
+    const canonical = new Set(catalog.map(article => article.canonicalSlug));
+    const unknown = [...counts.keys()].flatMap(path => {
+      const slug = /^\/blog\/([a-z0-9-]+)$/.exec(path)?.[1];
+      return slug && !canonical.has(slug) ? [slug] : [];
+    });
+    if (unknown.length) {
+      const aliases = await prisma.postSlugAlias.findMany({
+        where: { slug: { in: unknown } },
+        select: { slug: true, post: { select: { slug: true } } },
+      });
+      for (const alias of aliases) {
+        const path = '/blog/' + alias.post.slug;
+        counts.set(path, (counts.get(path) ?? 0) + (counts.get('/blog/' + alias.slug) ?? 0));
+      }
+    }
+    for (const article of catalog) {
+      const title = article.revision.displayHeading?.trim() || article.revision.title;
+      add(article.kind === 'article' ? articles : pages, '/blog/' + article.canonicalSlug, title);
+    }
+  }
+
+  const slugs = new Set<string>();
+  for (const path of counts.keys()) {
+    const slug = /^\/books\/([a-z0-9-]+)(?:\/[1-9]\d*)?$/.exec(path)?.[1];
+    if (slug) slugs.add(slug);
+  }
+  if (slugs.size) {
+    const published = await prisma.book.findMany({
+      where: {
+        status: 'published',
+        OR: [{ slug: { in: [...slugs] } }, { slugAliases: { some: { slug: { in: [...slugs] } } } }],
+      },
+      select: { slug: true, slugAliases: { select: { slug: true } } },
+    });
+    for (const { slug, slugAliases } of published) {
+      const book = await publishedBookHeader(prisma, slug);
+      if (!book) continue;
+      let views = 0;
+      for (const key of new Set([slug, ...slugAliases.map(alias => alias.slug)])) {
+        const path = '/books/' + key;
+        views += counts.get(path) ?? 0;
+        for (const number of book.pageNumbers) views += counts.get(path + '/' + number) ?? 0;
+      }
+      add(books, '/books/' + slug, book.title, views);
+    }
+  }
+  for (const group of [pages, articles, books]) {
+    group.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ka'));
+  }
+  return { pages, articles, books };
 }
 
 const day = 86400000;
@@ -94,7 +156,7 @@ async function query(start: number, end: number, detail: boolean): Promise<Repor
   ];
   if (detail) {
     for (const field of ['requestPath','refererHost','countryName','deviceType','userAgentBrowser']) {
-      queries.push(`${field}:${traffic}(limit:1000 orderBy:[count_DESC] ${filter}){count avg{sampleInterval} dimensions{${field}}}`);
+      queries.push(`${field}:${traffic}(limit:${field === 'requestPath' ? contentLimit : 1000} orderBy:[count_DESC] ${filter}){count avg{sampleInterval} dimensions{${field}}}`);
     }
     queries.push(`vitals:rumWebVitalsEventsAdaptiveGroups(limit:1 ${filter}){
       count avg{sampleInterval} sum{lcpTotal inpTotal clsTotal}

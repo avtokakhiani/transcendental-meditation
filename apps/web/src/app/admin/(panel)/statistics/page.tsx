@@ -1,5 +1,5 @@
 import { requirePrivacyAdministrator } from '@/server/auth';
-import { analytics, buckets, localDay, period, records, titles } from './data';
+import { analytics, buckets, localDay, period, records, contentRankings } from './data';
 import { Trend } from './trend';
 import { CANONICAL_ORIGIN } from '@/lib/seo/public-content';
 
@@ -193,32 +193,7 @@ async function Traffic({ data, start, end }: { data: Report; start: number; end:
     ...p,
     label: hourly ? date(localDay(start)) + ' · ' + p.label : date(p.label),
   }));
-  const paths = data.requestPath.map((row) => ({
-    path: row.dimensions!.requestPath!,
-    count: row.count,
-  }));
-  const names = await titles(
-    paths
-      .slice(0, 10)
-      .concat(
-        ...[/^\/blog\/[a-z0-9-]+$/, /^\/books\/[a-z0-9-]+(?:\/\d+)?$/].map((re) =>
-          paths.filter((p) => re.test(p.path)).slice(0, 20),
-        ),
-      )
-      .map((p) => p.path),
-  );
-  const pages = paths.map(({ path, count }) => ({
-    path,
-    count,
-    label: names.get(path) ?? path.replaceAll('-', ' '),
-  }));
-  const chapters = pages.filter((p) => /^\/books\/[a-z0-9-]+\/\d+$/.test(p.path));
-  const byBook = new Map<string, number>();
-  for (const chapter of chapters) {
-    const path = chapter.path.slice(0, chapter.path.lastIndexOf('/'));
-    byBook.set(path, (byBook.get(path) ?? 0) + chapter.count);
-  }
-  const limited = paths.length >= 1000;
+  const rankings = await contentRankings(data.requestPath).catch(() => undefined);
   const hosts = breakdown(
     data,
     'refererHost',
@@ -251,31 +226,19 @@ async function Traffic({ data, start, end }: { data: Report; start: number; end:
         </details>
       </div>
       <h2 className="text-xl">პოპულარული კონტენტი</h2>
-      <p>ნახვები · წილი თითოეული ჯგუფის ყველა გაზომილი ნახვიდან. ნაჩვენებია მაქსიმუმ 10 შედეგი.</p>
-      <div className={grid}>
-        <Ranking limited={limited} title="ყველა გვერდი" rows={pages} />
-        <Ranking
-          limited={limited}
-          title="სტატიები"
-          rows={pages.filter((p) => /^\/blog\/[a-z0-9-]+$/.test(p.path))}
-        />
-        <Ranking
-          limited={limited}
-          title="წიგნის აღწერის ნახვები"
-          rows={pages.filter((p) => /^\/books\/[a-z0-9-]+$/.test(p.path))}
-        />
-        <Ranking
-          limited={limited}
-          title="თავების ნახვები წიგნების მიხედვით"
-          rows={[...byBook]
-            .map(([path, count]) => ({ path, count, label: names.get(path) ?? path }))
-            .sort((a, b) => b.count - a.count)}
-        />
-      </div>
-      <Ranking limited={limited} title="თავების მისამართების გაზომილი ნახვები" rows={chapters} />
-      <p className="text-xs">
-        უწყვეტი კითხვისას ყველა გადასვლა არ აღირიცხება. ნახვა თავის დასრულებას არ ნიშნავს.
-      </p>
+      {rankings ? (
+        <>
+          <p>ნახვები · თითოეულ ჯგუფში ნაჩვენებია პირველი 10 შედეგი. წიგნის ნახვებში შედის აღწერისა და თავების გაზომილი ნახვები.</p>
+          <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <Ranking limited={false} title="გვერდები" rows={rankings.pages} />
+            <Ranking limited={false} title="სტატიები" rows={rankings.articles} />
+            <Ranking limited={false} title="წიგნები" rows={rankings.books} />
+          </div>
+          <p className="text-xs">წილი დათვლილია შესაბამისი ჯგუფის ყველა ამოცნობილი ნახვიდან. უწყვეტი კითხვისას ყველა გადასვლა არ აღირიცხება.</p>
+        </>
+      ) : (
+        <p>{rankings === null ? 'მისამართების სია არასრულია. რეიტინგისთვის აირჩიეთ მოკლე პერიოდი.' : 'კონტენტის მონაცემები დროებით მიუწვდომელია.'}</p>
+      )}
       <h2 className="text-xl">აუდიტორია · ნახვები</h2>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Ranking
