@@ -2,6 +2,295 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
+## Consolidated release preparation — 26 December 2026, Asia/Tbilisi
+
+Awaiting approval. The December 23 checkpoint below remains the baseline.
+The December 22 Peace correction and IndexNow activation are already live.
+Supersede the Cloudflare opt-in instructions below with owner-approved automatic
+public measurement, manual snippet mode only, no edge injection. Preserve GA4
+off, origin restrictions, scheduler flags and receipts. Confirm the applicable
+legal basis and publication date before activation.
+
+1. Capture the approved tracked and untracked source together, including both
+   route layouts, statistics directory, beacon, image helpers and tests. Exclude
+   local secrets and evidence. Qualify one immutable ZIP after approval. No
+   migration, seeding or media backfill is indicated.
+2. Preserve the current ZIP and verify its digest against the December 22 record.
+   Save encrypted settings including absent keys, reference URIs and slot flags,
+   edge settings and current build ID. Check SQL point-in-time recovery coverage
+   and the outstanding retention review. Retain original blobs and manifests.
+3. Deploy with both new switches off. Allow for B1 restart and warm-up.
+   Verify health, worker callbacks and admin authentication. Enable
+   CLOUDFLARE_IMAGES_ENABLED=true and verify real same-zone delivery and original
+   fallback. Use the three Cloudflare analytics settings below with the actual
+   Tbilisi publication date after disclosure approval. Warn before each recycle.
+4. Check a direct chapter reload, continuous navigation, ten-entry TOC toggle,
+   blog entry/back, mobile chart, public beacon singleton and private exclusion,
+   privacy page/modal and authenticated statistics including DB totals.
+5. Application deployment supplies preset formatting support, responsive chart,
+   hero and book layout. No approved production revision IDs or editorial
+   payloads are identified here. Publish only separately approved text, emphasis,
+   chart data or media selection edits. Compare reviewed baseline, current live
+   revision and current draft per slug. Preserve both snapshots, IDs, version,
+   slug and media references in protected storage. Stop on drift or unrelated
+   drafts. Apply only reviewed deltas via the normal version-checked editor
+   publication workflow, one article at a time. Record new IDs and verify public
+   rendering. Never import the local database or bulk republish.
+6. On failure disable affected flags and restore saved settings, including
+   removing newly added keys. For incompatible editorial changes first restore
+   prior published snapshots through version-checked revisions while the new
+   editor is available, only if live and draft still match release receipts.
+   Resolve conflicts manually. Restore the qualified ZIP if needed and verify
+   health, workers and public pages. Keep privacy ledger and newer writes intact.
+   Recover missing rows from isolated recovery copies only with separate approval.
+
+## Project handover — 23 December 2026, Asia/Tbilisi
+
+**Production origin restrictions are active. Reader navigation, Cloudflare
+Images and Cloudflare Web Analytics are implemented locally and await release.**
+This checkpoint records current status and supersedes outdated activation and
+deployment status in the historical entries below. It reuses completed checks
+and retained evidence. All historical documentation and pending work are preserved.
+
+### Production and completed operational work
+
+- The 22 December production checkpoint confirms build `bHz5PRKkPG0dSomTasbvL`
+  on B1, one instance, including the IndexNow diagnostics and Peace image
+  correction. The qualified ZIP is retained in
+  `%LOCALAPPDATA%/learnTM/prelaunch/consolidated-activation-diagnostics-peace-20261222/`
+  (SHA-256 `a357bd11310950f6432432381c59e7930d4f24b4137bf037d46c6902cdd1a447`).
+  IndexNow activation succeeded on 22 December: 8 existing and 13 newly
+  inventoried URLs accepted (HTTP 200, one attempt each), with unchanged
+  original receipts and no replay on the next natural run. Both IndexNow
+  activation flags remain enabled. A startup callback HTTP 503 recovered;
+  intermittent cold-start latency remains a known B1 limitation. See
+  `indexnow-reactivation-20261222/activation-final.json` in the same evidence root.
+  GA4 remains inactive. The local GA4 initialization/withdrawal correction was
+  qualified on 22 December with intercepted real Google-tag traffic; its
+  implementation and previous privacy preparation are retained for future use.
+
+- **Azure origin access, implemented 23 December:** subscription `learnTM Production`,
+  resource group `rg-learntm-prod`, App Service `app-learntm-prod`. The main
+  unmatched action is now `Deny`, with the following Allow rules:
+
+  | Rule | Priority | Sources |
+  | --- | ---: | --- |
+  | `Allow-Admin-IP` | 100 | Existing administrator IP |
+  | `Allow-Cloudflare-IPv4-1` | 200 | 8 official IPv4 ranges |
+  | `Allow-Cloudflare-IPv4-2` | 210 | 7 official IPv4 ranges |
+  | `Allow-Cloudflare-IPv6-1` | 220 | 7 official IPv6 ranges |
+
+  All 22 ranges were fetched from the official Cloudflare lists at cutover.
+  Public network access remains Enabled. SCM/Kudu independently retains
+  `Allow-Operator-IP` (priority 100), unmatched `Deny`, and
+  `scmIpSecurityRestrictionsUseMain=false`. Certificates and authentication
+  configuration were preserved. The dependency review confirmed operator SCM
+  deployment access, native health, and local loopback WebJob callbacks for
+  meeting delivery, media and IndexNow; no further main-site exception was
+  required. External direct-origin/default-hostname access now requires an
+  allowed source. Keep public integrations on the canonical domain.
+
+  Acceptance passed: apex HTTP 308 to canonical www, www HTTP 200, readiness
+  and health HTTP 200 on both domains, Entra canonical callback and owner-confirmed
+  administrator sign-in, native HealthCheckStatus 100, two natural WebJob
+  successes, and HTTP 403 with Azure's forbidden-IP header from a non-allowed
+  origin probe. No rollback was required. The complete range inventory and
+  configuration backup are in
+  `%LOCALAPPDATA%/learnTM/prelaunch/origin-lockdown-20261223T130509Z/`
+  (`cloudflare-ranges.json`, `before-access.json`, `rollback-main.json`,
+  `after-access.json`, `final-verification.json`). If critical access fails,
+  restore the saved main-site rules and original unmatched `Allow` action
+  using `rollback-main.json`, preserving independent SCM configuration, then
+  verify the affected dependency. Keep the official ranges current using
+  [Cloudflare's published IP lists](https://www.cloudflare.com/ips/).
+
+### Local implementation and completed verification
+
+- **Reader:** progressive insertion of adjacent chapter sheets, scroll anchoring
+  and insufficient scroll range for a short final sheet could displace a direct
+  chapter entry and make the visibility tracker select the previous chapter.
+  The generic fix preserves the requested entry and internal jump destination,
+  anchors layout updates immediately, supplies final-sheet scroll space and
+  measures loaded chapters near the header. Reader state remounts on a different
+  direct entry. Existing URLs, numbering, continuous scroll and separate Continue
+  Reading remain supported. Targeted browser checks for chapters 1–3 and a
+  future chapter passed with temporary local fixtures (local database has no
+  published books); fixtures were removed. Production content acceptance awaits
+  release.
+
+- **Cloudflare Images Free:** same-zone transformations are enabled in Cloudflare
+  with a 5,000 unique monthly transformation allowance. The application integration
+  is opt-in. Eligible public uploaded static JPEG, PNG and WebP images use five
+  fixed widths (320, 640, 960, 1280, 1920), scale-down, quality 90 and `format=auto`
+  through `/cdn-cgi/image/`. Original high-quality Blob files, aspect ratio, alt
+  text, SEO/OG originals, book illustrations and existing ready renditions are
+  preserved. Private media, logos/icons, SVG, animated images and prepared static
+  assets are excluded. Eligibility requires inspected dimensions of at least
+  320 × 128, at most 100 megapixels/100 MB, and excludes logo/icon filenames.
+  The source must be an eligible same-zone `/api/media/<id>` URL; local/Azure
+  default hosts retain ordinary delivery. The shared image
+  helpers and rich-content handler cover responsive `srcset`, including
+  progressively inserted reader HTML, with `onerror=redirect` and one-shot
+  application fallback to the original (including quota failure). The `edge`
+  media state avoids redundant Azure rendition processing for eligible inspected
+  uploads/pending rows; existing manifests and original files are retained.
+  This delivery path also bypasses Next.js image re-encoding.
+  Disabling the switch resumes ordinary delivery/processing. Older media without
+  sufficient inspection metadata remains on the original path until inspected.
+  Ten focused tests, TypeScript and live local browser checks passed, including
+  mocked quota failure, original failure without a loop, late-inserted content,
+  responsive selection and exclusions. Actual Cloudflare transformations, edge
+  cache performance and monthly consumption remain unmeasured. Five widths
+  mean about 1,000 distinct eligible images if every image uses all five widths;
+  actual demand varies. Retain same-zone source restrictions, avoid arbitrary
+  external sources and monitor direct transformation URL abuse and quota use.
+
+- **Cloudflare Web Analytics Free:** official module beacon with the supplied
+  site token, consented canonical public paths only. Admin, authentication,
+  previews, private/unknown paths, unsafe queries and private same-site
+  referrers are excluded. Existing
+  Georgian policy/modal and consent UI now support the Cloudflare disclosure and
+  separate version-2 consent with six-month expiry. Old GA4 consent does not
+  authorize it. Singleton loading and document navigation at eligibility
+  boundaries prevent duplicate beacons and private SPA collection; withdrawal
+  reloads the document and cross-tab consent is respected. GA4 remains available
+  but inactive. No custom events or manual pageviews were added. Nine focused
+  analytics tests, TypeScript, local consent/browser checks and the real official
+  beacon with intercepted collection passed. Modern Chromium recorded one
+  pageview per public Next.js navigation and reader chapters 1–3. The documented
+  History API fallback recorded reader entry only for continuous chapter changes
+  using `replaceState`; older browsers therefore undercount chapter-level views.
+  Public boundary navigation and withdrawal passed; temporary fixtures were
+  removed. No live analytics data was submitted. See
+  [Cloudflare SPA tracking](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/).
+
+### Pending working tree and configuration
+
+Branch `reconcile/azure-sql-blob`, HEAD
+`d20cb0d644936b82342c2bcb38e206b5e01fce8b`. The current tracked and untracked
+local changes constitute the next release source. In addition to the reader,
+image and analytics changes above, preserve earlier pending article preset
+emphasis controls (`plainTextFields`, editor, rendering, validation and focused
+test), mobile insomnia chart width and book-description collapse correction,
+GA4 runtime/policy fixes and the previous action-plan update. Review those
+existing edits with the new work during release preparation. In particular,
+include these six untracked implementation/test files under `apps/web/`:
+
+- `src/app/(reader)/layout.tsx`
+- `src/components/public-media-images.tsx`
+- `src/server/cloudflare-images.ts`
+- `src/lib/analytics/cloudflare.ts`
+- `tests/cloudflare-images.test.ts`
+- `tests/cloudflare-analytics.test.ts`
+
+New runtime settings for the future deployed release (leave inactive until the
+applicable activation is authorized):
+
+| Variable | Activation value |
+| --- | --- |
+| `CLOUDFLARE_IMAGES_ENABLED` | `true` for eligible edge media delivery and worker coordination |
+| `CLOUDFLARE_ANALYTICS_ENABLED` | `true` for Cloudflare analytics |
+| `CLOUDFLARE_ANALYTICS_ACTIVATION_APPROVED` | `true` when approved |
+| `CLOUDFLARE_ANALYTICS_POLICY_PUBLICATION_DATE` | Actual publication date, ISO `YYYY-MM-DD` in Asia/Tbilisi |
+
+Keep `ANALYTICS_ENABLED` and `ANALYTICS_ACTIVATION_APPROVED` unset/off for GA4;
+its existing date and reviewed/conversion path settings remain documented below.
+Keep `INDEXNOW_ENABLED=true` and `INDEXNOW_ACTIVATION_APPROVED=true` with the
+existing key and scheduler. Cloudflare analytics requires production mode, both
+flags and a valid, non-future publication date. Select manual JS Snippet
+installation in the Cloudflare Web Analytics dashboard and disable automatic
+injection so consent and routing remain under application control. For Images,
+retain same-zone sources and restrict permitted sources to the public media
+paths on the two zone hostnames where supported. No new secrets, infrastructure,
+paid plan or database migration is required. Neither new application integration
+has been activated in production.
+
+### Deferred work and next authorized session
+
+1. WAF review is complete; no WAF changes were applied. Proposed Free rules
+   block external `/api/internal/` and development-only paths
+   `/api/admin/calendar-test/`, `/admin/calendar-test` and
+   `/api/admin/workspace/start`, and reject invalid-origin/content-type POSTs
+   to public forms.
+   The single proposed rate rule covers `/api/meetings/register` and
+   `/api/corporate-inquiries`, excluding verified bots, at 15 requests per IP per
+   10 seconds with 10-second mitigation. Preserve login/MFA, normal readers,
+   crawlers, media, health and automated jobs. Apply only on separate approval.
+2. Preserve and review the complete working tree, then qualify a consolidated
+   release when authorized. Reuse completed targeted evidence; check only
+   release-specific and affected behavior. The old Azure media post-admission
+   deferral cause remains unknown; edge delivery still needs live acceptance.
+3. After authorized deployment, separately enable Images and Web Analytics
+   using the settings/dashboard choices above. Check real edge formats, caching,
+   quota/fallback and consented analytics on canonical public pages (including
+   reader chapters where the browser supports them). Disable the relevant flag
+   on failure. The previous qualified ZIP and origin-access backup remain retained.
+4. Keep GA4 activation deferred and preserve IndexNow's successful scheduling
+   and receipts. Continue existing monitoring and outstanding retention/recovery
+   tasks in the historical plan, including the 24 December backup retention review.
+
+Local browser verification last used the host Next.js development server at
+`http://localhost:31997` with SQL Server and Azurite in Docker. Resume via
+`powershell -ExecutionPolicy Bypass -File .\start-dev.ps1` if needed; preserve
+local data and media and keep credentials in ignored `apps/web/.env`.
+This handover itself is documentation only. No audits or tests were repeated,
+and no code, build, deployment, commit, production configuration or data was changed.
+
+## GA4 activation preparation - 21 December 2026
+
+**Prepared locally; activation and account changes remain pending.** Reuse
+the existing `learnTM.ge` web stream, measurement ID `G-6CXE9788B9`, owner
+approved privacy wording, six-month consent, and Basic Consent Mode. Retain
+the prior policy, consent/browser and mocked tracking qualification, including
+zero Analytics requests before consent and the disabled advertising signals.
+The deployed ZIP already contains the measurement ID and server-side runtime
+activation flags/allowlists. There is no need for another tag, integration,
+account, dependency or analytics-specific infrastructure.
+
+The approved policy had the same embedded 22 November date as the inactive
+policy. Corrected locally: the production provider and both policy interfaces
+now share the existing approval flags and a valid actual publication date from
+`ANALYTICS_POLICY_PUBLICATION_DATE` (ISO `YYYY-MM-DD`, Tbilisi date). The approved
+Georgian text changes only at its date line. Missing, invalid or future dates
+keep production inactive. The original inactive text/date and development
+preview remain available. Four targeted activation/policy tests and TypeScript
+checking passed. The running host development policy page returned HTTP 200,
+displayed the unchanged preview date and contained no external Analytics tag.
+
+**Next release:** include this small date correction alongside the committed
+IndexNow scheduler diagnostics and undeployed Peace image correction in one
+qualified build. Once that artifact is deployed, GA4 activation itself uses
+runtime App Service configuration, including the actual publication date;
+it does not require another build. Leave all activation settings unset/off
+during preparation and deployment qualification.
+
+Prepare the following for a separately authorized activation window:
+
+- `ANALYTICS_ENABLED=true`, `ANALYTICS_ACTIVATION_APPROVED=true`, the actual
+  `ANALYTICS_POLICY_PUBLICATION_DATE`, and explicitly reviewed JSON arrays for
+  `ANALYTICS_REVIEWED_PATHS` and `ANALYTICS_CONVERSION_PATHS`. A conservative
+  initial pageview scope for confirmation is `["/about","/books"]`, based on the
+  retained public sitemap and general educational page source. Start with
+  `[]` for conversions until the separate form-context/payload check passes.
+  Review expansion and consented key events on the two existing meeting and
+  corporate success paths at activation. Keep health/sensitive content,
+  private/preview/admin routes, query strings and fragments outside collection.
+- Reuse owner-confirmed 14-month event/user retention, reset disabled, saved
+  DPA and Primary Contact, disabled advertising/data-sharing and granular
+  data options. Verify only previously unconfirmed saved settings and the
+  internal-traffic identification/filter in Testing mode. Preserve the existing
+  unaccepted Google User Data Collection Acknowledgement until its established
+  owner/disclosure requirements are satisfied.
+- Retain explicit application pageviews with `send_page_view:false`; ensure
+  enhanced-measurement history pageviews are off. Site search/form interactions
+  remain disabled. Verify safe automatic-event payloads or disable the relevant
+  outbound-click/download/video/scroll feature before enabling collection.
+  Qualify the actual consented Google requests, duplication, withdrawal and
+  successful-event/key-event behavior in the authorized activation window.
+
+GA4 and IndexNow stay inactive. No production or Google account settings,
+build, deployment or live analytics collection were changed in this checkpoint.
+
 ## Undeployed Peace gathering image correction - 21 December 2026
 
 The Peace page's Hyderabad group photograph now uses a native-resolution,
