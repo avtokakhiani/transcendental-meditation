@@ -1,6 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { adminPagination, adminPage, adminSearch } from '../../lib/admin-pagination';
-import { parseImageManifest, type MediaImages, type ImageManifest } from '../../lib/media-images';
+import { cloudflareImageEligible, parseImageManifest, type MediaImages, type ImageManifest } from '../../lib/media-images';
 
 /** Batch only referenced media, never the complete catalog or an external URL. */
 export async function loadMediaImages(db: PrismaClient, sources: (string | null | undefined)[]): Promise<MediaImages> {
@@ -10,12 +10,16 @@ export async function loadMediaImages(db: PrismaClient, sources: (string | null 
     ...[...(source ?? '').matchAll(/"mediaId"\s*:\s*"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/gi)].map(match => match[1]!.toLowerCase()),
   ]))];
   if (!ids.length) return {};
-  const rows: { id: string; imageManifest: string | null; contentType: string }[] = [];
+  const rows: { id: string; imageManifest: string | null; imageState: string | null; contentType: string; originalName: string; byteSize: number }[] = [];
   for (let offset = 0; offset < ids.length; offset += 128) rows.push(...await db.media.findMany({
-    where: { id: { in: ids.slice(offset, offset + 128) }, imageState: 'ready' }, select: { id: true, imageManifest: true, contentType: true },
+    where: { id: { in: ids.slice(offset, offset + 128) } }, select: { id: true, imageManifest: true, imageState: true, contentType: true, originalName: true, byteSize: true },
   }));
   const images: MediaImages = {};
-  for (const row of rows) { const image = parseImageManifest(row.imageManifest); if (image) images[row.id.toLowerCase()] = { ...image, originalContentType: row.contentType as ImageManifest['originalContentType'] }; }
+  for (const row of rows) {
+    const image = parseImageManifest(row.imageManifest);
+    if (image) images[row.id.toLowerCase()] = { ...image, originalContentType: row.contentType as ImageManifest['originalContentType'],
+      variants: row.imageState === 'ready' ? image.variants : [], edgeEligible: cloudflareImageEligible(image, row) };
+  }
   return images;
 }
 

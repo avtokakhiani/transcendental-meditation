@@ -1,10 +1,11 @@
 'use client';
 
-import { BookOpen, CalendarDays, ExternalLink, Image as ImageIcon, Newspaper } from 'lucide-react';
+import { BookOpen, CalendarDays, ChartColumn, ExternalLink, Image as ImageIcon, Newspaper } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const ITEMS = [
+  { label: 'სტატისტიკა', href: '/admin/statistics', Icon: ChartColumn },
   { label: 'მონაცემთა დაცვა', href: '/admin/privacy', Icon: CalendarDays },
   { label: 'შეხვედრები', href: '/admin/meetings', Icon: CalendarDays },
   { label: 'ორგანიზაციების მოთხოვნები', href: '/admin/inquiries', Icon: CalendarDays },

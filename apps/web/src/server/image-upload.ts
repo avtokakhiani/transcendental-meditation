@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { stat } from 'node:fs/promises';
 import type { PrismaClient } from '@/generated/prisma/client';
-import { parseImageManifest, renditionName } from '@/lib/media-images';
+import { cloudflareImageEligible, parseImageManifest, renditionName } from '@/lib/media-images';
+import { cloudflareImagesConfigured } from './cloudflare-images';
 import { buildBlobName, isAllowedImageType, openMediaBlob, uploadImageFile } from './storage';
 import { processImage, stageImageStream, renditionInputLimit, inspectOriginalImage, canProcessInApplication, withImageJob, ImageProcessingOfflineRequired } from './image-processing';
 import { UploadRejected } from './bounded-upload';
@@ -11,12 +12,14 @@ export async function finishImageUpload(db: PrismaClient, directory: string, ori
   if (!isAllowedImageType(result.contentType)) throw new UploadRejected(415);
   const input = path.join(directory, 'input'), byteSize = (await stat(input)).size;
   const id = crypto.randomUUID(), blobName = buildBlobName(result.contentType);
+  const name = originalName.replace(/[\r\n\0]/g, '').slice(0, 260) || 'image';
+  const edge = cloudflareImagesConfigured() && cloudflareImageEligible(result.manifest, { contentType: result.contentType, originalName: name, byteSize });
   await uploadImageFile(blobName, input, result.contentType, result.manifest.originalSha256, byteSize);
   const row = await db.media.create({ data: { id, blobName, contentType: result.contentType,
-    byteSize, originalName: originalName.replace(/[\r\n\0]/g, '').slice(0, 260) || 'image', uploadedById,
-    imageState: 'pending', imageManifest: JSON.stringify(result.manifest) }, select: { id: true } });
+    byteSize, originalName: name, uploadedById,
+    imageState: edge ? 'edge' : 'pending', imageManifest: JSON.stringify(result.manifest) }, select: { id: true } });
   return { id: row.id, url: `/api/media/${row.id}`, image: result.manifest,
-    canProcess: result.eligible && canProcessInApplication(), renditionState: 'pending' as const };
+    canProcess: !edge && result.eligible && canProcessInApplication(), renditionState: edge ? 'edge' as const : 'pending' as const };
 }
 
 /** Called only after a successful authenticated upload response, never by public delivery. */
@@ -34,7 +37,7 @@ async function publishRenditions(db: PrismaClient, id: string, directory: string
   }
   if (result.contentType === 'image/tiff') result.manifest.defaultBlob = renditionName(id, result.manifest.variants[result.manifest.variants.length - 1]!.key);
   signal?.throwIfAborted();
-  const updated = await db.media.updateMany({ where: { id, OR: [{ imageState: null }, { imageState: 'pending' }, { imageState: 'failed' }, { imageState: 'deferred' }, { imageState: 'processing' }, { imageState: 'offline-processing' }] },
+  const updated = await db.media.updateMany({ where: { id, OR: [{ imageState: null }, { imageState: 'pending' }, { imageState: 'failed' }, { imageState: 'deferred' }, { imageState: 'edge' }, { imageState: 'processing' }, { imageState: 'offline-processing' }] },
     data: { imageManifest: JSON.stringify(result.manifest), imageState: 'ready' } });
   if (!updated.count) {
     const current = await db.media.findUnique({ where: { id }, select: { imageManifest: true } });
@@ -44,7 +47,7 @@ async function publishRenditions(db: PrismaClient, id: string, directory: string
 }
 
 /** Additive and resumable: ready manifests and original blobs are never overwritten. */
-export async function processExistingImage(db: PrismaClient, id: string, directory: string, signal?: AbortSignal, freshUpload = false,storage=defaultStorage) {
+export async function processExistingImage(db: PrismaClient, id: string, directory: string, signal?: AbortSignal, freshUpload = false,storage=defaultStorage, preferEdge = false) {
   const row = await db.media.findUnique({ where: { id } });
   if (!row) throw new UploadRejected(404);
   const previous = parseImageManifest(row.imageManifest);
@@ -58,6 +61,15 @@ export async function processExistingImage(db: PrismaClient, id: string, directo
   if (!download.readableStreamBody) throw new UploadRejected(503);
   await stageImageStream(download.readableStreamBody, directory, signal ? AbortSignal.any([signal, AbortSignal.timeout(60_000)]) : AbortSignal.timeout(60_000));
   const inspection = await inspectOriginalImage(directory, previous?.profile === 'photo' ? 'auto' : 'detail', signal);
+  if (preferEdge && cloudflareImageEligible(inspection.manifest, row)) {
+    if (inspection.contentType !== row.contentType || previous && previous.originalSha256 !== inspection.manifest.originalSha256) throw new UploadRejected(422);
+    signal?.throwIfAborted();
+    const updated = await db.media.updateMany({ where: { id, imageState: 'processing' }, data: {
+      imageState: 'edge', imageManifest: JSON.stringify(inspection.manifest),
+    } });
+    if (!updated.count) throw new UploadRejected(409);
+    return { id, skipped: true, edge: true } as const;
+  }
   if (!inspection.eligible && renditionInputLimit() <= 4 * 1024 * 1024) throw new UploadRejected(422);
   // TIFF cannot fall back to a browser-readable original. Defer conversions that
   // cannot retain a native-resolution display within the existing output bounds.

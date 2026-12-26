@@ -16,6 +16,10 @@ test('basic consent mode: no pre-consent tag, no unsafe payloads, visible visits
   const beforeConsentReceipt={};trackConfirmedSuccess('corporate_inquiry',beforeConsentReceipt);
   storage.set(CONSENT_KEY,JSON.stringify(makeConsent('accepted')));startAnalytics();assert.equal(scripts.length,1);scripts[0]!.onload?.();
   const queue=window.dataLayer as Array<ArrayLike<unknown>>;const events=()=>queue.map(x=>Array.from(x)).filter(x=>x[0]==='event');
+  const commands=queue.map(x=>Array.from(x));
+  const setIndex=commands.findIndex(x=>x[0]==='set');
+  assert.deepEqual(commands[setIndex],['set',{send_page_view:false}]);
+  assert(setIndex<commands.findIndex(x=>x[0]==='js')&&setIndex<commands.findIndex(x=>x[0]==='config'));
   assert.equal(events().length,1);trackPageView();trackPageView();assert.equal(events().length,1);
   // Prefetching is not observable by the tracker. Only an actual visible URL change counts.
   location.pathname='/books/example/2';trackPageView();assert.equal(events().length,2);

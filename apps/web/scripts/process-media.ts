@@ -34,7 +34,10 @@ async function main() {
   const remote=operator?await (await import('./media-operator')).createMediaOperator():null;
   const db = remote?.db??createPrismaClient();
   try {
-    const rows = await db.media.findMany({ where: { AND: [{ OR: [{ imageState: null }, { imageState: { in: ['pending', 'failed', 'deferred'] } }] }], OR: [{ imageManifest: null }, { imageState: 'failed' }, { imageState: 'deferred' },
+    // Edge-owned images are omitted from automatic backfills. An operator can
+    // still request a particular original for offline rendition generation.
+    const states = ['pending', 'failed', 'deferred', ...(id ? ['edge'] : [])];
+    const rows = await db.media.findMany({ where: { AND: [{ OR: [{ imageState: null }, { imageState: { in: states } }] }], OR: [{ imageManifest: null }, { imageState: 'failed' }, { imageState: 'deferred' }, ...(id ? [{ imageState: 'edge' }] : []),
       { imageState: 'pending', createdAt: { lt: new Date(Date.now() - 5 * 60_000) } }], ...(id ? { id } : after ? { id: { gt: after } } : {}) }, orderBy: { id: 'asc' }, take: limit, select: { id: true } });
     console.log(JSON.stringify({ apply, local, candidates: rows.map(row => row.id), resumeAfter: after }));
     for (const row of rows) {
@@ -45,7 +48,7 @@ async function main() {
           // The server owns a different host lease. Claim in SQL too, so a
           // selected pending item cannot be encoded by both paths concurrently.
           const claim = await db.media.updateMany({ where: { id: row.id, OR: [{ imageState: null },
-            { imageState: { in: ['pending', 'failed', 'deferred'] } }] }, data: { imageState: 'offline-processing' } });
+            { imageState: { in: states } }] }, data: { imageState: 'offline-processing' } });
           if (!claim.count) throw new UploadRejected(409);
           try { return await processExistingImage(db, row.id, directory,controller.signal,false,remote?.storage); }
           catch (error) {

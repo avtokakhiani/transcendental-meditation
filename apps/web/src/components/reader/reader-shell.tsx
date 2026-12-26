@@ -28,7 +28,7 @@ const THEME_SWATCH: Record<ReaderTheme, string> = {
   dark: 'bg-[#241c28] text-[#e6dde8]',
 };
 
-/** A page counts as "current" once its top passes this fraction of the viewport. */
+/** Keep the reading line near the header even when several short chapters fit onscreen. */
 const CURRENT_PAGE_LINE = 0.35;
 
 interface ReaderShellProps {
@@ -152,15 +152,19 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
   // unless the reader has already started scrolling.
   useEffect(() => {
     if (initialPage === pageNumbers[0]) return;
+    let active = true;
     const jump = () => {
-      if (!userScrolled.current) pageElement(initialPage)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (active && !userScrolled.current) pageElement(initialPage)?.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
     jump();
     const markScrolled = () => (userScrolled.current = true);
     const events = ['wheel', 'touchmove', 'keydown', 'mousedown'] as const;
     events.forEach((name) => window.addEventListener(name, markScrolled, { passive: true, once: true }));
     void document.fonts.ready.then(jump);
-    return () => events.forEach((name) => window.removeEventListener(name, markScrolled));
+    return () => {
+      active = false;
+      events.forEach((name) => window.removeEventListener(name, markScrolled));
+    };
   }, [initialPage, pageNumbers]);
 
   // Track which page is on screen and how far through the book the reader is.
@@ -168,10 +172,10 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = window.innerHeight * CURRENT_PAGE_LINE;
-      let visible = pageNumbers[0] ?? initialPage;
-      for (const element of document.querySelectorAll<HTMLElement>('[data-reader-page]')) {
-        if(element.dataset.readerPlaceholder)continue;
+      const line = Math.max(120, Math.min(160, window.innerHeight * CURRENT_PAGE_LINE));
+      const loadedPages = bookContent.current?.querySelectorAll<HTMLElement>('[data-reader-page]:not([data-reader-placeholder])') ?? [];
+      let visible = Number(loadedPages[0]?.dataset.readerPage ?? initialPage);
+      for (const element of loadedPages) {
         if (element.getBoundingClientRect().top <= line) visible = Number(element.dataset.readerPage);
         else break;
       }
@@ -204,7 +208,13 @@ export function ReaderShell({ slug, bookTitle, initialPage, pageCount, pageNumbe
   function goTo(page: number) {
     userScrolled.current = true;
     setDrawerOpen(false);
-    const element=pageElement(page);if(element&&!element.dataset.readerPlaceholder)element.scrollIntoView({ block: 'start', behavior: 'smooth' });else if(progressive)bookContent.current?.dispatchEvent(new CustomEvent('learntm:load-chapter',{detail:page}));else window.location.assign(`${bookHref}/${page}`);
+    if (progressive) {
+      bookContent.current?.dispatchEvent(new CustomEvent('learntm:load-chapter', { detail: page }));
+    } else {
+      const element = pageElement(page);
+      if (element) element.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      else window.location.assign(`${bookHref}/${page}`);
+    }
   }
 
   useEffect(() => {

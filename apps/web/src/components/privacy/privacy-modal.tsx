@@ -3,11 +3,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { PrivacyContent } from './privacy-content';
+import type {AnalyticsPolicyPresentation} from '@/lib/analytics/activation';
 import { TermsContent } from './terms-content';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import styles from './privacy.module.css';
 
-function LegalDocumentModal({ documentType,analyticsPolicyPublished=false }: { documentType: 'privacy' | 'terms';analyticsPolicyPublished?:boolean }) {
+function LegalDocumentModal({ documentType,analyticsPolicyPublished=false,analyticsPolicyDate,analyticsProvider }: { documentType: 'privacy' | 'terms' } & Partial<AnalyticsPolicyPresentation>) {
   const isPrivacy = documentType === 'privacy';
   const route = isPrivacy ? '/privacy-policy' : '/terms-of-use';
   const closeLabel = isPrivacy ? 'კონფიდენციალურობის პოლიტიკის დახურვა' : 'გამოყენების პირობების დახურვა';
@@ -53,13 +54,13 @@ function LegalDocumentModal({ documentType,analyticsPolicyPublished=false }: { d
     }}>
     {open && <>
       <div className={styles.toolbar}><button type="button" autoFocus aria-label={closeLabel} onClick={() => setOpen(false)}><X size={22} aria-hidden="true" /></button></div>
-      <div className={styles.scroll}>{isPrivacy ? <PrivacyContent titleId={titleId} analyticsPolicyPublished={analyticsPolicyPublished} /> : <TermsContent titleId={titleId} />}</div>
+      <div className={styles.scroll}>{isPrivacy ? <PrivacyContent titleId={titleId} analyticsPolicyPublished={analyticsPolicyPublished} analyticsPolicyDate={analyticsPolicyDate} analyticsProvider={analyticsProvider} /> : <TermsContent titleId={titleId} />}</div>
     </>}
   </dialog>;
 }
 
-export function PrivacyModal({analyticsPolicyPublished=false}:{analyticsPolicyPublished?:boolean}={}) {
-  return <LegalDocumentModal documentType="privacy" analyticsPolicyPublished={analyticsPolicyPublished} />;
+export function PrivacyModal(props:Partial<AnalyticsPolicyPresentation>={}) {
+  return <LegalDocumentModal documentType="privacy" {...props} />;
 }
 
 export function TermsModal() {

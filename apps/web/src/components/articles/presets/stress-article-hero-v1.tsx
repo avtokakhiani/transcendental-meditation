@@ -6,9 +6,11 @@ import overlay from "@/app/(site)/blog/articles-hero.module.css";
 import { ArticlesHeaderBackground } from "@/app/(site)/blog/articles-header-background";
 import styles from "@/app/(site)/blog/[slug]/stress-article-hero.module.css";
 import type { ReactNode } from 'react';
-export function PresetStressArticleHeroV1({fields: f, visuals = [], sharing}: {
-  fields: Record<string,string>; visuals?: ReactNode[]; sharing?:ReactNode;
-}) { return ((<article>
+export function PresetStressArticleHeroV1({fields: f, visuals = [], sharing, plainTextFields = []}: {
+  fields: Record<string,string>; visuals?: ReactNode[]; sharing?:ReactNode; plainTextFields?: string[];
+}) {
+  const emphasize = (field: string) => plainTextFields.includes(field) ? f[field]! : <strong>{f[field]!}</strong>;
+  return ((<article>
       <ArticlesHeaderBackground />
       <section aria-labelledby="stress-article-heading" className={`${hero.hero} ${overlay.hero} ${styles.hero}`}>
         <Image src={f["f1"]!} alt={f["f2"]!} fill preload quality={90} sizes="100vw" className={`${hero.photograph} ${styles.photograph}`}/>
@@ -19,38 +21,38 @@ export function PresetStressArticleHeroV1({fields: f, visuals = [], sharing}: {
       <ArticleContent sharing={sharing}>
         <ArticleText>
           <p>{f["f4"]!}</p>
-          <p>{f["f5"]!}<strong>{f["f6"]!}</strong>{f["f7"]!}</p>
-          <p>{f["f8"]!}<strong>{f["f9"]!}</strong>{f["f10"]!}</p>
+          <p>{f["f5"]!}{emphasize("f6")}{f["f7"]!}</p>
+          <p>{f["f8"]!}{emphasize("f9")}{f["f10"]!}</p>
           <p>{f["f11"]!}</p>
-          <p>{f["f12"]!}<strong>{f["f13"]!}</strong>{f["f14"]!}</p>
+          <p>{f["f12"]!}{emphasize("f13")}{f["f14"]!}</p>
           <h2>{f["f15"]!}</h2>
           <p>{f["f16"]!}</p>
           <p>{f["f17"]!}</p>
-          <p>{f["f18"]!}<strong>{f["f19"]!}</strong>{f["f20"]!}</p>
+          <p>{f["f18"]!}{emphasize("f19")}{f["f20"]!}</p>
           <h2>{f["f21"]!}</h2>
           <p>{f["f22"]!}</p>
           <ul>
-            <li><strong>{f["f23"]!}</strong>{f["f24"]!}</li>
-            <li><strong>{f["f25"]!}</strong>{f["f26"]!}</li>
-            <li><strong>{f["f27"]!}</strong>{f["f28"]!}</li>
-            <li><strong>{f["f29"]!}</strong>{f["f30"]!}</li>
-            <li><strong>{f["f31"]!}</strong>{f["f32"]!}</li>
-            <li><strong>{f["f33"]!}</strong>{f["f34"]!}</li>
-            <li><strong>{f["f35"]!}</strong>{f["f36"]!}</li>
-            <li><strong>{f["f37"]!}</strong>{f["f38"]!}</li>
-            <li><strong>{f["f39"]!}</strong>{f["f40"]!}</li>
-            <li><strong>{f["f41"]!}</strong></li>
-            <li><strong>{f["f42"]!}</strong>{f["f43"]!}</li>
+            <li>{emphasize("f23")}{f["f24"]!}</li>
+            <li>{emphasize("f25")}{f["f26"]!}</li>
+            <li>{emphasize("f27")}{f["f28"]!}</li>
+            <li>{emphasize("f29")}{f["f30"]!}</li>
+            <li>{emphasize("f31")}{f["f32"]!}</li>
+            <li>{emphasize("f33")}{f["f34"]!}</li>
+            <li>{emphasize("f35")}{f["f36"]!}</li>
+            <li>{emphasize("f37")}{f["f38"]!}</li>
+            <li>{emphasize("f39")}{f["f40"]!}</li>
+            <li>{emphasize("f41")}</li>
+            <li>{emphasize("f42")}{f["f43"]!}</li>
           </ul>
           <p>{f["f44"]!}</p>
           <h2>{f["f45"]!}</h2>
-          <p><a href={f["f46"]!} target="_blank" rel="noopener noreferrer" className="text-plum-800 underline decoration-plum-300 underline-offset-4 hover:decoration-plum-800">{f["f47"]!}</a>{f["f48"]!}<strong>{f["f49"]!}</strong>{f["f50"]!}</p>
+          <p><a href={f["f46"]!} target="_blank" rel="noopener noreferrer" className="text-plum-800 underline decoration-plum-300 underline-offset-4 hover:decoration-plum-800">{f["f47"]!}</a>{f["f48"]!}{emphasize("f49")}{f["f50"]!}</p>
           <p>{f["f51"]!}</p>
           <ul>
-            <li><strong>{f["f52"]!}</strong>{f["f53"]!}</li>
-            <li><strong>{f["f54"]!}</strong>{f["f55"]!}</li>
-            <li><strong>{f["f56"]!}</strong>{f["f57"]!}</li>
-            <li><strong>{f["f58"]!}</strong>{f["f59"]!}</li>
+            <li>{emphasize("f52")}{f["f53"]!}</li>
+            <li>{emphasize("f54")}{f["f55"]!}</li>
+            <li>{emphasize("f56")}{f["f57"]!}</li>
+            <li>{emphasize("f58")}{f["f59"]!}</li>
           </ul>
           <h2>{f["f60"]!}</h2>
           <p>{f["f61"]!}</p>
@@ -66,33 +68,33 @@ export function PresetStressArticleHeroV1({fields: f, visuals = [], sharing}: {
             <li>{f["f70"]!}</li>
             <li>{f["f71"]!}</li>
           </ul>
-          <p>{f["f72"]!}<strong>{f["f73"]!}</strong>{f["f74"]!}</p>
+          <p>{f["f72"]!}{emphasize("f73")}{f["f74"]!}</p>
           <h2>{f["f75"]!}</h2>
           <p>{f["f76"]!}</p>
-          <p>{f["f77"]!}<strong>{f["f78"]!}</strong>{f["f79"]!}</p>
-          <p>{f["f80"]!}<strong>{f["f81"]!}</strong>{f["f82"]!}</p>
-          <p>{f["f83"]!}<strong>{f["f84"]!}</strong>{f["f85"]!}</p>
+          <p>{f["f77"]!}{emphasize("f78")}{f["f79"]!}</p>
+          <p>{f["f80"]!}{emphasize("f81")}{f["f82"]!}</p>
+          <p>{f["f83"]!}{emphasize("f84")}{f["f85"]!}</p>
           <p>{f["f86"]!}</p>
           <h2>{f["f87"]!}</h2>
-          <p>{f["f88"]!}<strong>{f["f89"]!}</strong>{f["f90"]!}</p>
-          <p>{f["f91"]!}<strong>{f["f92"]!}</strong>{f["f93"]!}</p>
+          <p>{f["f88"]!}{emphasize("f89")}{f["f90"]!}</p>
+          <p>{f["f91"]!}{emphasize("f92")}{f["f93"]!}</p>
         </ArticleText>
         <ArticleResearch chart={<>{visuals[0]}</>}>
-          <p>{f["f96"]!}<strong>{f["f97"]!}</strong>{f["f98"]!}</p>
+          <p>{f["f96"]!}{emphasize("f97")}{f["f98"]!}</p>
           <p>{f["f99"]!}</p>
           <ul>
-            <li><strong>{f["f100"]!}</strong>{f["f101"]!}</li>
-            <li><strong>{f["f102"]!}</strong>{f["f103"]!}</li>
-            <li><strong>{f["f104"]!}</strong>{f["f105"]!}</li>
-            <li><strong>{f["f106"]!}</strong>{f["f107"]!}</li>
+            <li>{emphasize("f100")}{f["f101"]!}</li>
+            <li>{emphasize("f102")}{f["f103"]!}</li>
+            <li>{emphasize("f104")}{f["f105"]!}</li>
+            <li>{emphasize("f106")}{f["f107"]!}</li>
           </ul>
         </ArticleResearch>
         <ArticleResearch chartSide="left" chart={<>{visuals[1]}</>}>
           <ul>
-            <li><strong>{f["f110"]!}</strong>{f["f111"]!}</li>
-            <li><strong>{f["f112"]!}</strong>{f["f113"]!}</li>
-            <li><strong>{f["f114"]!}</strong>{f["f115"]!}</li>
-            <li><strong>{f["f116"]!}</strong>{f["f117"]!}</li>
+            <li>{emphasize("f110")}{f["f111"]!}</li>
+            <li>{emphasize("f112")}{f["f113"]!}</li>
+            <li>{emphasize("f114")}{f["f115"]!}</li>
+            <li>{emphasize("f116")}{f["f117"]!}</li>
           </ul>
         </ArticleResearch>
       </ArticleContent>

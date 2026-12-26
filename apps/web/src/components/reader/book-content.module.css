@@ -2,6 +2,12 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  min-height: var(--reader-placeholder-height, 0px);
+}
+
+/* Leave enough scroll range to align even a short final sheet below the header. */
+.chapter:last-child {
+  min-height: max(var(--reader-placeholder-height, 0px), calc(100dvh - 6rem));
 }
 
 /* Preserve native editing and accessibility controls even inside rich content. */

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { createComponentRegistry } from '../src/lib/articles/component-registry';
 import { parseArticleDocument, referencedMedia, referencedComponentImages, safeLinkSchema, validateArticleDocument } from '../src/lib/articles/document';
 import { validateRevisionBody } from '../src/lib/articles/revision-contract';
+import { preservedDefinitions } from '../src/lib/articles/preserved';
 
 const registry = createComponentRegistry([{ id: 'test.comparison', version: 1, label: 'Comparison', accessibility: 'data-table', propsSchema: z.object({ datasetId: z.enum(['approved-study']), variant: z.enum(['bars']) }) }]);
 const component = { type: 'component', id: 'chart', reference: { componentId: 'test.comparison', componentVersion: 1, props: { datasetId: 'approved-study', variant: 'bars' } }, summary: 'Readable research comparison', sourceIds: ['study'] };
@@ -19,6 +20,17 @@ test('optional component geometry preserves old documents and rejects unsafe or 
   const input={...document(),blocks:[{...component,align:'right',widthPercent:65}]};
   assert.deepEqual(validateArticleDocument(input,registry),input);
   for(const props of [{widthPercent:0},{widthPercent:101},{widthPercent:NaN},{align:'absolute'},{style:'position:fixed'}])assert.throws(()=>validateArticleDocument({...document(),blocks:[{...component,...props}]},registry));
+});
+
+test('preserved emphasis choices are optional revision data and refer only to existing emphasized fields', () => {
+  const preset = preservedDefinitions['sleep-v1']!;
+  const fields = (spec: Record<string, { kind: string }>) => Object.fromEntries(Object.entries(spec).map(([key, value]) => [key, value.kind === 'image' ? '/images/example.svg' : value.kind === 'text' ? 'Text' : 'https://example.invalid/']));
+  const block = { type: 'preserved', id: 'sleep', preset: 'sleep-v1', fields: fields(preset.fields), visuals: preset.graphs.map(graph => ({ componentId: graph.id, componentVersion: 1, props: { fields: fields(graph.fields) } })) };
+  const original = { version: 1, blocks: [block], sources: [] };
+  assert.deepEqual(validateArticleDocument(original), original);
+  const edited = { ...original, blocks: [{ ...block, plainTextFields: ['f6', 'f9'] }] };
+  assert.deepEqual(validateArticleDocument(edited), edited);
+  assert.throws(() => validateArticleDocument({ ...original, blocks: [{ ...block, plainTextFields: ['f1'] }] }), /Unknown preserved emphasis field/);
 });
 
 test('registered graph assets are tracked in free and nested research blocks',()=>{

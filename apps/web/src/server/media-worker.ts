@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@/generated/prisma/client';
-import { parseImageManifest } from '@/lib/media-images';
+import { cloudflareImageEligible, parseImageManifest } from '@/lib/media-images';
+import { cloudflareImagesConfigured } from './cloudflare-images';
 import { UploadRejected } from './bounded-upload';
 import { ImageAdmissionRejected, ImageProcessingOfflineRequired, withImageJob } from './image-processing';
 import { processExistingImage, type ImageStorage } from './image-upload';
@@ -29,16 +30,23 @@ export async function runMediaWorker(db: PrismaClient, storage?: ImageStorage, s
       // Owning the lease means no prior encoder on this host is still running.
       // A crash's interrupted claim is quarantined, not silently re-encoded.
       const interrupted = await db.media.updateMany({ where: { imageState: 'processing' }, data: { imageState: 'failed' } });
-      const row = await db.media.findFirst({ where: { OR: [{ imageState: 'pending' }, { imageState: null }] },
+      const edgeEnabled = cloudflareImagesConfigured();
+      const candidates = [{ imageState: 'pending' }, { imageState: null }, ...(!edgeEnabled ? [{ imageState: 'edge' }] : [])];
+      const row = await db.media.findFirst({ where: { OR: candidates },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
       if (!row) return { state: 'idle', interrupted: interrupted.count };
-      const claim = await db.media.updateMany({ where: { id: row.id, OR: [{ imageState: 'pending' }, { imageState: null }] }, data: { imageState: 'processing' } });
+      const claim = await db.media.updateMany({ where: { id: row.id, OR: candidates }, data: { imageState: 'processing' } });
       if (!claim.count) {
         logSkip('claim-lost');
         return { state: 'busy', interrupted: interrupted.count };
       }
       try {
         const manifest = parseImageManifest(row.imageManifest);
+        // Inspected browser-readable originals do not need another Azure encode.
+        if (edgeEnabled && cloudflareImageEligible(manifest, row)) {
+          await db.media.updateMany({ where: { id: row.id, imageState: 'processing' }, data: { imageState: 'edge' } });
+          return { state: 'edge', interrupted: interrupted.count };
+        }
         // Header hints reject known out-of-envelope originals before downloading
         // or decoding. The existing inspector verifies depth/pages on other inputs.
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(row.contentType) || row.byteSize > 4 * 1024 * 1024
@@ -46,8 +54,8 @@ export async function runMediaWorker(db: PrismaClient, storage?: ImageStorage, s
           await db.media.updateMany({ where: { id: row.id, imageState: 'processing' }, data: { imageState: 'deferred' } });
           return { state: 'deferred', interrupted: interrupted.count };
         }
-        await processExistingImage(db, row.id, directory, signal, true, storage);
-        return { state: 'ready', interrupted: interrupted.count };
+        const result = await processExistingImage(db, row.id, directory, signal, true, storage, edgeEnabled);
+        return { state: 'edge' in result && result.edge ? 'edge' : 'ready', interrupted: interrupted.count };
       } catch (error) {
         // No rendition is published until both children have completed. A
         // pre-child admission failure can safely leave the original pending.

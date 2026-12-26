@@ -34,12 +34,13 @@ export function ArticleList({ initial, category }: { initial: ArticleListingPage
   useEffect(() => () => { operation.current?.abort(); }, []);
 
   useEffect(() => {
-    if (!matchMedia('(max-width: 639px)').matches) return;
+    if (location.hash || !matchMedia('(max-width: 639px)').matches) return;
     // Remember only batch count and position. Re-fetch published cards on return
     // rather than restoring withdrawn publications from browser storage.
-    let saved: { page: number; y: number; signature: string; at: number };
+    let saved: { entry: string; page: number; y: number; signature: string; at: number };
     try {
       saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+      if (!saved?.entry || saved.entry !== history.state?.blogEntry) return;
       if (!saved || !Number.isSafeInteger(saved.page) || saved.page < initial.page || !Number.isFinite(saved.y)
         || Date.now() - saved.at > 30 * 60_000 || saved.signature !== initial.items.map(article => article.slug).join(',')) return;
     } catch { return; }
@@ -68,7 +69,9 @@ export function ArticleList({ initial, category }: { initial: ArticleListingPage
   function rememberPosition() {
     if (!matchMedia('(max-width: 639px)').matches) return;
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify({ page: feedRef.current.page, y: scrollY,
+      const entry = crypto.randomUUID();
+      history.replaceState({ ...history.state, blogEntry: entry }, '');
+      sessionStorage.setItem(storageKey, JSON.stringify({ entry, page: feedRef.current.page, y: scrollY,
         signature: initial.items.map(article => article.slug).join(','), at: Date.now() }));
     } catch { /* Storage is optional; normal navigation still works. */ }
   }

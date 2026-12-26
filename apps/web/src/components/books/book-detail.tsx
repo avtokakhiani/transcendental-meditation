@@ -9,6 +9,17 @@ import { MediaScope } from '../media-scope';
 
 /** Shared presentation for every book; pagination stays owned by the book data and reader. */
 export function BookDetail({ book, previewBasePath, previewQuery = '' }: { book: BookDetailData; previewBasePath?: string; previewQuery?: string }) {
+  const chapters = book.toc.map((entry) => (
+    <li key={entry.number}>
+      <Link
+        href={`${previewBasePath ?? `/books/${book.slug}`}/${entry.number}${previewQuery}` as never}
+        className="flex items-baseline justify-between gap-6 border-b border-plum-300/40 py-5 text-plum-800 transition hover:text-plum-500"
+      >
+        <span className="min-w-0 text-base leading-7 [overflow-wrap:anywhere] sm:text-[17px]">{entry.title}</span>
+        {entry.label !== null && <span className="shrink-0 font-serif text-sm text-saffron-600 italic tabular-nums">{entry.label}</span>}
+      </Link>
+    </li>
+  ));
   return (
     <MediaScope sources={[book.coverImageUrl]}><div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 lg:px-10 lg:pt-16">
       <Link href="/books" className="inline-flex items-center gap-2 text-sm text-plum-500 hover:text-plum-800">
@@ -37,18 +48,17 @@ export function BookDetail({ book, previewBasePath, previewQuery = '' }: { book:
         <section aria-labelledby="book-contents-heading" className="mx-auto mt-16 max-w-4xl lg:mt-24">
           <h2 id="book-contents-heading" className="text-2xl leading-snug font-light text-plum-800 sm:text-3xl">სარჩევი</h2>
           <ol className="mt-6 border-t border-plum-300/40">
-            {book.toc.map((entry) => (
-              <li key={entry.number}>
-                <Link
-                  href={`${previewBasePath ?? `/books/${book.slug}`}/${entry.number}${previewQuery}` as never}
-                  className="flex items-baseline justify-between gap-6 border-b border-plum-300/40 py-5 text-plum-800 transition hover:text-plum-500"
-                >
-                  <span className="min-w-0 text-base leading-7 [overflow-wrap:anywhere] sm:text-[17px]">{entry.title}</span>
-                  {entry.label !== null && <span className="shrink-0 font-serif text-sm text-saffron-600 italic tabular-nums">{entry.label}</span>}
-                </Link>
-              </li>
-            ))}
+            {chapters.slice(0, 10)}
           </ol>
+          {chapters.length > 10 && (
+            <details className="group/toc">
+              <summary className="cursor-pointer py-5 text-plum-800 hover:text-plum-500">
+                <span className="group-open/toc:hidden">სრული სარჩევის ნახვა</span>
+                <span className="hidden group-open/toc:inline">სარჩევის ჩაკეცვა</span>
+              </summary>
+              <ol start={11}>{chapters.slice(10)}</ol>
+            </details>
+          )}
         </section>
       ) : null}
     </div></MediaScope>

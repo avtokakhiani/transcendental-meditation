@@ -1,5 +1,5 @@
 import type {ArticleSection} from '../../content/article-sections';
-import type { ImageManifest } from '../media-images';
+import type { MediaImageMetadata } from '../media-images';
 
 export interface Article {
   slug: string;
@@ -9,7 +9,7 @@ export interface Article {
   author: string;
   readingMinutes: number;
   category: string;
-  image: { src: string; alt: string; manifest?: ImageManifest } | null;
+  image: { src: string; alt: string; manifest?: MediaImageMetadata } | null;
   sections?: readonly ArticleSection[];
 }
 

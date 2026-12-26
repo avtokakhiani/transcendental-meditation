@@ -79,20 +79,20 @@ export function sanitizeRichHtml(html: string): string {
 }
 
 /** Rendering only: stored content keeps its original URLs and sanitizer contract. */
-export function renderRichHtmlWithImages(html: string, images: MediaImages): string {
+export function renderRichHtmlWithImages(html: string, images: MediaImages, edgeEnabled = false): string {
   const widths: number[] = [];
   const fraction = (style?: string) => Math.min(100, Math.max(1, Number(style?.match(/width:\s*([\d.]+)%/)?.[1] ?? 100))) / 100;
   return sanitize(sanitizeRichHtml(html), { ...OPTIONS,
     onOpenTag: (name, attribs) => widths.push((widths[widths.length - 1] ?? 1) * (name === 'figure' || name === 'img' ? fraction(attribs.style) : 1)),
     onCloseTag: () => { widths.pop(); },
-    allowedAttributes: { ...OPTIONS.allowedAttributes, img: [...((OPTIONS.allowedAttributes as Record<string, string[]>).img ?? []), 'srcset', 'sizes', 'width', 'height', 'loading', 'decoding'] },
+    allowedAttributes: { ...OPTIONS.allowedAttributes, img: [...((OPTIONS.allowedAttributes as Record<string, string[]>).img ?? []), 'srcset', 'sizes', 'width', 'height', 'loading', 'decoding', 'data-original-src'] },
     transformTags: { ...OPTIONS.transformTags, img: (tagName, attribs) => {
       const src = attribs.src ?? '';
       const percent = widths[widths.length - 1] ?? 1;
       const sizes = `(min-width: 1024px) ${Math.round(960 * percent)}px, calc((100vw - 48px) * ${percent})`;
-      const props = mediaImageAttributes(src, images[mediaId(src) ?? ''], sizes);
+      const props = mediaImageAttributes(src, images[mediaId(src) ?? ''], sizes, edgeEnabled);
       return { tagName, attribs: { ...attribs, loading: 'lazy', decoding: 'async', ...(props.src ? {
-        src: props.src, srcset: props.srcSet!, sizes: props.sizes!, width: String(props.width), height: String(props.height),
+        src: props.src, srcset: props.srcSet!, sizes: props.sizes!, width: String(props.width), height: String(props.height), 'data-original-src': src,
       } : {}) } };
     } },
   });

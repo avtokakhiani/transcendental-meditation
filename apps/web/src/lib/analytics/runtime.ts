@@ -21,6 +21,8 @@ export function startAnalytics(){
  w.dataLayer=[];w.gtag=function(){w.dataLayer!.push(arguments);};
  w.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
  w.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ // Prevent the Google tag from sending an initial view before the destination config is processed.
+ w.gtag('set',{send_page_view:false});
  w.gtag('js',new Date());w.gtag('config',MEASUREMENT_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:'https://www.learntm.ge'+location.pathname,page_title:'learnTM.ge',page_referrer:'',ignore_referrer:true,cookie_expires:60*60*24*180,cookie_update:false});
  script=document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+MEASUREMENT_ID;
  script.onload=()=>{if(token!==epoch||!permitted()){stopAnalytics();return;}loaded=true;trackPageView();};script.onerror=()=>{stopAnalytics();};document.head.append(script);

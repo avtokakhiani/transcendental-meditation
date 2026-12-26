@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { articleComponentRegistry, componentReferenceSchema, type ComponentRegistry } from './component-registry';
-import { preservedDefinitions, preservedFieldsSchema } from './preserved';
+import { preservedDefinitions, preservedEmphasisFields, preservedFieldsSchema } from './preserved';
 
 export const ARTICLE_DOCUMENT_VERSION = 1;
 export const contentKindSchema = z.enum(['article', 'evergreen']);
@@ -38,7 +38,7 @@ export const articleDocumentSchema = z.strictObject({
   version: z.literal(ARTICLE_DOCUMENT_VERSION),
   blocks: z.array(z.discriminatedUnion('type', [
     proseSchema, figureSchema, componentSchema, citationSchema,
-    z.strictObject({ type: z.literal('preserved'), id, preset: z.string().max(100), fields: z.record(z.string(), z.string().max(20000)), visuals: z.array(componentReferenceSchema).max(10) }),
+    z.strictObject({ type: z.literal('preserved'), id, preset: z.string().max(100), fields: z.record(z.string(), z.string().max(20000)), visuals: z.array(componentReferenceSchema).max(10), plainTextFields: z.array(id).max(100).optional() }),
     z.strictObject({
       type: z.literal('research'), id, chartSide: z.enum(['left', 'right']),
       prose: proseSchema, visual: z.discriminatedUnion('type', [figureSchema, componentSchema]),
@@ -85,6 +85,8 @@ export function validateArticleDocument(input: unknown, registry: ComponentRegis
       const preset = preservedDefinitions[block.preset];
       if (!preset) throw new Error('Unknown preserved layout version');
       preservedFieldsSchema(preset.fields).parse(block.fields);
+      const emphasized = preservedEmphasisFields[block.preset] ?? [];
+      if (block.plainTextFields?.some(field => !emphasized.includes(field))) throw new Error('Unknown preserved emphasis field');
       if (block.visuals.length !== preset.graphs.length) throw new Error('Preserved graphs must remain present');
       block.visuals.forEach((visual, index) => {
         registry.validate(visual);

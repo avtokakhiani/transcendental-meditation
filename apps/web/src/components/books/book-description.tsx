@@ -28,12 +28,25 @@ export function BookDescription({ description }: { description: string }) {
       const available = window.matchMedia('(min-width: 48rem)').matches
         ? cover.getBoundingClientRect().height - offset - controlHeight - controlGap
         : lineHeight * 6;
-      const height = Math.max(lineHeight * 2, Math.floor(available / lineHeight) * lineHeight);
+      let height = Math.max(lineHeight * 2, Math.floor(available / lineHeight) * lineHeight);
       // A description that fits beside the cover needs no space reserved for a toggle.
       const fullAvailable = window.matchMedia('(min-width: 48rem)').matches
         ? cover.getBoundingClientRect().height - offset
         : lineHeight * 6;
       const needed = paragraph.scrollHeight > Math.max(lineHeight * 2, fullAvailable) + 1;
+      if (needed) {
+        // A paragraph break at the collapse boundary must not leave a blank line above the toggle.
+        const top = paragraph.getBoundingClientRect().top;
+        const range = document.createRange();
+        range.selectNodeContents(paragraph);
+        const lastVisibleLine = Array.from(range.getClientRects())
+          .filter(rect => rect.width > 0 && rect.top < top + height)
+          .at(-1);
+        if (lastVisibleLine) {
+          const textHeight = Math.ceil((lastVisibleLine.bottom - top) / lineHeight) * lineHeight;
+          height = Math.min(height, Math.max(lineHeight * 2, textHeight));
+        }
+      }
       setCollapse(previous => previous?.height === height && previous.needed === needed ? previous : { height, needed });
     }
     const observer = new ResizeObserver(measure);

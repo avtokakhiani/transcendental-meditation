@@ -62,9 +62,9 @@ export function MediaLibrary({ items, filtered = false }: { items: MediaItem[]; 
               <div className="flex items-center gap-2 p-3">
                 <div className="min-w-0 flex-1"><p className="truncate text-xs text-plum-500" title={item.originalName}>{item.originalName}</p>
                   <p className="mt-1 truncate text-xs text-plum-400">{item.contentType} · {Math.max(1, Math.round(item.byteSize / 1024))} KB</p>
-                  {item.imageState && item.imageState !== 'ready' ? <p className="mt-1 text-xs text-plum-500">{item.imageState === 'failed' ? 'ვებვერსია ვერ შეიქმნა; ორიგინალი შენახულია.' : 'ორიგინალი შენახულია; ვებვერსია მზადდება.'}</p> : null}
+                  {item.imageState && item.imageState !== 'ready' ? <p className="mt-1 text-xs text-plum-500">{item.imageState === 'edge' ? 'ორიგინალი შენახულია; ვებვერსია იქმნება Cloudflare-ზე.' : item.imageState === 'failed' ? 'ვებვერსია ვერ შეიქმნა; ორიგინალი შენახულია.' : 'ორიგინალი შენახულია; ვებვერსია მზადდება.'}</p> : null}
                   <a href={`/api/admin/media/${item.id}/original`} className="mt-2 inline-block text-xs text-plum-700 underline">ორიგინალის ჩამოტვირთვა</a>
-                  {item.imageState !== 'ready' ? <button type="button" disabled={uploading} className="mt-2 block text-xs text-plum-700 underline" onClick={async () => {
+                  {item.imageState !== 'ready' && item.imageState !== 'edge' ? <button type="button" disabled={uploading} className="mt-2 block text-xs text-plum-700 underline" onClick={async () => {
                     setUploading(true); setError(null);
                     try { const result = await fetch(`/api/admin/media/${item.id}/process`, { method: 'POST' }); if (!result.ok) throw new Error((await result.json()).error); router.refresh(); }
                     catch (error) { setError(error instanceof Error ? error.message : 'დამუშავება ვერ მოხერხდა'); }
@@ -74,7 +74,7 @@ export function MediaLibrary({ items, filtered = false }: { items: MediaItem[]; 
                 <button
                   type="button"
                   onClick={() => copy(item)}
-                  disabled={Boolean(item.imageState && item.imageState !== 'ready')}
+                  disabled={Boolean(item.imageState && item.imageState !== 'ready' && item.imageState !== 'edge')}
                   title="Markdown ბმულის კოპირება"
                   aria-label="Markdown ბმულის კოპირება"
                   className="grid size-8 shrink-0 place-items-center rounded-lg text-plum-500 hover:bg-cream-200 hover:text-plum-900"
