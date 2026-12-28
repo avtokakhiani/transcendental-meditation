@@ -10,7 +10,34 @@ import { loadMediaImages } from './media';
 import { mediaId } from '../../lib/media-images';
 import {resolvePublicTagSets} from './public-tag-resolution';
 import {applyPublicCategories} from './public-category-resolution';
-async function resolveCategories(db:PrismaClient,articles:PublishedArticle[]){
+const teacherByline = 'ავთანდილ კახიანი';
+const teacherNames = new Set([teacherByline, 'avtandil kakhiani']);
+function matchesTeacher(name: string) {
+  return teacherNames.has(name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase());
+}
+
+// Only resolve a whole byline against one existing, teacher-linked editorial identity.
+// The stored revision and any explicitly assigned contributors remain authoritative.
+async function resolvePublicBylines(db: PrismaClient, articles: PublishedArticle[]) {
+  const matches = articles.filter(article => article.kind === 'article' && matchesTeacher(article.author));
+  if (!matches.length) return;
+  const people = await db.contributor.findMany({
+    where: { isActive: true, teacherId: { not: null } },
+    select: { id: true, name: true, teacherId: true },
+  });
+  const candidates = people.filter(person => matchesTeacher(person.name));
+  const person = candidates[0];
+  if (candidates.length !== 1 || !person?.teacherId) return;
+  const teacher = await db.teacher.findUnique({ where: { id: person.teacherId }, select: { fullName: true } });
+  if (!teacher || !matchesTeacher(teacher.fullName)) return;
+  for (const article of matches) {
+    article.author = teacherByline;
+    article.authorIdentity = { id: person.id, teacherId: person.teacherId };
+  }
+}
+
+async function resolvePublicDetails(db:PrismaClient,articles:PublishedArticle[]){
+  await resolvePublicBylines(db, articles);
   return applyPublicCategories(articles,await db.articleCategory.findMany({select:{id:true,name:true,isActive:true}}));
 }
 
@@ -19,6 +46,7 @@ export interface PublishedArticle {
   kind: string; title: string; description: string; author: string; category: string;
   publishedAt: string; modifiedAt?: string | null; readingMinutes: number; image: {src: string; alt: string} | null;
   card: PostCard; revision: PostRevision; document: ArticleDocument | null;
+  authorIdentity?: { id: string; teacherId: string };
   tagIds?:string[]; categoryIds?:string[]; primaryCategoryId?:string|null;
 }
 type Row = Pick<Post, 'id'|'slug'|'kind'|'status'|'publishedAt'|'publishedRevisionId'|'publishedRevisionPostId'> & {publicModifiedAt?: Date|null; publishedRevision: PostRevision | null};
@@ -56,7 +84,7 @@ export async function listPublishedArticles(db: PrismaClient, now = new Date()) 
     .sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.slug.localeCompare(b.slug));
   const tags = await resolvePublicTagSets(ids => db.editorialTag.findMany({where:{id:{in:ids}},select:{id:true,mergedIntoId:true}}),articles.map(article=>article.tagIds??[]));
   articles.forEach((article,index)=>{article.tagIds=tags[index]!;});
-  return resolveCategories(db,articles);
+  return resolvePublicDetails(db,articles);
 }
 /** Evergreen educational routes are public, but deliberately absent from the blog feed. */
 export async function listPublishedEvergreen(db:PrismaClient,now=new Date()){
@@ -72,7 +100,7 @@ export async function listPublishedArticlePage(db: PrismaClient, requestedPage =
   const rows = await db.post.findMany({ where, select, orderBy: [{ publishedAt: 'desc' }, { slug: 'asc' }],
     skip: (page - 1) * ARTICLES_PER_PAGE, take: ARTICLES_PER_PAGE });
   const published=rows.map(row => validatedPublishedArticle(row, now)).filter((article): article is PublishedArticle => article !== null);
-  const items = await articleListItems(db, await resolveCategories(db, published));
+  const items = await articleListItems(db, await resolvePublicDetails(db, published));
   return { items, page, pages, total };
 }
 
@@ -85,12 +113,12 @@ export async function articleListItems(db: PrismaClient, articles: PublishedArti
 }
 export async function getPublishedArticle(db: PrismaClient, slug: string, now = new Date()): Promise<PublishedArticle|null> {
   const row = await db.post.findFirst({where: {...eligibility(now),slug},select});
-  if (row) {const article=validatedPublishedArticle(row,now);if(article)await resolveCategories(db,[article]);return article&&row.slug!==slug?{...article,isAlias:true}:article;}
+  if (row) {const article=validatedPublishedArticle(row,now);if(article)await resolvePublicDetails(db,[article]);return article&&row.slug!==slug?{...article,isAlias:true}:article;}
   // Aliases never reveal the existence or target of a draft/unpublished/invalid article.
   const alias = await db.postSlugAlias.findUnique({where:{slug},select:{post:{select}}});
   if (!alias) return null;
   const article = validatedPublishedArticle(alias.post,now);
-  if(article)await resolveCategories(db,[article]);
+  if(article)await resolvePublicDetails(db,[article]);
   return article ? {...article,isAlias:true} : null;
 }
 export function relatedPublishedArticles(currentSlug: string, catalog: readonly PublishedArticle[]) {

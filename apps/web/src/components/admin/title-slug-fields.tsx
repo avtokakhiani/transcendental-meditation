@@ -5,10 +5,15 @@ import { useState } from 'react';
 import { inputClass, labelClass } from './ui';
 
 /** Slug follows the title until the editor types into it, so renaming a published item never breaks its link. */
-export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix, onTitleChange }: { defaultTitle?: string; defaultSlug?: string; urlPrefix: string; onTitleChange?: (title: string) => void }) {
+export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix, onTitleChange, onSlugChange }: { defaultTitle?: string; defaultSlug?: string; urlPrefix: string; onTitleChange?: (title: string) => void; onSlugChange?: (slug: string) => void }) {
   const [title, setTitle] = useState(defaultTitle);
   const [slug, setSlug] = useState(defaultSlug);
   const [slugTouched, setSlugTouched] = useState(defaultSlug.length > 0);
+
+  function updateSlug(next: string) {
+    setSlug(next);
+    onSlugChange?.(next);
+  }
 
   return (
     <div className="space-y-4">
@@ -21,7 +26,7 @@ export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix
           onChange={(event) => {
             setTitle(event.target.value);
             onTitleChange?.(event.target.value);
-            if (!slugTouched) setSlug(slugify(event.target.value));
+            if (!slugTouched) updateSlug(slugify(event.target.value));
           }}
           className={`${inputClass} text-lg`}
         />
@@ -36,9 +41,9 @@ export function TitleSlugFields({ defaultTitle = '', defaultSlug = '', urlPrefix
             value={slug}
             onChange={(event) => {
               setSlugTouched(true);
-              setSlug(event.target.value);
+              updateSlug(event.target.value);
             }}
-            onBlur={() => setSlug((value) => slugify(value))}
+            onBlur={() => updateSlug(slugify(slug))}
             className="min-w-0 flex-1 px-3 py-2.5 text-[15px] text-plum-900 outline-none"
           />
         </div>

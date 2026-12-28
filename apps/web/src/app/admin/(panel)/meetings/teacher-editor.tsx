@@ -1,5 +1,6 @@
 'use client';
 
+import { primaryButton } from '@/components/admin/ui';
 import { useActionState } from 'react';
 import type { TeacherOption } from '@/lib/meeting-teachers';
 import { saveTeacher } from './actions';
@@ -14,7 +15,7 @@ export function TeacherEditor({ teacher }: { teacher?: TeacherOption }) {
     <div className="sm:col-span-2">
       {state.error && <p role="alert" className="mb-3 text-red-800">{state.error}</p>}
       {state.success && <p role="status" className="mb-3">{state.success}</p>}
-      <button type="submit" disabled={pending} className="rounded-full bg-mist-300 px-6 py-3 disabled:opacity-60">{pending ? 'ინახება…' : teacher ? 'შენახვა' : 'მასწავლებლის დამატება'}</button>
+      <button type="submit" disabled={pending} className={primaryButton}>{pending ? 'ინახება…' : teacher ? 'შენახვა' : 'მასწავლებლის დამატება'}</button>
     </div>
   </form>;
 }

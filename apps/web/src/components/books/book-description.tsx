@@ -8,7 +8,8 @@ import styles from './book-detail.module.css';
 export function BookDescription({ description }: { description: string }) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const text = useRef<HTMLParagraphElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const paragraphs = description.replace(/\r\n?/g, '\n').trim().split(/\n(?:[^\S\n]*\n)+/).filter(Boolean);
   const control = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [collapse, setCollapse] = useState<{ height: number; needed: boolean } | null>(null);
@@ -28,23 +29,23 @@ export function BookDescription({ description }: { description: string }) {
       const available = window.matchMedia('(min-width: 48rem)').matches
         ? cover.getBoundingClientRect().height - offset - controlHeight - controlGap
         : lineHeight * 6;
-      let height = Math.max(lineHeight * 2, Math.floor(available / lineHeight) * lineHeight);
+      const limit = Math.max(lineHeight * 2, available);
+      let height = 0;
       // A description that fits beside the cover needs no space reserved for a toggle.
       const fullAvailable = window.matchMedia('(min-width: 48rem)').matches
         ? cover.getBoundingClientRect().height - offset
         : lineHeight * 6;
       const needed = paragraph.scrollHeight > Math.max(lineHeight * 2, fullAvailable) + 1;
       if (needed) {
-        // A paragraph break at the collapse boundary must not leave a blank line above the toggle.
+        // Count complete lines within each paragraph. Gaps are not multiples of the line height.
         const top = paragraph.getBoundingClientRect().top;
-        const range = document.createRange();
-        range.selectNodeContents(paragraph);
-        const lastVisibleLine = Array.from(range.getClientRects())
-          .filter(rect => rect.width > 0 && rect.top < top + height)
-          .at(-1);
-        if (lastVisibleLine) {
-          const textHeight = Math.ceil((lastVisibleLine.bottom - top) / lineHeight) * lineHeight;
-          height = Math.min(height, Math.max(lineHeight * 2, textHeight));
+        for (const child of paragraph.children) {
+          const rect = child.getBoundingClientRect();
+          const start = rect.top - top;
+          const lines = Math.floor((limit - start) / lineHeight);
+          if (lines < 1) break;
+          height = start + Math.min(rect.height, lines * lineHeight);
+          if (rect.bottom - top >= limit) break;
         }
       }
       setCollapse(previous => previous?.height === height && previous.needed === needed ? previous : { height, needed });
@@ -64,8 +65,10 @@ export function BookDescription({ description }: { description: string }) {
   }
 
   return <div ref={root} className={styles.descriptionBlock}>
-    <p ref={text} id={id} className={`${styles.description} mt-5 max-w-2xl text-[15px] leading-8 whitespace-pre-line text-plum-500`}
-      style={{ maxHeight: collapse?.needed && !expanded ? collapse.height : undefined }}>{description}</p>
+    <div ref={text} id={id} className={`${styles.description} mt-5 max-w-2xl text-[15px] leading-8 whitespace-pre-line text-plum-500`}
+      style={{ maxHeight: collapse?.needed && !expanded ? collapse.height : undefined }}>
+      {paragraphs.map((part, index) => <p key={index}>{part}</p>)}
+    </div>
     <button ref={control} type="button" hidden={!collapse?.needed} aria-expanded={expanded} aria-controls={id}
       className={styles.descriptionToggle} onClick={toggle}>
       {expanded ? 'აღწერის შეკეცვა' : 'სრული აღწერა'}

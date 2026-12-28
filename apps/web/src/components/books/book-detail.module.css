@@ -23,7 +23,16 @@
 .title { font-size: 1.8rem; }
 
 .descriptionBlock { display: flow-root; }
-.description { overflow: hidden; }
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow: hidden;
+}
+.description > p { flex: none; margin: 0; }
+@media (min-width: 48rem) {
+  .description { gap: 24px; }
+}
 .descriptionToggle {
   display: inline-flex;
   min-height: 44px;

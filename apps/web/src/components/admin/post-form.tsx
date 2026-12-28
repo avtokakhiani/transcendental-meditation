@@ -42,36 +42,72 @@ export function PostForm({ initial = EMPTY, context, media = [], saved }: { init
   const [aliasError,setAliasError] = useState('');
   const migrated = isPreservedBody(initial.body);
   const protectedPage = context?.protectedPage ?? false;
-  const help: Record<string,string> = {
-    title: 'სტატიის მთავარი სახელწოდება. გამოიყენება იქ, სადაც ცალკე სათაური არ გაქვთ მითითებული.',
-    displayHeading: 'საჯარო გვერდის სათაური. ცარიელი ველი იყენებს მთავარ სათაურს; დაცულ განლაგებაში სათაური შესაბამის სექციაში რედაქტირდება.',
-    cardTitle: 'მოკლე სათაური ბლოგის, მთავარი გვერდისა და რეკომენდაციების ბარათებისთვის. ცარიელი ველი იყენებს მთავარ სათაურს.',
-    excerpt: 'სტატიის მოკლე შესავალი ბარათებისა და საძიებო აღწერისთვის. ცარიელი ველი ბარათზე ტექსტიდან ავტომატურად შეივსება.',
-    cardExcerpt: 'მხოლოდ ბარათის აღწერის ჩანაცვლება. ცარიელი ველი იყენებს მოკლე აღწერას ან ტექსტიდან შექმნილ აღწერას.',
-    seoTitle: 'საძიებო სისტემისა და გაზიარების სათაური. ცარიელი ველი იყენებს მთავარ სათაურს; გვერდის ხილულ სათაურს არ ცვლის.',
-    seoDescription: 'საძიებო სისტემისა და გაზიარების აღწერა. ცარიელი ველი იყენებს მოკლე აღწერას ან ბარათის აღწერას.',
-  };
-  const field = (name: Exclude<keyof ArticleInput, 'discovery' | 'body' | 'coverCrop' | 'layoutKey' | 'coverImageUrl' | 'slug' | 'heroOverlay'>, label: string, multiline = false) => <label className={labelClass}>{label}{multiline ? <textarea name={name} rows={3} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} /> : <input name={name} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} />}{help[name]?<span className="mt-2 block text-xs font-normal leading-6 text-plum-500">{help[name]}</span>:null}</label>;
+  const panel = `${cardClass} space-y-4`;
+  const summary = 'cursor-pointer font-medium text-plum-800';
+  const hint = 'text-xs leading-5 text-plum-600';
+  const field = (name: Exclude<keyof ArticleInput, 'discovery' | 'category' | 'body' | 'coverCrop' | 'layoutKey' | 'coverImageUrl' | 'slug' | 'heroOverlay'>, label: string, multiline = false) => <label className={labelClass}>{label}{multiline ? <textarea name={name} rows={3} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} /> : <input name={name} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} />}</label>;
   return <form action={action} onSubmit={event=>{const submitter=(event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;if(submitter?.value==='alias'&&(JSON.stringify(fields)!==JSON.stringify(initial)||String(new FormData(event.currentTarget).get('coverImageUrl')??'')!==(initial.coverImageUrl??''))){event.preventDefault();setAliasError('მისამართის დამატებამდე ჯერ შეინახეთ მონახაზის ცვლილებები.');}}} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]" data-article-authoring>
-    <div data-article-actions className="fixed bottom-0 left-0 right-0 z-40 border-t border-cream-300 bg-cream-50 px-4 py-3 shadow-sm lg:left-60"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><ActionButton intent="save" disabled={context?.diverged}>მონახაზის შენახვა</ActionButton><ActionButton intent="publish" disabled={protectedPage || context?.diverged} confirmation="გამოვაქვეყნოთ სტატიის ეს ვერსია?">გამოქვეყნება</ActionButton>{context?.draftRevisionId?<Link href={`/admin/posts/${context.id}/preview` as never} prefetch={false} target="_blank" className={secondaryButton}>შენახული მონახაზის წინასწარი ნახვა</Link>:<span className="text-xs text-plum-500">წინასწარი ნახვისთვის ჯერ შეინახეთ მონახაზი.</span>}</div></div>
+    <div data-article-actions className="fixed bottom-0 left-0 right-0 z-40 border-t border-cream-300 bg-cream-50 px-4 py-3 shadow-sm lg:left-60"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><ActionButton intent="save" disabled={context?.diverged}>მონახაზის შენახვა</ActionButton><ActionButton intent="publish" disabled={protectedPage || context?.diverged} confirmation="გამოვაქვეყნოთ სტატიის ეს ვერსია?">გამოქვეყნება</ActionButton>{context?.draftRevisionId?<Link href={`/admin/posts/${context.id}/preview` as never} prefetch={false} target="_blank" className={secondaryButton} title="იხსნება ბოლო შენახული მონახაზი">წინასწარი ნახვა</Link>:<span className="text-xs text-plum-500">წინასწარი ნახვისთვის შეინახეთ მონახაზი.</span>}</div></div>
     <input type="hidden" name="id" value={context?.id ?? ''} /><input type="hidden" name="version" value={context?.version ?? 0} /><input type="hidden" name="legacyToken" value={context?.legacyToken ?? ''} />
     <input type="hidden" name="bodyFormat" value={fields.body.format} /><input type="hidden" name="body" value={fields.body.serialized} />
     <div className="min-w-0 space-y-6"><FormMessages state={state} saved={saved} />
       {aliasError?<p role="alert" className="rounded-xl bg-amber-50 p-5 text-sm">{aliasError}</p>:null}
       {context?.diverged ? <div role="alert" className="rounded-xl bg-amber-50 p-5 text-sm leading-7">ძველ მონაცემებში გარე ცვლილება აღმოჩნდა. მიმდინარე საჯარო ტექსტი დაცულია. შეაჯერეთ ვერსიები გაგრძელებამდე.<div className="mt-3"><ActionButton intent="reconcile">გარე ცვლილებების შეჯერება</ActionButton></div></div> : null}
-      <section className={`${cardClass} space-y-5`}><h2 className="text-lg text-plum-800">სტატიის ძირითადი ინფორმაცია</h2>{context ? <>{field('title', 'სტატიის სათაური')}<label className={labelClass}>მისამართი (უცვლელი)<input name="slug" readOnly className={inputClass} value={initial.slug} /></label></> : <TitleSlugFields defaultTitle={initial.title} defaultSlug={initial.slug} urlPrefix="/blog/" onTitleChange={title => setFields(current => ({ ...current, title }))} />}
-        {!context?<p className="text-xs leading-6 text-plum-500">მთავარი სათაური გამოიყენება გვერდზე, ბარათებსა და ძიებაში, სანამ ცალკე სათაურს არ მიუთითებთ. მისამართი ქართული სათაურიდან ლათინურად იქმნება; შენახვამდე შეგიძლიათ ხელით შეცვალოთ. შენახული მისამართი უცვლელია — სხვა ბმულისთვის გამოიყენეთ დამატებითი მისამართები.</p>:null}
-        {field('displayHeading', 'გვერდზე გამოსაჩენი სათაური (არასავალდებულო)')}<div className="grid gap-5 sm:grid-cols-2">{field('editorialByline', 'სტატიის ავტორი')}{field('category', 'კატეგორია')}</div>{field('excerpt', 'მოკლე აღწერა', true)}
+      <section className={`${cardClass} space-y-5`}><h2 className="text-lg text-plum-800">ძირითადი ინფორმაცია</h2>{context ? <>{field('title', 'სტატიის სათაური')}<label className={labelClass}>მისამართი (უცვლელი)<input name="slug" readOnly className={inputClass} value={initial.slug} /></label></> : <TitleSlugFields defaultTitle={initial.title} defaultSlug={initial.slug} urlPrefix="/blog/" onSlugChange={slug => setFields(current => ({ ...current, slug }))} onTitleChange={title => setFields(current => ({ ...current, title }))} />}
+        {!context && <p className={hint}>მისამართი სათაურიდან იქმნება. მისი შეცვლა მხოლოდ პირველ შენახვამდე შეგიძლიათ.</p>}
+        {field('editorialByline', 'სტატიის ავტორი')}
+        {field('excerpt', 'მოკლე აღწერა', true)}
       </section><ArticleDocumentEditor body={fields.body} onChange={body => setFields(current => ({ ...current, body }))} media={media} protectedBody={protectedPage} />
-    </div><aside className="min-w-0 space-y-6"><section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">შენახვა და გამოქვეყნება</h2><p className="text-sm leading-6 text-plum-500">{context?.status === 'published' ? 'სტატია გამოქვეყნებულია. მონახაზის შენახვა საჯარო ვერსიას არ ცვლის.' : 'მონახაზი მხოლოდ ავტორიზებული რედაქტორებისთვისაა ხელმისაწვდომი.'}</p>
-      <p className="text-xs leading-6 text-plum-500">შენახვის, წინასწარი ნახვისა და გამოქვეყნების ღილაკები ყოველთვის ეკრანის ქვედა ზოლშია. წინასწარი ნახვა მხოლოდ შენახულ მონახაზს აჩვენებს.</p>
+    </div>
+    <aside className="min-w-0 space-y-4">
+      <section className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span role="status" className="inline-flex items-center gap-2 rounded-full border border-cream-300 bg-cream-50 px-3 py-1.5 text-plum-800">
+          <span aria-hidden className={`size-2 rounded-full ${context?.status === 'published' ? 'bg-emerald-700' : 'bg-plum-400'}`} />
+          {context?.status === 'published'
+            ? context.draftRevisionId !== context.publishedRevisionId ? 'გამოქვეყნებული · ახალი მონახაზი' : 'გამოქვეყნებული'
+            : 'მონახაზი'}
+        </span>
       {context?.status === 'published' ? <ActionButton intent="unpublish" disabled={protectedPage || context.essential || context.diverged} confirmation="მოვხსნათ სტატია საჯარო გვერდიდან? პირველი გამოქვეყნების თარიღი შენარჩუნდება.">გამოქვეყნების გაუქმება</ActionButton> : null}
-      {context?.essential?<p className="text-xs leading-6 text-plum-500">„რა არის TM?“ აუცილებელი გვერდია; წაშლა და გამოქვეყნების გაუქმება დაცულია.</p>:null}
+      {context?.essential?<p className="text-xs leading-6 text-plum-500">აუცილებელი გვერდის მოხსნა შეუძლებელია.</p>:null}
       {protectedPage ? <p className="text-xs leading-6 text-plum-500">დაცული გვერდის სტრუქტურა ვერ დადასტურდა. გამოქვეყნებამდე აღადგინეთ დამტკიცებული განლაგება; არსებული საჯარო ვერსია შენარჩუნებულია.</p> : null}
-    </section><section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">მთავარი სურათი</h2><CoverField label="მთავარი სურათი" defaultValue={initial.coverImageUrl ?? ''} onChange={coverImageUrl => setFields(current => ({ ...current, coverImageUrl }))} />{field('coverImageAlt', 'სურათის ალტერნატიული ტექსტი')}<label className={labelClass}>სურათის მოჭრის პარამეტრი<select name="coverCrop" className={inputClass} value={fields.coverCrop} onChange={e => setFields({ ...fields, coverCrop: e.target.value as ArticleInput['coverCrop'] })}><option value="center">ცენტრი</option><option value="top">ზედა ნაწილი</option><option value="bottom">ქვედა ნაწილი</option></select></label>{fields.layoutKey === 'standard-v1' && !migrated ? <ArticleHeroControls values={fields} onChange={heroOverlay => setFields(current => ({ ...current, heroOverlay }))} /> : null}</section>
-      <section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">ბარათის ტექსტი</h2>{field('cardTitle', 'ბარათის სათაური (არასავალდებულო)')}{field('cardExcerpt', 'ბარათის აღწერა (არასავალდებულო)', true)}</section>
-      <section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">საძიებო სისტემები</h2>{field('seoTitle', 'SEO სათაური')}{field('seoDescription', 'SEO აღწერა', true)}<SeoPreview title={fields.seoTitle??fields.title} description={articlePreviewDescription(fields)} path={'/blog/'+fields.slug} noindex={fields.discovery?.noindex}/><DiscoveryFields value={fields.discovery} onChange={discovery=>setFields(current=>({...current,discovery}))}/></section>
-      <section className={`${cardClass} space-y-4`}><label className={labelClass}>სტატიის განლაგება<select name="layoutKey" className={inputClass} value={fields.layoutKey} onChange={e => setFields({ ...fields, layoutKey: e.target.value as ArticleInput['layoutKey'] })}>{migrated ? <option value={initial.layoutKey}>დამტკიცებული განლაგება · {initial.layoutKey}</option> : protectedPage ? <option value="tm-introduction-v1">„რა არის TM?“ — დაცული განლაგება</option> : <><option value="standard-v1">სტანდარტული სტატია</option><option value="legacy-v1">არსებული კლასიკური განლაგება</option></>}</select></label><p className="text-xs leading-6 text-plum-500">{"განლაგება საჯარო გვერდსა და წინასწარ ნახვაში ერთნაირია. ბარათისა და SEO ცვლილებებიც გამოქვეყნების შემდეგ აისახება."}</p></section>
+      </section>
+      {/* The legacy label is a public fallback until the editor explicitly removes it. */}
+      <DiscoveryFields
+        value={fields.discovery}
+        legacyCategory={fields.category}
+        onChange={discovery => setFields(current => ({ ...current, discovery }))}
+        onRemoveCategory={() => setFields(current => ({ ...current, category: null }))}
+      >
+        {({ taxonomy, indexing, contributors, categoryName }) => <>
+          <input type="hidden" name="category" value={fields.category ?? ''} />
+          <section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">მთავარი სურათი</h2><CoverField label="" defaultValue={initial.coverImageUrl ?? ''} onChange={coverImageUrl => setFields(current => ({ ...current, coverImageUrl }))} />{field('coverImageAlt', 'ალტერნატიული ტექსტი')}<label className={labelClass}>მოჭრის პოზიცია<select name="coverCrop" className={inputClass} value={fields.coverCrop} onChange={e => setFields({ ...fields, coverCrop: e.target.value as ArticleInput['coverCrop'] })}><option value="center">ცენტრი</option><option value="top">ზედა ნაწილი</option><option value="bottom">ქვედა ნაწილი</option></select></label>{fields.layoutKey === 'standard-v1' && !migrated ? <ArticleHeroControls values={{ ...fields, category: categoryName }} onChange={heroOverlay => setFields(current => ({ ...current, heroOverlay }))} /> : null}
+          </section>
+          <section className={`${cardClass} space-y-4`}>
+            {taxonomy}
+          </section>
+          <details className={panel}>
+            <summary className={summary}>ბარათის პარამეტრები</summary>
+            <p className={hint}>ცარიელი ველები ავტომატურად შეივსება სტატიის მონაცემებით.</p>
+            {field('cardTitle', 'ბარათის სათაური')}
+            {field('cardExcerpt', 'ბარათის აღწერა', true)}
+          </details>
+          <details className={panel}>
+            <summary className={summary}>SEO პარამეტრები</summary>
+            <p className={hint}>სათაური და აღწერა ავტომატურად იქმნება. შეავსეთ მხოლოდ შესაცვლელად.</p>
+            {field('seoTitle', 'SEO სათაური')}
+            {field('seoDescription', 'SEO აღწერა', true)}
+            <SeoPreview title={fields.seoTitle?.trim() || fields.title} description={articlePreviewDescription(fields)} path={'/blog/'+fields.slug} noindex={fields.discovery?.noindex}/>
+            {indexing}
+          </details>
+          <details className={panel}>
+            <summary className={summary}>დამატებითი პარამეტრები</summary>
+            {field('displayHeading', 'გვერდზე გამოსაჩენი სათაური')}
+            <label className={labelClass}>სტატიის განლაგება<select name="layoutKey" className={inputClass} value={fields.layoutKey} onChange={e => setFields({ ...fields, layoutKey: e.target.value as ArticleInput['layoutKey'] })}>{migrated ? <option value={initial.layoutKey}>დამტკიცებული განლაგება</option> : protectedPage ? <option value="tm-introduction-v1">„რა არის TM?“ — დაცული განლაგება</option> : <><option value="standard-v1">სტანდარტული სტატია</option><option value="legacy-v1">არსებული კლასიკური განლაგება</option></>}</select></label>
+            <h3 className="font-medium text-plum-800">ავტორები და მონაწილეები</h3>
+            {contributors}
+          </details>
+        </>}
+      </DiscoveryFields>
       {context ? <section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">ვერსიების ისტორია</h2><label className={labelClass}>შენახული ვერსია<select name="revisionId" className={inputClass} value={historical} onChange={e => setHistorical(e.target.value)}><option value="">აირჩიეთ ვერსია</option>{context.revisions.map(revision => <option key={revision.id} value={revision.id}>#{revision.number} · {revisionDate(revision.createdAt)}{revision.id === context.publishedRevisionId ? ' · საჯარო' : ''}{revision.id === context.draftRevisionId ? ' · მონახაზი' : ''}</option>)}</select></label>{historical ? <Link href={`/admin/posts/${context.id}/preview?revision=${historical}` as never} prefetch={false} target="_blank" className="block text-sm underline">არჩეული ვერსიის ნახვა</Link> : null}<ActionButton intent="restore" disabled={!historical || protectedPage || context.diverged} confirmation="აღვადგინოთ არჩეული ვერსია ახალ მონახაზად? საჯარო ვერსია არ შეიცვლება.">ვერსიის მონახაზად აღდგენა</ActionButton></section> : null}
       {context?<section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">დამატებითი მისამართები</h2><p className="text-xs leading-6 text-plum-500">მთავარი მისამართი უცვლელია. დამატებითი მისამართი გამოქვეყნებულ სტატიაზე გადამისამართდება.</p>{context.aliases?.map(alias=><p key={alias} className="break-all text-xs">/blog/{alias}</p>)}<label className={labelClass}>დამატებითი მისამართი<input name="aliasSlug" className={inputClass} placeholder="latinuri-misamarti"/></label><ActionButton intent="alias" disabled={context.diverged}>მისამართის დამატება</ActionButton></section>:null}
     </aside><div className="h-36 xl:col-span-2" aria-hidden="true"/></form>;

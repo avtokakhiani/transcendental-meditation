@@ -8,7 +8,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
         // Native disclosure controls support keyboard and screen readers without JS.
         // No shared name: readers can keep multiple answers expanded at once.
         <details key={item.id} className="group border-b border-cream-300">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-6 text-base leading-7 text-plum-800 transition hover:text-plum-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700 sm:py-8 sm:text-lg [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-base leading-7 text-plum-800 transition hover:text-plum-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-plum-700 sm:py-[23px] sm:text-lg [&::-webkit-details-marker]:hidden">
             <span>{item.question}</span>
             <Plus aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none" strokeWidth={1.5} />
           </summary>
