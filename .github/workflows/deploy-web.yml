@@ -1,0 +1,15 @@
+name: Verify Azure release (no deployment)
+
+# Keep manual dispatch available for the release branch. GitHub loads the
+# workflow from the selected ref. The default branch has no release job.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  inactive:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Select reconcile/azure-sql-blob for Azure verification."
