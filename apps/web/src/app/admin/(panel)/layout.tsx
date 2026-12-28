@@ -6,20 +6,6 @@ import { logoutAction } from '../login/actions';
 
 export const metadata: Metadata = { title: 'მართვის პანელი', robots: { index: false } };
 
-async function meetingEmailUnavailable() {
-  const deliveryExpected = process.env.NODE_ENV === 'production'
-    || (process.env.MEETING_DELIVERY_ENABLED === 'true' && process.env.PRIVACY_EMAIL_DELIVERY_ENABLED === 'true');
-  if (!deliveryExpected) return false;
-  if (!meetingDeliveryEnabled()) return true;
-
-  try {
-    workspaceConfiguration();
-    return !(await configuredWorkspaceTokenStore().load());
-  } catch {
-    return true;
-  }
-}
-
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 
