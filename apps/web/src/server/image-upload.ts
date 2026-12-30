@@ -4,20 +4,28 @@ import type { PrismaClient } from '@/generated/prisma/client';
 import { cloudflareImageEligible, parseImageManifest, renditionName } from '@/lib/media-images';
 import { cloudflareImagesConfigured } from './cloudflare-images';
 import { buildBlobName, isAllowedImageType, openMediaBlob, uploadImageFile } from './storage';
-import { processImage, stageImageStream, renditionInputLimit, inspectOriginalImage, canProcessInApplication, withImageJob, ImageProcessingOfflineRequired } from './image-processing';
+import { ImageAdmissionRejected, processImage, stageImageStream, renditionInputLimit, inspectOriginalImage, canProcessInApplication, withImageJob, ImageProcessingOfflineRequired } from './image-processing';
 import { UploadRejected } from './bounded-upload';
 
-export async function finishImageUpload(db: PrismaClient, directory: string, originalName: string, uploadedById: string, purpose: 'detail' | 'auto', signal?: AbortSignal) {
+export interface UploadTrace {
+  stage: 'origin' | 'admission' | 'staging' | 'inspection' | 'blob' | 'database' | 'response';
+}
+
+export async function finishImageUpload(db: PrismaClient, directory: string, originalName: string, uploadedById: string, purpose: 'detail' | 'auto', signal: AbortSignal | undefined, trace: UploadTrace) {
+  trace.stage = 'inspection';
   const result = await inspectOriginalImage(directory, purpose, signal);
   if (!isAllowedImageType(result.contentType)) throw new UploadRejected(415);
   const input = path.join(directory, 'input'), byteSize = (await stat(input)).size;
   const id = crypto.randomUUID(), blobName = buildBlobName(result.contentType);
   const name = originalName.replace(/[\r\n\0]/g, '').slice(0, 260) || 'image';
   const edge = cloudflareImagesConfigured() && cloudflareImageEligible(result.manifest, { contentType: result.contentType, originalName: name, byteSize });
+  trace.stage = 'blob';
   await uploadImageFile(blobName, input, result.contentType, result.manifest.originalSha256, byteSize);
+  trace.stage = 'database';
   const row = await db.media.create({ data: { id, blobName, contentType: result.contentType,
     byteSize, originalName: name, uploadedById,
     imageState: edge ? 'edge' : 'pending', imageManifest: JSON.stringify(result.manifest) }, select: { id: true } });
+  trace.stage = 'response';
   return { id: row.id, url: `/api/media/${row.id}`, image: result.manifest,
     canProcess: !edge && result.eligible && canProcessInApplication(), renditionState: edge ? 'edge' as const : 'pending' as const };
 }
@@ -82,15 +90,25 @@ export async function processExistingImage(db: PrismaClient, id: string, directo
     profile: result.manifest.profile, variants: result.manifest.variants };
 }
 
-export function uploadError(error: unknown, context: 'original' | 'multipart' | 'processing' = 'original') {
-  if (process.env.NODE_ENV === 'development') {
-    const diagnostic = error as { code?: unknown; resource?: unknown; availableMiB?: unknown };
-    console.warn('media-operation-failed', { context, type: error instanceof Error ? error.name : 'Unknown',
-      code: typeof diagnostic?.code === 'string' && /^[A-Z0-9_]{1,40}$/.test(diagnostic.code) ? diagnostic.code : undefined,
-      resource: diagnostic?.resource === 'memory' ? 'memory' : undefined, availableMiB: typeof diagnostic?.availableMiB === 'number' ? diagnostic.availableMiB : undefined });
-  }
+export function uploadError(error: unknown, context: 'original' | 'multipart' | 'processing' = 'original', request?: Request, trace?: UploadTrace) {
   if (error instanceof ImageProcessingOfflineRequired) return Response.json({ error: 'საიტზე სურათების დამუშავება გამორთულია რესურსების დასაცავად. გამოიყენეთ ადმინისტრატორის მიერ კონტროლირებული ოფლაინ დამუშავება. მოამზადეთ სტატიკური 8-ბიტიანი JPEG, PNG ან WebP: მაქსიმუმ 4 MiB, 2 მილიონი პიქსელი და 2048 პიქსელი თითოეულ გვერდზე. არსებული ორიგინალები არ შეცვალოთ.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   const status = error instanceof UploadRejected ? error.status : 503;
+  let requestId: string | undefined;
+  if (request && trace) {
+    const key = request.headers.get('x-ms-middleware-request-id') ?? request.headers.get('x-arr-log-id');
+    requestId = key && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(key) ? key : crypto.randomUUID();
+    const admission = error instanceof ImageAdmissionRejected ? error : undefined;
+    const code = (error as { code?: unknown } | null)?.code;
+    const allowed = ['ENOSPC', 'EACCES', 'ENOENT', 'ENOMEM', 'ETIMEDOUT', 'ECONNRESET',
+      'AuthorizationPermissionMismatch', 'AuthenticationFailed', 'ContainerNotFound', 'P2002', 'P2024'];
+    const errorCode = admission?.resource ?? (typeof code === 'string' && allowed.includes(code)
+      ? code : error instanceof UploadRejected ? 'rejected' : 'unexpected');
+    console.warn(JSON.stringify({
+      requestId, stage: trace.stage, errorCode, status,
+      ...(admission?.resource.startsWith('memory') && { availableMemoryMiB: admission.availableMiB, requiredMemoryMiB: admission.requiredMiB }),
+      ...(admission?.resource === 'temp-space' && { availableDiskMiB: admission.tempFreeMiB, requiredDiskMiB: admission.requiredMiB }),
+    }));
+  }
   const messages: Record<number, string> = {
     400: 'ატვირთვის მოთხოვნა არასწორია.', 403: 'ატვირთვის წყარო დაუშვებელია.', 408: 'ატვირთვის დრო ამოიწურა. სცადეთ ხელახლა.',
     413: 'ფაილი არ უნდა აღემატებოდეს 4 MiB-ს. წინასწარ შეამცირეთ სურათი თქვენს კომპიუტერში; არსებული ორიგინალი შეინახეთ.', 415: 'გამოიყენეთ სტატიკური 8-ბიტიანი JPEG, PNG ან WebP. სხვა ფორმატი წინასწარ გადააკეთეთ თქვენს კომპიუტერში; ორიგინალი შეინახეთ.',
@@ -103,5 +121,5 @@ export function uploadError(error: unknown, context: 'original' | 'multipart' | 
     messages[422] = 'ფაილი ვერ დადასტურდა უსაფრთხო ატვირთვისთვის. შეამოწმეთ ფორმატი, ზომები და ფაილის მთლიანობა.';
     messages[503] = 'სურათის ატვირთვა დროებით მიუწვდომელია. სცადეთ მოგვიანებით.';
   }
-  return Response.json({ error: messages[status] ?? messages[503] }, { status, headers: { 'Cache-Control': 'no-store', ...(status === 429 || status === 503 ? { 'Retry-After': '3' } : {}) } });
+  return Response.json({ error: messages[status] ?? messages[503] }, { status, headers: { 'Cache-Control': 'no-store', ...(requestId ? { 'X-Request-Id': requestId } : {}), ...(status === 429 || status === 503 ? { 'Retry-After': '3' } : {}) } });
 }

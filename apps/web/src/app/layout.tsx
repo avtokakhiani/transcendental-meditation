@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   // Resolve existing relative canonical/social URLs through the configured origin.
   ...(process.env.SITE_URL || process.env.NODE_ENV === 'production'
     ? { metadataBase: new URL(process.env.SITE_URL || 'https://www.learntm.ge') } : {}),
+  icons: {
+    icon: { url: '/favicon.png', type: 'image/png', sizes: '192x192' },
+  },
   title: {
     default: 'ტრანსცენდენტული მედიტაცია',
     template: '%s · ტრანსცენდენტული მედიტაცია',

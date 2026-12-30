@@ -17,4 +17,4 @@ export function proxy(request: NextRequest) {
 }
 // Original uploads must stream directly: Proxy clones/buffers bodies with a 10 MB default.
 // Both exact endpoints enforce their own authentication, origin and bounded-body checks.
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|api/admin/media(?:/upload)?/?$).*)'] };
+export const config = { matcher: ['/((?!_next/static|_next/image|api/admin/media(?:/upload)?/?$).*)'] };

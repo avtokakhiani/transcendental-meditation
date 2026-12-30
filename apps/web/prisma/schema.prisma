@@ -177,6 +177,7 @@ model User {
   role         String    @default("editor") @db.NVarChar(20)
   isActive     Boolean   @default(true)
   lastLoginAt  DateTime?
+  sessionVersion Int      @default(0)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

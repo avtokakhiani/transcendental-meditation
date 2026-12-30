@@ -18,14 +18,24 @@ export const IMAGE_WORKER_RSS = 224 * 1024 * 1024;
 export const SERVER_IMAGE_ADMISSION = 304 * 1024 * 1024;
 const SERVER_IMAGE_RSS = 176 * 1024 * 1024;
 const SERVER_IMAGE_RESERVE = 112 * 1024 * 1024;
+const INSPECTION_RSS = 128 * 1024 * 1024;
+// Allow for the entire staged input alongside the inspector and the B1 live reserve.
+const ORIGINAL_ADMISSION = MAX_ORIGINAL_IMAGE_BYTES + INSPECTION_RSS + SERVER_IMAGE_RESERVE;
+const MIN_TEMP_MIB = 384;
+
+function hostedInspection() {
+  return process.platform === 'linux' && process.env.NODE_ENV === 'production'
+    && Boolean(process.env.WEBSITE_INSTANCE_ID || process.env.WEBSITE_SITE_NAME);
+}
+
 type ImageExecution = 'application' | 'offline' | 'server';
 const executionContext = new AsyncLocalStorage<{ execution: ImageExecution; largeSource: boolean }>();
 export class ImageProcessingOfflineRequired extends UploadRejected {
   constructor() { super(503); }
 }
 export class ImageAdmissionRejected extends UploadRejected {
-  constructor(public resource: 'memory' | 'memory-before-child' | 'lease-held' | 'lease-reacquire' | 'temp-space',
-    public availableMiB: number, public tempFreeMiB?: number) {
+  constructor(public resource: 'memory' | 'memory-before-child' | 'memory-during-child' | 'lease-held' | 'lease-reacquire' | 'temp-space',
+    public availableMiB: number, public tempFreeMiB?: number, public requiredMiB?: number) {
     super(resource === 'lease-held' || resource === 'lease-reacquire' ? 429 : 503);
   }
 }
@@ -49,13 +59,13 @@ export async function withImageJob<T>(action: (directory: string) => Promise<T>,
 
 /** Upload/storage admission is independent of permission to generate renditions. */
 export async function withOriginalUpload<T>(action: (directory: string) => Promise<T>): Promise<T> {
-  return withImageWorkspace(action, 'original');
+  return withImageWorkspace(action, 'original', hostedInspection() ? ORIGINAL_ADMISSION : undefined);
 }
 async function withImageWorkspace<T>(action: (directory: string) => Promise<T>, kind: 'original' | 'rendition', memoryMinimum = 512 * 1024 * 1024): Promise<T> {
   const prefix = kind === 'original' ? 'learntm-original-' : 'learntm-image-';
   const available = process.availableMemory();
   const availableMiB = Math.floor(available / 1024 / 1024);
-  if (available < memoryMinimum) throw new ImageAdmissionRejected('memory', availableMiB);
+  if (available < memoryMinimum) throw new ImageAdmissionRejected('memory', availableMiB, undefined, memoryMinimum / 1024 / 1024);
   const lock = path.join(tmpdir(), `${prefix}v1.lock`);
   async function acquire() {
     try { const handle = await open(lock, 'wx', 0o600); await handle.writeFile(String(process.pid)); await handle.close(); }
@@ -78,7 +88,7 @@ async function withImageWorkspace<T>(action: (directory: string) => Promise<T>, 
   let directory: string | undefined;
   try {
     const tempFree = await statfsFree(tmpdir());
-    if (tempFree < 384 * 1024 * 1024) throw new ImageAdmissionRejected('temp-space', availableMiB, Math.floor(tempFree / 1024 / 1024));
+    if (tempFree < MIN_TEMP_MIB * 1024 * 1024) throw new ImageAdmissionRejected('temp-space', availableMiB, Math.floor(tempFree / 1024 / 1024), MIN_TEMP_MIB);
     // Previous process crashes cannot retain staging files forever. The lease excludes live jobs;
     // the age exceeds the upload/decoder/storage operation deadlines.
     for (const entry of await readdir(tmpdir(), { withFileTypes: true })) {
@@ -130,7 +140,10 @@ async function stageBoundedImageStream(stream: NodeJS.ReadableStream, directory:
     throw new UploadRejected(signal?.aborted ? 408 : 400);
   }
   if (!size) throw new UploadRejected(400);
-  if ((await stat(directory)).isDirectory() && (await statfsFree(directory)) < 384 * 1024 * 1024) throw new UploadRejected(503);
+  const free = await statfsFree(directory);
+  if (free < MIN_TEMP_MIB * 1024 * 1024) {
+    throw new ImageAdmissionRejected('temp-space', Math.floor(process.availableMemory() / 1024 / 1024), Math.floor(free / 1024 / 1024), MIN_TEMP_MIB);
+  }
   return size;
 }
 async function statfsFree(directory: string) {
@@ -149,7 +162,8 @@ export function canProcessInApplication() { try { assertImageExecutionAllowed('a
 export function renditionInputLimit() { return executionContext.getStore()?.largeSource ? MAX_ORIGINAL_IMAGE_BYTES : MAX_STREAMED_IMAGE_BYTES; }
 async function runImageWorker(directory: string, purpose: 'detail' | 'auto', signal?: AbortSignal, mode?: 'inspect' | 'offline-original'): Promise<ProcessedImage> {
   const server = executionContext.getStore()?.execution === 'server';
-  const rssLimit = mode === 'inspect' ? 128 * 1024 * 1024 : server ? SERVER_IMAGE_RSS : IMAGE_WORKER_RSS;
+  const protectReserve = server || (mode === 'inspect' && hostedInspection());
+  const rssLimit = mode === 'inspect' ? INSPECTION_RSS : server ? SERVER_IMAGE_RSS : IMAGE_WORKER_RSS;
   if (signal?.aborted) throw new UploadRejected(408);
   await writeFile(path.join(directory, 'options.json'), JSON.stringify({ purpose }), { mode: 0o600 });
   let worker = path.join(process.cwd(), 'runtime/image-worker.cjs');
@@ -157,8 +171,8 @@ async function runImageWorker(directory: string, purpose: 'detail' | 'auto', sig
   // Downloading the original and concurrent requests may have consumed memory
   // since admission. Recheck before starting either native child.
   const available = process.availableMemory();
-  if (server && available < rssLimit + SERVER_IMAGE_RESERVE)
-    throw new ImageAdmissionRejected('memory-before-child', Math.floor(available / 1024 / 1024));
+  if (protectReserve && available < rssLimit + SERVER_IMAGE_RESERVE)
+    throw new ImageAdmissionRejected('memory-before-child', Math.floor(available / 1024 / 1024), undefined, (rssLimit + SERVER_IMAGE_RESERVE) / 1024 / 1024);
   await new Promise<void>((resolve, reject) => {
     const child = fork(worker, [directory, mode ?? 'renditions', purpose], { execArgv: [mode === 'inspect' ? '--max-old-space-size=64' : '--max-old-space-size=128'],
       env: { NODE_ENV: process.env.NODE_ENV, SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, TEMP: tmpdir(), TMP: tmpdir(),
@@ -182,8 +196,9 @@ async function runImageWorker(directory: string, purpose: 'detail' | 'auto', sig
       // Stop the child if competing application work consumes the live reserve.
       // The independent RSS limit and native high-water check still apply.
       const remaining = process.availableMemory();
-      if (server && remaining < SERVER_IMAGE_RESERVE && !failure) {
-        console.warn(JSON.stringify({ event: 'media-worker-skipped', reason: 'memory-during-child', availableMiB: Math.floor(remaining / 1024 / 1024) }));
+      if (protectReserve && remaining < SERVER_IMAGE_RESERVE && !failure) {
+        failure = new ImageAdmissionRejected('memory-during-child', Math.floor(remaining / 1024 / 1024), undefined, SERVER_IMAGE_RESERVE / 1024 / 1024);
+        if (server) console.warn(JSON.stringify({ event: 'media-worker-skipped', reason: 'memory-during-child', availableMiB: Math.floor(remaining / 1024 / 1024) }));
         stop(503);
       }
       if (process.platform === 'linux' && child.pid) void readFile(`/proc/${child.pid}/status`, 'utf8').then(text => {

@@ -1,6 +1,7 @@
 'use server';
 
 import { compare } from 'bcryptjs';
+import type { Route } from 'next';
 import { redirect } from 'next/navigation';
 import { createSession, destroySession } from '@/server/auth';
 import { prisma } from '@/server/db';
@@ -10,6 +11,9 @@ import { reserveLoginAttempt } from '@/server/login-throttle';
 
 export async function logoutAction(): Promise<void> {
   await destroySession();
+  if (process.env.NODE_ENV === 'production' && process.env.AZURE_ADMIN_AUTH_VERIFIED === 'true') {
+    redirect('/.auth/logout?post_logout_redirect_uri=/' as Route);
+  }
   redirect('/admin/login');
 }
 
@@ -24,13 +28,13 @@ export async function loginAction(formData: FormData): Promise<void> {
 
   const user = await prisma.user.findUnique({
     where: { username: username.trim().toLowerCase() },
-    select: { id: true, passwordHash: true, isActive: true },
+    select: { id: true, passwordHash: true, isActive: true, sessionVersion: true },
   });
 
   const valid = user !== null && user.isActive && (await compare(password, user.passwordHash));
   if (!valid || user === null) redirect('/admin/login?error=invalid');
 
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  await createSession(user.id);
+  await createSession(user.id, user.sessionVersion);
   redirect('/admin/posts');
 }

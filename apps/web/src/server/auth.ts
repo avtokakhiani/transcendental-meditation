@@ -13,6 +13,7 @@ const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
 
 interface SessionPayload {
   userId: string;
+  sessionVersion: number;
   expiresAt: number;
 }
 
@@ -47,7 +48,10 @@ function decodeSession(token: string): SessionPayload | null {
     ) {
       return null;
     }
-    return { userId: value.userId, expiresAt: value.expiresAt };
+    // Pre-migration cookies belong only to the initial generation.
+    const sessionVersion = value.sessionVersion === undefined ? 0 : value.sessionVersion;
+    if (!Number.isSafeInteger(sessionVersion) || sessionVersion < 0) return null;
+    return { userId: value.userId, expiresAt: value.expiresAt, sessionVersion };
   } catch {
     return null;
   }
@@ -64,12 +68,12 @@ async function isHttpsRequest(): Promise<boolean> {
   return proto === 'https';
 }
 
-export async function createSession(userId: string): Promise<void> {
+export async function createSession(userId: string, sessionVersion: number): Promise<void> {
   const cookieStore = await cookies();
   const secure = await isHttpsRequest();
   cookieStore.set(
     SESSION_COOKIE,
-    encodeSession({ userId, expiresAt: Date.now() + SESSION_TTL_SECONDS * 1000 }),
+    encodeSession({ userId, sessionVersion, expiresAt: Date.now() + SESSION_TTL_SECONDS * 1000 }),
     {
       httpOnly: true,
       sameSite: 'lax',
@@ -82,6 +86,15 @@ export async function createSession(userId: string): Promise<void> {
 
 export async function destroySession(): Promise<void> {
   const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  const session = token && decodeSession(token);
+  if (session && productionAdminAllowed(await headers())) {
+    // A repeated logout from an older session cannot revoke a later login.
+    await prisma.user.updateMany({
+      where: { id: session.userId, sessionVersion: session.sessionVersion },
+      data: { sessionVersion: { increment: 1 } },
+    });
+  }
   cookieStore.delete(SESSION_COOKIE);
 }
 
@@ -93,7 +106,7 @@ export async function getCurrentUser() {
   if (session === null) return null;
 
   return prisma.user.findFirst({
-    where: { id: session.userId, isActive: true },
+    where: { id: session.userId, isActive: true, sessionVersion: session.sessionVersion },
     select: { id: true, username: true, firstName: true, lastName: true, role: true },
   });
 }

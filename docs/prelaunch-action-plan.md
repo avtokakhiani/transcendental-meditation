@@ -2,6 +2,73 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
+## Session release — 30 December 2026, Asia/Tbilisi
+
+Production SQL applied migration 19, `20261230000000_user_session_version`.
+For fresh Azure provisioning run [session-runtime-grants.sql](../scripts/release/session-runtime-grants.sql)
+as the owner immediately after the migration. It grants UPDATE only on
+`dbo.users.sessionVersion` to `learntm_runtime_role`. Effective verification as
+`app-learntm-prod-runtime` found exactly three writable user columns, namely
+`lastLoginAt`, `updatedAt` and `sessionVersion`. Table-wide UPDATE stayed denied.
+All eleven previous column checks matched, including password, role and
+activation restrictions. The permission catalog gained one grant. Role
+membership, protected rows and privacy ledger matched the pre-migration checkpoint.
+
+## Administrator session recovery baseline — 30 December 2026, Asia/Tbilisi
+
+Local recovery preparation only. Production remains on the December 28 release.
+The recovery inputs come from the verified December 28 Linux build context at
+`218965fd73f88eccb8185343ee02f7cadc383a09`. The four changed inputs are
+`src/server/auth.ts`, `src/app/admin/login/actions.ts`, `prisma/schema.prisma`
+and the additive `20261230000000_user_session_version` migration under `apps/web`.
+The recovery version uses the previous 512 MiB original-upload admission rule.
+Rolling back to it can bring back upload 503s under memory pressure. The 304 MiB
+inspection budget and structured diagnostics remain in the primary working tree.
+
+### Qualified recovery ZIP
+
+Use `%LOCALAPPDATA%\learnTM\prelaunch\security-recovery-20261230\web-release.zip`
+for an approved code rollback after the session migration. One recovery build
+produced build ID `F9FdPCM0FvxMbQX3TQL9g` with 13,833 files. Preserve the
+adjacent manifest, `release-candidate.json`, `qualification.json`, frozen input
+inventory and verification scripts.
+
+| File | SHA-256 |
+| --- | --- |
+| web-release.zip | `e9cb5cfe971db868888fb9c70110a75198cf1863e1b2d46381b8d1e2046f3617` |
+| release.manifest.json | `420a0799c6a771ad591e00c91f382a743f3112d0921780690b7ad454aecceaa6` |
+
+The exported ZIP passed inventory, private-file and known-credential checks.
+Local switching tests used primary source actions and the extracted Linux ZIP
+with a shared synthetic signing key, simulated Azure identity and disposable
+SQL Server database. The first startup returned 500 because the isolated test
+environment lacked its private erasure directory. Provisioning the directory
+allowed the same ZIP to start. Revoked legacy and versioned sessions remained
+invalid. A current authorized session continued to work. The recovery login,
+logout redirect to App Service, new login and denial of all four older sessions
+passed. Primary source also rejected the session revoked during recovery.
+The test database was removed. Live Azure sign-out and production recovery
+remain to be verified during a separately approved release.
+
+### Recovery conditions
+
+1. Before a separately approved rollback, verify the recovery ZIP and manifest
+   hashes, current SQL recovery point, privacy ledger and scheduler safeguards.
+   Confirm the session-version migration is applied and all prior revocations
+   are present. Keep the current SQL data, version counters and signing key.
+2. Use the existing verified ZIP procedure. Preserve historical archives for
+   evidence. The December 28 ZIP and its predecessor ignore session versions
+   and can accept revoked sessions. Exclude both from rollback after revocation.
+3. Verify health, readiness, scheduled jobs, authorized login, denial of old
+   synthetic sessions and logout through App Service before closing recovery.
+   Restoring an earlier SQL snapshot can undo revocations. Reconcile counters
+   or revoke affected generations before reopening administrative access.
+
+The migration initializes existing users at generation zero. A previously
+issued session remains valid until its account generation advances or it
+expires. The approved release will still need targeted administrator revocation
+and a fresh authorized sign-in. Never use exposed cookies for verification.
+
 ## Consolidated release preparation — 26 December 2026, Asia/Tbilisi
 
 Awaiting approval. The December 23 checkpoint below remains the baseline.
