@@ -1,5 +1,8 @@
+/* Standard covers share the navigation treatment but supply their own image shade. */
+.headerOverlay {}
+
 .hero {
-  /* Page marker scopes the shared header's overlay appearance to /blog. */
+  composes: headerOverlay;
 }
 
 .hero.hero::before {
@@ -14,7 +17,7 @@
   object-position: 35% center;
 }
 
-:global(body):has(.hero) > :global(header) {
+:global(body):has(.headerOverlay) > :global(header) {
   position: fixed;
   width: 100%;
   background-color: var(--articles-header-background, transparent);
@@ -22,17 +25,17 @@
   transition: background-color 225ms ease;
 }
 
-:global(body):has(.hero) > :global(header) > :global(div:first-child) > :global(a),
-:global(body):has(.hero) > :global(header) > :global(div:first-child) > :global(nav) > :global(a),
-:global(body):has(.hero) > :global(header) > :global(div:first-child) > :global(nav) > :global(div) > :global(button),
-:global(body):has(.hero) > :global(header) > :global(div:first-child) > :global(div) > :global(a[href^='tel:']),
-:global(body):has(.hero) > :global(header) > :global(div:first-child) > :global(div) > :global(button) {
+:global(body):has(.headerOverlay) > :global(header) > :global(div:first-child) > :global(a),
+:global(body):has(.headerOverlay) > :global(header) > :global(div:first-child) > :global(nav) > :global(a),
+:global(body):has(.headerOverlay) > :global(header) > :global(div:first-child) > :global(nav) > :global(div) > :global(button),
+:global(body):has(.headerOverlay) > :global(header) > :global(div:first-child) > :global(div) > :global(a[href^='tel:']),
+:global(body):has(.headerOverlay) > :global(header) > :global(div:first-child) > :global(div) > :global(button) {
   color: var(--articles-header-ink, #fff);
   transition: color 225ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :global(body):has(.hero) > :global(header) {
+  :global(body):has(.headerOverlay) > :global(header) {
     transition: none;
   }
 }

@@ -1,3 +1,4 @@
+import {legacyToken} from './article-revisions';
 import type {PrismaClient} from '../../generated/prisma/client.ts';
 import type {ContentFormat} from '@tm/shared';
 
@@ -29,9 +30,8 @@ export interface PostPage<T> {
 export async function listAllPosts(db: PrismaClient) {
   const rows = await db.post.findMany({
     orderBy: { updatedAt: 'desc' },
-    select: { id: true, slug: true, title: true, status: true, publishedAt: true, updatedAt: true,
-      draftRevisionId: true, publishedRevisionId: true, draftRevision: { select: { title: true } } },
+    include: { draftRevision: { select: { title: true } } },
   });
-  return rows.map(row => ({ ...row, title: row.draftRevision?.title ?? row.title,
+  return rows.map(row => ({ id: row.id, slug: row.slug, version: row.version, status: row.status, updatedAt: row.updatedAt, publishedAt: row.publishedAt, token: legacyToken(row), title: row.draftRevision?.title ?? row.title,
     hasDraftChanges: Boolean(row.publishedRevisionId && row.draftRevisionId !== row.publishedRevisionId) }));
 }

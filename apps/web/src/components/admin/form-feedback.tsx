@@ -6,6 +6,7 @@ import { primaryButton } from './ui';
 
 export interface FormState {
   error: string | null;
+  issues?: {path: string; message: string}[];
 }
 
 export function SubmitButton({ children }: { children: React.ReactNode }) {

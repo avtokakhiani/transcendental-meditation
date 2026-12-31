@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { uploadImage } from './upload-image';
 import { labelClass } from './ui';
 
-export function CoverField({ name = 'coverImageUrl', defaultValue = '', aspect = 'aspect-[16/9]', label = 'ყდის სურათი', onChange }: { name?: string; defaultValue?: string; aspect?: string; label?: string; onChange?: (url: string) => void }) {
+export function CoverField({ name = 'coverImageUrl', defaultValue = '', aspect = 'aspect-[16/9]', label = 'ყდის სურათი', onChange, selector }: { selector?: (url: string) => React.ReactNode; name?: string; defaultValue?: string; aspect?: string; label?: string; onChange?: (url: string) => void }) {
   const [url, setUrl] = useState(defaultValue);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,17 +30,17 @@ export function CoverField({ name = 'coverImageUrl', defaultValue = '', aspect =
     <div>
       {label && <span className={labelClass}>{label}</span>}
       <input type="hidden" name={name} value={url} />
-      <div className={`relative mt-1.5 ${aspect} overflow-hidden rounded-2xl border border-dashed border-cream-300 bg-white`}>
+      <div className={`relative mt-1.5 ${url && selector ? "" : aspect} overflow-hidden rounded-2xl border border-dashed border-cream-300 bg-white`}>
         {url.length > 0 ? (
           <>
-            <img src={url} alt="" className="size-full object-cover" />
+            {selector ? selector(url) : <img src={url} alt="" className="size-full object-cover" />}
             <button
               type="button"
               aria-label="სურათის წაშლა"
               onClick={() => { setUrl(''); onChange?.(''); }}
-              className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-plum-700 shadow hover:bg-white"
+              className={selector ? "flex w-full items-center justify-center bg-cream-100 py-2 text-plum-700" : "absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-plum-700 shadow hover:bg-white"}
             >
-              <X aria-hidden="true" className="size-4" />
+              <X aria-hidden="true" className="size-4" />{selector && <span className="text-xs">სურათის წაშლა</span>}
             </button>
           </>
         ) : (

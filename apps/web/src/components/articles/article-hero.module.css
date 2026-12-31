@@ -17,19 +17,15 @@
   overflow-wrap: anywhere;
 }
 
-.byline {
-  margin-top: 1rem;
-  color: #fff;
-  font-size: 0.875rem;
-  line-height: 1.7;
+.image.image { object-position: var(--desktop-focus); }
+@media (width < 64rem) {
+  .image.image { object-position: var(--mobile-focus); }
 }
 
-.preview {
-  min-height: 18rem;
-  border-radius: 1rem;
-  overflow: hidden;
-}
-
-.preview .heading {
-  font-size: 1.5rem;
-}
+/* Reproduce the public hero at the indicated viewport before scaling the proof. */
+[data-preview='desktop'] .image.image { object-position: var(--desktop-focus); }
+[data-preview='mobile'] .image.image { object-position: var(--mobile-focus); }
+header[data-preview='desktop']:has(.copy) { min-height: clamp(38rem, 705.6px, 47rem); }
+header[data-preview='mobile']:has(.copy) { min-height: max(44rem, calc(844px - 5rem)); }
+[data-preview='desktop'] .copy .heading { font-size: clamp(2rem, 43.2px, 3rem); }
+[data-preview='mobile'] .copy .heading { font-size: clamp(1.5rem, 28.86px, 2rem); }

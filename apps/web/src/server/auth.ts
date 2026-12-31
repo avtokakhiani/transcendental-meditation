@@ -84,18 +84,21 @@ export async function createSession(userId: string, sessionVersion: number): Pro
   );
 }
 
-export async function destroySession(): Promise<void> {
+export async function destroySession(): Promise<boolean> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   const session = token && decodeSession(token);
+  let revoked = false;
   if (session && productionAdminAllowed(await headers())) {
     // A repeated logout from an older session cannot revoke a later login.
-    await prisma.user.updateMany({
+    const result = await prisma.user.updateMany({
       where: { id: session.userId, sessionVersion: session.sessionVersion },
       data: { sessionVersion: { increment: 1 } },
     });
+    revoked = result.count === 1;
   }
   cookieStore.delete(SESSION_COOKIE);
+  return revoked;
 }
 
 export async function getCurrentUser() {

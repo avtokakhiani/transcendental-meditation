@@ -26,7 +26,7 @@ export default async function PreviewPage({ params, searchParams }: { params: Pr
   if (!revisionId) notFound();
   const revision = await prisma.postRevision.findFirst({ where: { id: revisionId, postId: id } });
   if (!revision) notFound();
-  if (revision.document && JSON.parse(revision.document).blocks.some((block: {type: string}) => block.type === 'preserved')) redirect(`/admin/article-preview/${id}?revision=${revision.id}`);
+  if (revision.layoutKey === 'standard-v1' || revision.document && JSON.parse(revision.document).blocks.some((block: {type: string}) => block.type === 'preserved')) redirect(`/admin/article-preview/${id}?revision=${revision.id}`);
   return <div className="mx-auto max-w-7xl"><div className="mb-8 rounded-2xl border border-cream-300 bg-white p-5 text-sm leading-7"><strong>კერძო წინასწარი ნახვა · ვერსია #{revision.number}</strong><p>ეს გვერდი მხოლოდ ავტორიზებული რედაქტორებისთვისაა ხელმისაწვდომი. ნაჩვენებია შენახული ვერსია.</p><Link href={`/admin/posts/${id}`} className="underline">რედაქტორში დაბრუნება</Link></div>
     {post.slug === INTRODUCTION_SLUG ? <><p className="mb-6 text-sm text-plum-500">ეს გვერდი ინარჩუნებს არსებულ სპეციალურ კომპონენტებს; მონახაზის მეტამონაცემები საჯარო გვერდს ჯერ არ ცვლის.</p><article className={intro.page}><WhatIsTmIntro imageUrl="/images/what-is-tm-water-waves.jpeg" /><WhatIsTmNot /><WhatIsTmDifferent /><WhatIsTmRestfulAlertness /><WhatIsTmMaharishi /><WhatIsTmTonyNader /></article></> : <RevisionArticle revision={revision} />}
   </div>;

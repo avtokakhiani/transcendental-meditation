@@ -10,7 +10,6 @@ import {preload} from 'react-dom';
 import {publicArticle} from '@/server/public-articles';
 import {RevisionArticle} from '@/components/articles/document-renderer';
 import {INTRODUCTION_SLUG} from '@/lib/articles/authoring';
-import {ContributorAttribution} from '@/components/contributor-attribution';
 export const dynamic='force-dynamic';
 type Props={params:Promise<{slug:string}>};
 export async function generateMetadata(props:Props) {
@@ -28,5 +27,5 @@ export default async function ArticlePage(props:Props){
   if(article.slug===INTRODUCTION_SLUG){const first=article.document?.blocks[0];const image=first?.type==='preserved'?first.fields.f1:null;if(image)preload(image,{as:'image',fetchPriority:'high'});}
   const descriptor=articleDescriptor(article),canonical=new URL(resolvedCanonical(descriptor.path,descriptor.canonical));
   const shareUrl=canonical.origin+canonical.pathname;
-  return <><ContentJsonLd content={descriptor} contributions={JSON.parse(article.revision.presentation??'{}').discovery}/><ContributorAttribution value={JSON.parse(article.revision.presentation??'{}').discovery}/><RevisionArticle revision={{...article.revision,editorialByline:article.author||null,category:article.category||null}} sharing={article.kind === 'article' && article.slug !== INTRODUCTION_SLUG ? <ArticleShare title={article.revision.title} url={shareUrl}/> : undefined}/></>;
+  return <><ContentJsonLd content={descriptor} contributions={JSON.parse(article.revision.presentation??'{}').discovery}/><RevisionArticle revision={article.revision} sharing={article.kind === 'article' && article.slug !== INTRODUCTION_SLUG ? <ArticleShare title={article.revision.title} url={shareUrl}/> : undefined}/></>;
 }

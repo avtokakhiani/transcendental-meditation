@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { imageManifestSchema, type ImageManifest } from '@/lib/media-images';
 import { submissionOriginAllowed } from '@/lib/submission-origin';
 import { UploadRejected } from './bounded-upload';
+import { metrics } from './operational-metrics';
 
 export const MAX_STREAMED_IMAGE_BYTES = 4 * 1024 * 1024;
 export const MAX_ORIGINAL_IMAGE_BYTES = 64 * 1024 * 1024;
@@ -37,6 +38,7 @@ export class ImageAdmissionRejected extends UploadRejected {
   constructor(public resource: 'memory' | 'memory-before-child' | 'memory-during-child' | 'lease-held' | 'lease-reacquire' | 'temp-space',
     public availableMiB: number, public tempFreeMiB?: number, public requiredMiB?: number) {
     super(resource === 'lease-held' || resource === 'lease-reacquire' ? 429 : 503);
+    metrics()?.admission(resource);
   }
 }
 /** Production encoding is owned by the bounded Linux worker, never an upload/public request. */

@@ -47,10 +47,14 @@ export async function deleteTag(db:PrismaClient,id:string,version:number){return
   await tx.editorialTag.deleteMany({where:{id:{in:[...ids]}}});
   return {deletedIds:[...ids]};
 });}
+export class DiscoveryValidation extends Error {
+  constructor(message: string, readonly field: 'primaryCategoryId' | 'contributions') { super(message); }
+}
+
 export async function validateDiscovery(tx:Tx,value:Discovery|undefined,previous?:Discovery):Promise<Discovery|undefined>{
   if(!value)return undefined;const data=parseDiscovery(value);const categories=[...new Set([...(data.categoryIds??[]),...(data.primaryCategoryId?[data.primaryCategoryId]:[])])];
-  if(categories.length&&!data.primaryCategoryId)throw new Error('აირჩიეთ მთავარი კატეგორია.');
-  if(categories.length&&await tx.articleCategory.count({where:{id:{in:categories},OR:[{isActive:true},{id:{in:[...(previous?.categoryIds??[]),...(previous?.primaryCategoryId?[previous.primaryCategoryId]:[])]}}]}})!==categories.length)throw new Error('კატეგორია აღარ არის აქტიური.');
-  const people=[...new Set((data.contributions??[]).map(c=>c.contributorId))];if(people.length&&await tx.contributor.count({where:{id:{in:people},isActive:true}})!==people.length)throw new Error('ავტორის ჩანაწერი ვერ მოიძებნა.');
+  if(categories.length&&!data.primaryCategoryId)throw new DiscoveryValidation('აირჩიეთ მთავარი კატეგორია.', 'primaryCategoryId');
+  if(categories.length&&await tx.articleCategory.count({where:{id:{in:categories},OR:[{isActive:true},{id:{in:[...(previous?.categoryIds??[]),...(previous?.primaryCategoryId?[previous.primaryCategoryId]:[])]}}]}})!==categories.length)throw new DiscoveryValidation('კატეგორია აღარ არის აქტიური.', 'primaryCategoryId');
+  const people=[...new Set((data.contributions??[]).map(c=>c.contributorId))];if(people.length&&await tx.contributor.count({where:{id:{in:people},isActive:true}})!==people.length)throw new DiscoveryValidation('ავტორის ჩანაწერი ვერ მოიძებნა.', 'contributions');
   return {...data,categoryIds:categories,tagIds:await resolveTagIds(tx,data.tagIds??[])};
 }

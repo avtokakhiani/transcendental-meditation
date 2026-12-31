@@ -21,6 +21,6 @@ export default async function MigratedPreview({ params, searchParams }: { params
   const post = await prisma.post.findUnique({where: {id}});
   if (!post) notFound();
   const revision = await prisma.postRevision.findFirst({where: {id: requested ?? post.draftRevisionId ?? '', postId: id}});
-  if (!revision?.document || !JSON.parse(revision.document).blocks.some((block: {type: string}) => block.type === 'preserved')) notFound();
+  if (!revision || revision.layoutKey !== 'standard-v1' && (!revision.document || !JSON.parse(revision.document).blocks.some((block: {type: string}) => block.type === 'preserved'))) notFound();
   return <><a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-plum-800 focus:px-5 focus:py-3 focus:text-cream-100">შინაარსზე გადასვლა</a><SiteHeader previewPathname={`/blog/${post.slug}`}/><main id="main"><RevisionArticle revision={revision}/><RelatedArticles currentSlug={post.slug}/></main><SiteFooter/><MeetingPanel/><PrivacyModal {...analyticsPolicyPresentation()}/><TermsModal/></>;
 }

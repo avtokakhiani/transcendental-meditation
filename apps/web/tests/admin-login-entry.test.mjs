@@ -139,17 +139,37 @@ test('application cookie persists for exactly 14 days, keeps secure flags and ex
   assert.equal(cookie, undefined);
 });
 
-test('application logout still destroys its session before returning to login', async () => {
-  const events = [];
-  const actions = loadSource('../src/app/admin/login/actions.ts', {
-    bcryptjs: { compare: () => { throw new Error('Must not verify a password'); } },
-    'next/navigation': { redirect: (path) => { events.push(path); throw new Error('redirect'); } },
-    '@/server/auth': { destroySession: async () => events.push('destroy'), createSession: () => {} },
-    '@/server/db': {},
-    'next/headers': {},
-    '@/server/admin-access': {},
-    '@/server/login-throttle': {},
-  });
-  await assert.rejects(actions.logoutAction(), /redirect/);
-  assert.deepEqual(events, ['destroy', '/admin/login']);
+function logoutHandler(destroySession) {
+  return loadSource('../src/app/admin/logout/route.ts', {
+    '@/server/auth': { destroySession },
+    '@/server/admin-access': loadSource('../src/server/admin-access.ts', {}),
+    '@/lib/submission-origin': loadSource('../src/lib/submission-origin.ts', {}),
+    '@/lib/seo/public-content': loadSource('../src/lib/seo/public-content.ts', {}),
+  }, settings, { Response: globalThis.Response }).POST;
+}
+
+function logoutRequest(headers = principal(), origin = 'https://www.learntm.ge') {
+  headers.set('origin', origin);
+  return new globalThis.Request('https://www.learntm.ge/admin/logout', { method: 'POST', headers });
+}
+
+test('only a confirmed revocation redirects the document to Azure and the canonical homepage', async () => {
+  const response = await logoutHandler(async () => true)(logoutRequest());
+  assert.equal(response.status, 303);
+  assert.equal(response.headers.get('location'), '/.auth/logout?post_logout_redirect_uri=https%3A%2F%2Fwww.learntm.ge%2F');
+  const stale = await logoutHandler(async () => false)(logoutRequest());
+  assert.equal(stale.status, 401);
+  assert.equal(stale.headers.get('location'), null);
+  await assert.rejects(logoutHandler(async () => { throw new Error('SQL failure'); })(logoutRequest()), /SQL failure/);
+});
+
+test('logout rejects untrusted origins and missing or incorrect platform identities before mutation', async () => {
+  const post = logoutHandler(() => assert.fail('unexpected revocation'));
+  for (const request of [
+    logoutRequest(principal(), 'https://example.invalid'),
+    logoutRequest(new Headers()),
+    logoutRequest(principal('foreign')),
+  ]) {
+    assert.equal((await post(request)).status, 403);
+  }
 });

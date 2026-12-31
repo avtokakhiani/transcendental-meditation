@@ -19,7 +19,9 @@ import {isCanonicalContent} from '../../lib/seo/public-content';
 export class ArticleConflict extends Error {
   constructor(message = 'სტატია სხვა ფანჯარაში შეიცვალა. შეინახეთ თქვენი ტექსტი და განაახლეთ გვერდი.') { super(message); }
 }
-export class ArticleValidation extends Error {}
+export class ArticleValidation extends Error {
+  constructor(message: string, readonly field?: string) { super(message); }
+}
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function legacyToken(post: Post) {
   return digest([post.slug, post.title, post.excerpt, post.coverImageUrl, post.content, post.contentFormat, post.status, post.publishedAt, post.authorId, post.updatedAt]);
@@ -55,7 +57,7 @@ export function documentHtml(doc: ArticleDocument): string {
       const rows = ref.props.rows as { label: string; value: number }[];
       visual = `<h3>${escape(String(ref.props.title))}</h3><table><tbody>${rows.map(row => `<tr><th>${escape(row.label)}</th><td>${row.value} ${escape(String(ref.props.unit))}</td></tr>`).join('')}</tbody></table>`;
     }
-    return visual + `<p>${escape(item.summary)}</p><p>${escape(item.caption ?? '')}</p>` + sources(item.sourceIds);
+    return visual + `<p>${escape(item.caption ?? '')}</p>` + sources(item.sourceIds);
   };
   return sanitizeRichHtml(doc.blocks.map(block).join('') + (doc.sources.length ? `<h2>წყაროები</h2>${sources(doc.sources.map(source => source.id))}` : ''));
 }
@@ -80,7 +82,7 @@ export function revisionInput(revision: PostRevision): ArticleInput {
   return { title: revision.title, slug: '', displayHeading: revision.displayHeading, cardTitle: revision.cardTitle,
     excerpt: revision.excerpt, cardExcerpt: revision.cardExcerpt, editorialByline: revision.editorialByline,
     category: revision.category, discovery: presentation.discovery, coverImageUrl: revision.coverImageUrl, coverImageAlt: revision.coverImageAlt,
-    coverCrop: presentation.coverCrop ?? 'center', heroOverlay: articleHeroOverlay(presentation.heroOverlay), seoTitle: revision.seoTitle, seoDescription: revision.seoDescription,
+    heroFocus: presentation.heroFocus, coverCrop: presentation.coverCrop ?? 'center', heroOverlay: articleHeroOverlay(presentation.heroOverlay), seoTitle: revision.seoTitle, seoDescription: revision.seoDescription,
     layoutKey: revision.layoutKey as ArticleInput['layoutKey'],
     body: { format: revision.document ? 'document' : revision.contentFormat as 'html' | 'markdown', serialized: revision.document ?? revision.content },
   };
@@ -94,7 +96,7 @@ export function materialRevisionInput(revision:PostRevision){
 export async function loadArticleEditor(db: PrismaClient, id: string) {
   const post = await db.post.findUnique({ where: { id }, include: { draftRevision: true, publishedRevision: true,
     slugAliases: true, revisions: { orderBy: { number: 'desc' }, select: { id: true, number: true, createdAt: true, title: true, createdById: true } } } });
-  if (!post) return null;
+  if (!post || post.status.startsWith('trash-')) return null;
   const editable = post.draftRevision ?? post.publishedRevision;
   const input: ArticleInput = editable ? revisionInput(editable) : {
     title: post.title, slug: post.slug, displayHeading: null, cardTitle: null, excerpt: post.excerpt, cardExcerpt: null,
@@ -146,7 +148,7 @@ async function validateAssets(tx: Prisma.TransactionClient, input: ArticleInput,
 
 export interface ArticleCommand {
   id?: string; expectedVersion: number; expectedLegacyToken: string; actorId: string;
-  intent: 'save' | 'publish' | 'unpublish' | 'restore' | 'reconcile' | 'delete' | 'alias'; revisionId?: string; aliasSlug?: string;
+  intent: 'save' | 'publish' | 'unpublish' | 'restore' | 'reconcile' | 'delete' | 'recover' | 'alias'; revisionId?: string; aliasSlug?: string;
   input?: ArticleInput;
 }
 
@@ -164,9 +166,12 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       // Share range-lock order with alias creation; separate table uniqueness is insufficient.
       await tx.$queryRaw`SELECT [id] FROM [posts] WITH (UPDLOCK,HOLDLOCK) WHERE [slug]=${input.slug}`;
       await tx.$queryRaw`SELECT [slug] FROM [post_slug_aliases] WITH (UPDLOCK,HOLDLOCK) WHERE [slug]=${input.slug}`;
-      if (input.slug === INTRODUCTION_SLUG || await tx.post.findUnique({where:{slug:input.slug}}) || await tx.postSlugAlias.findUnique({ where: { slug: input.slug } })) throw new ArticleValidation('ეს მისამართი უკვე გამოიყენება.');
+      if (input.slug === INTRODUCTION_SLUG || await tx.post.findUnique({where:{slug:input.slug}}) || await tx.postSlugAlias.findUnique({ where: { slug: input.slug } })) throw new ArticleValidation('ეს მისამართი უკვე გამოიყენება.', 'slug');
       post = await tx.post.create({ data: { title: input.title, slug: input.slug, content: '', contentFormat: 'html', authorId: command.actorId } });
     }
+    const recovering = command.intent === 'recover';
+    const trashed = post.status === 'trash-draft' || post.status === 'trash-published';
+    if (trashed !== recovering || (command.intent === 'delete' && !['draft','published'].includes(post.status))) throw new ArticleConflict();
     const currentRevision = await tx.postRevision.findUnique({ where: { id: post.publishedRevisionId ?? post.draftRevisionId ?? '00000000-0000-0000-0000-000000000000' } });
     const listingPaths=async(adding=false)=>{
       if(post.kind!=='article')return ['/'];
@@ -174,19 +179,19 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       const pages=Math.max(1,Math.ceil((total+(adding&&post.status!=='published'?1:0))/ARTICLES_PER_PAGE));
       return ['/',...Array.from({length:pages},(_,i)=>i?'/blog?page='+String(i+1):'/blog')];
     };
-    const notificationPaths = async () => {
-      const published = post.status === 'published' && post.publishedAt && post.publishedAt <= new Date() && currentRevision;
+    const notificationPaths = async (restoring = false) => {
+      const published = (restoring || post.status === 'published') && post.publishedAt && post.publishedAt <= new Date() && currentRevision;
       if(!published)return [];
       const p=JSON.parse(currentRevision.presentation??'{}');
-      if(!isCanonicalContent({path:'/blog/'+post.slug,title:'',description:'',kind:'Article',noindex:p.discovery?.noindex,canonical:p.legacyMetadata?.canonical}))return listingPaths();
+      if(!isCanonicalContent({path:'/blog/'+post.slug,title:'',description:'',kind:'Article',noindex:p.discovery?.noindex,canonical:p.legacyMetadata?.canonical}))return listingPaths(restoring);
       const categories=await tx.articleCategory.findMany({where:{OR:[{id:{in:[...(p.discovery?.categoryIds??[]),...(p.discovery?.primaryCategoryId?[p.discovery.primaryCategoryId]:[])]}},...(!p.discovery?.categoryIds?.length&&currentRevision.category?[{name:currentRevision.category}]:[])],isActive:true,isPublic:true},select:{slug:true}});
       const aliases=await tx.postSlugAlias.findMany({where:{postId:post.id},select:{slug:true}});
-      return ['/blog/'+post.slug,...aliases.map(a=>'/blog/'+a.slug),...await listingPaths(),...categories.map(c=>'/blog/category/'+c.slug)];
+      return ['/blog/'+post.slug,...aliases.map(a=>'/blog/'+a.slug),...await listingPaths(restoring),...categories.map(c=>'/blog/category/'+c.slug)];
     };
     const previousPaths=await notificationPaths();
     const provenance = currentRevision?.presentation ? JSON.parse(currentRevision.presentation) : {};
     const migrated = provenance.migrationPhase === 4;
-    if (post.slug === INTRODUCTION_SLUG && ['delete','unpublish'].includes(command.intent)) throw new ArticleValidation('„რა არის TM?“ აუცილებელი გვერდია და მისი წაშლა ან გამოქვეყნების გაუქმება დაცულია.');
+    if (post.slug === INTRODUCTION_SLUG && ['delete','recover','unpublish'].includes(command.intent)) throw new ArticleValidation('„რა არის TM?“ აუცილებელი გვერდია და მისი წაშლა ან გამოქვეყნების გაუქმება დაცულია.');
     if (migrated && command.intent === 'reconcile') throw new ArticleValidation('დაცული განლაგების ისტორიული HTML-ის ავტომატური ჩანაცვლება დაუშვებელია. შეაჯერეთ ველები სტრუქტურირებული რედაქტორიდან.');
     const protectedPage = post.slug === INTRODUCTION_SLUG && !migrated;
     if (protectedPage && command.intent !== 'save' && command.intent !== 'reconcile') throw new ArticleValidation('ამ გვერდის საჯარო ცვლილებები ცალკე მიგრაციის შემდეგ გახდება ხელმისაწვდომი.');
@@ -197,16 +202,18 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       if (alias.slug === INTRODUCTION_SLUG) throw new ArticleValidation('ეს მისამართი დაცულია.');
       await tx.$queryRaw`SELECT [id] FROM [posts] WITH (UPDLOCK,HOLDLOCK) WHERE [slug]=${alias.slug}`;
       await tx.$queryRaw`SELECT [slug] FROM [post_slug_aliases] WITH (UPDLOCK,HOLDLOCK) WHERE [slug]=${alias.slug}`;
-      if (await tx.post.findUnique({where:{slug:alias.slug}}) || await tx.postSlugAlias.findUnique({where:{slug:alias.slug}})) throw new ArticleValidation('ეს მისამართი უკვე გამოიყენება.');
+      if (await tx.post.findUnique({where:{slug:alias.slug}}) || await tx.postSlugAlias.findUnique({where:{slug:alias.slug}})) throw new ArticleValidation('ეს მისამართი უკვე გამოიყენება.', 'aliasSlug');
       await tx.postSlugAlias.create({data:alias});
       if(post.status==='published'&&isCanonicalContent({path:'/blog/'+post.slug,title:'',description:'',kind:'Article',noindex:provenance.discovery?.noindex,canonical:provenance.legacyMetadata?.canonical}))await enqueueIndexNow(tx,['/blog/'+alias.slug]);
       await tx.post.update({where:{id:post.id},data:{version:{increment:1},updatedAt:post.updatedAt}});
       return {id:post.id,version:post.version+1,revisionId:post.draftRevisionId};
     }
-    if (command.intent === 'delete') {
-      await enqueueIndexNow(tx,previousPaths);
-      await tx.post.delete({ where: { id: post.id } });
-      return { id: post.id, version: post.version + 1, revisionId: null };
+    if (command.intent === 'delete' || recovering) {
+      // Keep both pointers, including an independent draft on a published post.
+      const status = recovering ? post.status.slice('trash-'.length) : 'trash-' + post.status;
+      await enqueueIndexNow(tx, status === 'published' ? await notificationPaths(true) : previousPaths);
+      await tx.post.update({ where: { id: post.id }, data: { status, version: { increment: 1 }, updatedAt: post.updatedAt } });
+      return { id: post.id, version: post.version + 1, revisionId: post.draftRevisionId };
     }
     if (command.intent === 'unpublish') {
       await enqueueIndexNow(tx,previousPaths);
@@ -251,11 +258,11 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
     const mediaIds = await validateAssets(tx, parsed, doc);
     if (command.intent === 'publish') {
       try {validatePublicationLayout(parsed.layoutKey,doc,post);} catch {throw new ArticleValidation('სტატიის განლაგება და შინაარსი ერთმანეთს უნდა შეესაბამებოდეს.');}
-      if (parsed.coverImageUrl && !parsed.coverImageAlt) throw new ArticleValidation('მთავარ სურათს დაუმატეთ ალტერნატიული ტექსტი.');
+      if (parsed.coverImageUrl && !parsed.coverImageAlt) throw new ArticleValidation('მთავარ სურათს დაუმატეთ ალტერნატიული ტექსტი.', 'coverImageAlt');
       const meaningful = doc ? doc.blocks.some(block => block.type === 'prose' ? meaningfulProse(block.content, block.format) : block.type !== 'citation') : meaningfulProse(parsed.body.serialized, parsed.body.format);
-      if (!meaningful) throw new ArticleValidation('გამოქვეყნებამდე დაამატეთ სტატიის შინაარსი.');
+      if (!meaningful) throw new ArticleValidation('გამოქვეყნებამდე დაამატეთ სტატიის შინაარსი.', 'body');
     }
-    const { slug: _slug, body: _body, coverCrop, heroOverlay, discovery, ...metadata } = parsed;
+    const { slug: _slug, body: _body, coverCrop, heroFocus, heroOverlay, discovery, ...metadata } = parsed;
     void _slug; void _body;
     const last = await tx.postRevision.aggregate({ where: { postId: post.id }, _max: { number: true } });
     const legacyContent = doc ? '' : command.intent === 'reconcile' || protectedPage ? parsed.body.serialized : parsed.body.format === 'html' ? sanitizeRichHtml(parsed.body.serialized) : parsed.body.serialized;
@@ -269,7 +276,7 @@ export async function changeArticle(db: PrismaClient, command: ArticleCommand) {
       content: legacyContent,
       contentFormat: doc ? 'document' : parsed.body.format, document: doc ? JSON.stringify(doc) : null, documentVersion: doc ? 1 : null,
       socialImageUrl:currentRevision?.socialImageUrl??null,
-      presentation: JSON.stringify({ ...provenance, version: 1, coverCrop, discovery, heroOverlay: articleHeroOverlay(heroOverlay), operation: command.intent, compatibilityFingerprint }), createdById: command.actorId,
+      presentation: JSON.stringify({ ...provenance, version: 1, coverCrop, heroFocus, discovery, heroOverlay: articleHeroOverlay(heroOverlay), operation: command.intent, compatibilityFingerprint }), createdById: command.actorId,
       mediaReferences: { create: mediaIds.map(mediaId => ({ mediaId })) },
     } });
     const beforePublic=currentRevision?materialRevisionInput(currentRevision):null;

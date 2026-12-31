@@ -193,7 +193,37 @@ test('materializes nested runtime dependencies, including packages that hide pac
 
 test('release preparation refuses the temporary local integration preview', async t => {
   const source = await fixture(t), parent = await fixture(t);
-  for (const input of buildInputs) if (input !== 'apps/web/src') await put(source, input, input === 'pnpm-lock.yaml' ? 'locked' : 'source');
+  for (const input of buildInputs) {
+    if (['apps/web/src', 'apps/web/public', 'apps/web/content'].includes(input)) {
+      await mkdir(path.join(source, input), { recursive: true });
+    } else await put(source, input, input === 'pnpm-lock.yaml' ? 'locked' : 'source');
+  }
+  const routes = ['(site)/local-navigation-fixture', 'discovery-review', 'admin/(panel)/calendar-test',
+    'api/admin/calendar-test/callback', 'api/admin/workspace/start', 'qa-login', 'synthetic-page',
+    '(cloudflare-analytics-fixture)', 'book-heading-check', '__book-review'];
+  await put(source, 'apps/web/src/server/workspace-oauth.ts');
+  await put(source, 'apps/web/src/server/google-workspace.ts', 'refresh');
+  await put(source, 'apps/web/src/app/admin/(panel)/workspace/page.tsx', 'admin');
+  for (const route of routes) await put(source, `apps/web/src/app/${route}/page.tsx`, 'local review');
+  const clean = await prepareBuild(path.join(parent, 'filtered-source'), source);
+  assert.throws(() => assertSafeBuildInputs(path.join(source, 'apps/web')), /Local-only content/);
+  assert.doesNotThrow(() => assertSafeBuildInputs(path.join(clean, 'apps/web')));
+  assert.equal(await readFile(path.join(clean, 'apps/web/src/server/google-workspace.ts'), 'utf8'), 'refresh');
+  assert.equal(await readFile(path.join(clean, 'apps/web/src/app/admin/(panel)/workspace/page.tsx'), 'utf8'), 'admin');
+  await assert.rejects(readFile(path.join(clean, 'apps/web/src/server/workspace-oauth.ts')), { code: 'ENOENT' });
+  for (const route of routes) {
+    await assert.rejects(readFile(path.join(clean, 'apps/web/src/app', route, 'page.tsx')), { code: 'ENOENT' });
+  }
   await put(source, 'apps/web/src/app/admin/integration-review/page.tsx', 'synthetic review fixture');
   await assert.rejects(prepareBuild(path.join(parent, 'rejected-source'), source), /temporary local integration preview/);
+});
+
+test('rejects local routes and QA content even if copied into compiled output', async t => {
+  for (const name of ['.next/server/app/api/admin/workspace/start/route.js',
+    '.next/server/app/admin/(panel)/calendar-test/page.js', '.next/server/app/local-navigation-fixture/page.js',
+    'public/qa-check.js', 'public/synthetic-article.json']) {
+    const root = await fixture(t);
+    await put(root, 'apps/web/' + name);
+    assert((await verifyDirectory(root)).findings.includes('local-only-content'));
+  }
 });

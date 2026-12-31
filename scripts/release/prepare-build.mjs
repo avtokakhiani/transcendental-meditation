@@ -3,6 +3,7 @@ import { cp, lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { localOnlyInput } from '../../apps/web/build-inputs.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const buildInputs = [
@@ -44,7 +45,11 @@ export async function prepareBuild(destination, source = root) {
     const details = await lstat(from);
     assert(!details.isSymbolicLink(), 'Build source must not contain symlinks');
     if (details.isDirectory()) await verifySourceTree(from);
-    await cp(from, path.join(target, input), { recursive: true, errorOnExist: true, force: false });
+    await cp(from, path.join(target, input), {
+      recursive: true, errorOnExist: true, force: false,
+      // Keep the Workspace panel and provisioned-grant refresh path. Consent is local only.
+      filter: entry => !localOnlyInput(path.relative(source, entry).split(path.sep).join('/')),
+    });
   }
   assert.equal(await readFile(path.join(target, 'pnpm-lock.yaml'), 'utf8'), await readFile(path.join(source, 'pnpm-lock.yaml'), 'utf8'));
   await seedBuildCanaries(path.join(target, 'apps/web'));

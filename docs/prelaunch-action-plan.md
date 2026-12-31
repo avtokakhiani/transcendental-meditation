@@ -2,7 +2,312 @@
 
 Prepared 25 November 2026, Asia/Tbilisi. Read with [the complete audit](prelaunch-readiness-audit.md), especially its evidence labels and final measurements.
 
+## Stage 1 efficiency handover — local only, 31 December 2026
+
+The uncommitted changes keep the current B1 instance, SQL Basic, deployment
+procedure, recovery ZIP and migration state. No build, deployment, production
+access or Azure changes were performed in Stage 1. Preserve the logout and
+article release conditions below.
+
+### Release inputs
+
+The isolated source copy and Docker exclusions keep local Calendar testing,
+Workspace consent setup, review routes and fixtures out of production. The
+production input guard and artifact scanner reject remaining known local
+paths. Preserve the production Workspace panel, grant refresh, Calendar and
+Gmail clients, signed workers and local-only access guards. Existing scripts,
+tests, private state and output stay outside the release allowlist. The
+production callback URL string used by the Google client is not a route.
+
+Local verification covered the current isolated source copy, simulated
+contaminated inputs and artifacts, authentication, Workspace, delivery,
+IndexNow, media admission, privacy startup and private Azurite storage.
+TypeScript and targeted ESLint passed. The local homepage, login and health
+returned 200. The removed fixture and unsigned worker calls returned 404.
+Recheck the actual candidate inventory during the next approved release.
+
+### Reading the diagnostics
+
+Azure Monitor already retains SQL database `connection_successful` and
+`connection_failed` totals and `sessions_count` averages and maxima. Use those
+over matching UTC windows. These include other clients and do not identify
+individual Prisma connections. No additional SQL queries or writes were added.
+
+App Service console logging was disabled at the audit. The new Node summaries
+use the existing managed-identity private operational Blob log. They are
+available to authorized storage readers, outside the Azure Monitor metrics
+view. No public endpoint, new service, monitoring export or permission change
+is required by this design. Previous production evidence records successful
+maintenance entries in this store. Local Azurite tests listed and downloaded
+the new JSON, checked no-store, advanced pruning beyond 90 days and verified
+the ledger checkpoint remained unchanged.
+
+1. After the next approved deployment, use an authorized reader in the Azure
+   portal to open the configured private state container. Browse only
+   `logs/learntm-YYYY-MM-DD/` for the UTC deployment date. Inspect the new
+   JSON records with event `runtime_v1`. Leave erasure and grant data alone.
+2. Confirm a ready record and a newer summary after about an hour of normal
+   worker activity. Check `createdAt`, stable `startedAt`, increasing sample
+   and worker counts, and zero `writeFailures`. If absent, check the existing
+   maintenance events and authorized reader access before proposing changes.
+   Never enable broad console logging or weaken private storage access.
+3. Compare successive snapshots for the same process by subtracting counters.
+   Reset at a new `startedAt`. Worker mean duration is the difference in
+   `totalMs` divided by the increase in all outcome counts. Maxima and minima
+   are cumulative sampled values. Divide memory bytes by 1,048,576 for MiB.
+   Compare RSS, heap used/allocated and available process memory separately
+   from Azure working set and plan percentage.
+
+Startup duration uses Node process uptime through the privacy initialization
+gate. Failure stages distinguish module loading, configuration, SQL preflight
+and maintenance. Worker timing covers application execution, including the
+actual deferred media work. It excludes WebJob startup and transport. Outcomes
+are ok, idle, waiting and failed. Framework errors are categorized by execution
+context. Image admission counters distinguish memory, lease and temporary
+space checks. Handled HTTP responses, platform failures and abrupt exits may
+never reach these hooks. Correlate with existing HTTP 5xx, health, WebJob and
+restart evidence. No request content, URLs, identifiers, messages, stacks or
+SQL values are collected.
+
+The existing workers drive roughly five-minute memory sampling. Fixed counters
+and one in-flight write per process bound memory. A startup record and roughly
+24 summaries per steady day are expected. Exceptions can trigger an earlier
+write at most once per hour, resetting the normal hourly deadline. Each write
+uses a private-container check and a small Blob upload. Budget up to about
+48 snapshots per steady day plus starts, excluding SDK retries. The local test
+record was under 2 KiB. Existing hourly maintenance prunes dated logs at the
+90-day cutoff. Additional Blob transactions and storage may incur marginal
+usage charges. No new service, timer loop or paid monitoring plan was added.
+Successful startup and workers do not await storage. Failed startup allows up
+to two seconds to report. Delivery is best effort. An outage or process exit
+can lose unsaved events. Live retention and operator retrieval of the new event
+remain unverified until deployment.
+
+### Pre-change baseline and deferred work
+
+Use the completed audit from 1 December 09:00 UTC through 31 December 09:00 UTC
+2026. This includes deployments and older versions. Compare equivalent
+intervals separately from warm-up. The last deployed commit was `8bb0f14`.
+
+| Metric | 30 days | Recent comparison |
+| --- | --- | --- |
+| Plan CPU | 24.0% mean, 100% peak | 26.3% mean in final seven days |
+| Plan memory | 77.6% mean, 100% peak | 78.7% mean in final seven days |
+| Application working set | 260.7 MiB mean, 786.7 MiB peak | About 283 MiB mean in final seven days |
+| SQL connections | 83,350 successful, zero failed, mean 1.74 sessions, peak 9 | 4,117 successes in final day |
+| SQL Basic DTU | 0.171% mean, 7.26% highest hourly mean | 26% maximum in final seven days |
+| Response time | 518 ms median and 889 ms p95 of five-minute means | 532 ms and 900 ms in final seven days |
+| HTTP 5xx | 362 of 63,349 requests, 0.57% | 22 of 16,613 in final seven days, 0.13% |
+
+After 30 December 14:30 UTC, 783 minutes with zero recorded requests averaged
+24.32% plan CPU, 78.66% plan memory, 275.8 MiB working set and 2.97 successful
+SQL connections per minute. All 2,847 requests through the window end had zero
+5xx. Origin requests include operational traffic. No historical per-process RSS
+or heap series was available. Establish those after release.
+
+Query Store AUTO captured about 399,564 executions, 69.36 CPU seconds and
+6.39 million logical reads. Books accounted for 75.1% of reads. Query 919
+read chapter revision metadata 6,258 times at 730 logical reads and 5.07 ms
+per execution. Compare by query shape if IDs change.
+
+**Stage 2 remains deferred.** Separately test a 90–120 second SQL idle
+timeout against the current 30 seconds while keeping the pool maximum at five.
+Then evaluate lightweight batched book cards and bounded retrieval of three
+homepage articles. Compare connection turnover, working set, reads and latency
+after each change. Preserve publication validation and editorial behavior.
+
+## Administrator logout handover — local only, 31 December 2026
+
+Both panel controls now submit a native POST to `/admin/logout`. The handler
+checks the trusted origin and existing platform identity policy. Only a
+confirmed increment of the matching SQL session version permits a 303.
+The browser then requests App Service logout with a fixed return target of
+`https://www.learntm.ge/`. Development goes directly to the local homepage.
+The production observation below describes the previously deployed code.
+
+Chrome on localhost verified desktop and mobile keyboard and pointer logout.
+Only the test browser hid the Next.js badge for pointer checks. Each logout
+returned 303 then homepage 200, cleared the cookie and advanced SQL once.
+Replaying the old cookie redirected protected access to login. Fresh password
+authentication restored access. All temporary local accounts were removed.
+Seven authentication tests, two packaging checks, TypeScript and targeted
+ESLint passed. The production redirect was tested with simulated identity.
+
+The navigation fixture returned 404 and was absent from source. Release
+preparation excludes it and the local discovery review pages. Keep QA scripts,
+local data, test fixtures and output outside the allowlisted release inputs.
+The editor and navigation work remains in place. No content was removed.
+
+Ready for separately authorized release checks. Retain the article acceptance
+and rollback conditions below. The qualified recovery ZIP and manifest hashes
+matched the recorded values. Cookie format, signing, version semantics and
+schema are unchanged. No recovery rebuild or switch test was performed.
+No release build or deployment ran. After an approved deployment, capture
+an authenticated browser trace through Azure to the canonical homepage,
+check for any 404, confirm revoked access fails and sign in again.
+
+## Article editor handover — local only, 30 December 2026
+
+This work is uncommitted. No production operation, release build, migration,
+seed, external IndexNow delivery or recovery artifact change was performed.
+Use the existing host development script with SQL Server and Azurite in Docker.
+
+- [Article management](http://localhost:31997/admin/posts), [new article](http://localhost:31997/admin/posts/new),
+  [synthetic editor](http://localhost:31997/admin/posts/1db76592-0a22-4a1d-ac66-99ebeaf3a2e1)
+  and [private standard layout](http://localhost:31997/admin/posts/1db76592-0a22-4a1d-ac66-99ebeaf3a2e1/preview)
+  require a local session. The synthetic article is back in draft status.
+  Its local test image, retained revisions and local queue records remain.
+  The local catalog initially contained four published pages and no anxiety
+  article. No existing article, revision or media was edited.
+- Compare the [listing](http://localhost:31997/blog), [Sleep](http://localhost:31997/blog/meditatsia-uketesi-dzilistvis),
+  [Heart Health](http://localhost:31997/blog/gulis-janmrteloba-da-meditatsia)
+  and [Stress](http://localhost:31997/blog/meditatsia-stresis-shesamtsireblad).
+  The listing keeps its byline. Article pages and private proofs omit it.
+  Author selection, ownership, teacher resolution and metadata remain separate
+  from visible credit. The custom preset layouts were left intact.
+- One cover supplies both hero views. Desktop and mobile focus coordinates
+  live in revision presentation JSON and fall back to the saved crop preset.
+  The overlay accepts 0–85% and defaults to 32%. New research rows use
+  centered alignment and 80% width. Rows without verticalAlign keep top
+  alignment. Media dimensions come from the manifest or intrinsic image size.
+  Extended descriptions are optional, screen-reader accessible and separate
+  from visible captions and source credits. See the [editor guide](article-management-guide.md).
+
+### Local checks
+
+Chrome measurements in CSS pixels matched the three references. Paragraph
+spacing was 24px and the heading break in reference prose was 48px.
+
+| Viewport width | Opening gap | Reading width | Body font | Text to research | Research to next block |
+| --- | --- | --- | --- | --- | --- |
+| 1440 | 84 | 760 | 18 | 128 | 128 |
+| 820 | 60 | 760 | 18 | 93 | 32 |
+| 390 | 48 | 350 | 16 | 70 | 32 |
+
+The published synthetic layout and private proof matched across all three
+widths. Verified graph alignment, resizing, stacking and no horizontal overflow.
+The final 60% standalone image measured 456px in the 760px text area and
+350px on mobile. Checked an upload and rendition, separate focus coordinates,
+reset, 0% and 15% save/reopen, missing alt focus with retained edits, optional
+description, hidden description semantics, visible captions and source link.
+Checked listing credit, canonical, Open Graph and JSON-LD author output.
+
+Draft and published trash cycles retained revisions, media links, original
+status, slug and ownership. A separate draft survived restoration of the live
+revision. A cold-load test exposed a native form submission before hydration.
+Article trash buttons now submit only through the confirmation handler. Verified
+no action with JavaScript disabled and both cancel and confirm for delete and
+restore. Checked anonymous private preview redirect
+and isolated server action authorization for signed-out, editor and admin roles.
+Confirmed public 404 with noindex while removed and 200 after restoration,
+listing, home, related and category visibility, sitemap inventory and IndexNow
+job generation changes. Localhost deliberately serves an empty sitemap.
+TypeScript, changed-file ESLint and 17 document and related-article tests passed.
+
+The follow-up visual check found an 81px header offset on standard covers.
+The shared article header now starts transparent, changes at the measured
+header height and returns to transparent at the top. Verified at 1440, 820
+and 390px with all three references, a temporary standard layout fixture and
+the full-page private preview. There was no change to hero geometry on scroll.
+
+The live listing and public API showed მედიტაცია for all three articles.
+The local published revisions have no category IDs and refer to inactive
+legacy labels. Only ყველა სტატია is therefore expected locally. In-memory
+fixtures with active IDs and a matching active legacy label reproduced the
+live filters and card labels. No taxonomy, publication or indexing data changed.
+
+### Future release and rollback
+
+No schema migration, new SQL grants or data conversion are needed. Existing
+post status stores `trash-draft` or `trash-published`. Only administrators
+can trash or recover. The essential introduction remains protected. Existing
+version checks, revision references and the transactional IndexNow queue apply.
+Keep the local queue disconnected from external delivery.
+
+Before a separately approved release, verify the real anxiety draft read-only,
+teacher-linked identities and custom hero presets against an authorized copy.
+Run the normal release checks and deploy compatible readers and writers together
+before using the new fields. Avoid mixed versions. Older strict readers may reject
+verticalAlign or empty descriptions, clamp overlays, or ignore focus. Old admin
+code lacks trash safeguards. If rollback is needed, pause edits and retain a
+compatible reader and trash guard, or use verified compatible publication
+pointers from backup under change control. Preserve drafts and every revision.
+Never bulk restore trash or run the old hard-delete action.
+
 ## Session release — 30 December 2026, Asia/Tbilisi
+
+Deployed `8bb0f146e8eb0cbdef5bc976dee2d7436647046a` on
+`reconcile/azure-sql-blob` with one primary build and one ZIP submission.
+Evidence is under `%LOCALAPPDATA%\learnTM\prelaunch\sessions-media-20261230`.
+
+| Identifier | Value |
+| --- | --- |
+| Next.js build | `upTCJP-dkgCQXdmhyq2zC` |
+| Azure deployment | `5bf47790-b3f0-4d01-96e8-2629fba1f88f` |
+| ZIP SHA-256 | `eecaf4bf75a39aef53794e51d93a64c918a32977bd2d27295e2cc9ca9ac7b680` |
+| Manifest SHA-256 | `526117e66b1d51eaa3fe196d14d00bd4d75ea382f1b3b6f57197635f9d0726de` |
+
+Azure SCM confirmed completion before local CLI polling ended. The established
+staging checksum procedure synchronized 25 Next.js files and verified all
+13,833 manifest entries, including 2,794 optimized dependencies. After verification
+and before startup, the sole active administrator's generation advanced from 0 to 1.
+The account stayed active. The stopped and started checkpoints matched across
+27 tables except that counter and the worker heartbeat. Permissions, privacy
+ledger, app settings, authentication configuration, identity and B1 plan matched.
+Readiness returned 200 at 14:24:34 UTC after cold-start timeouts. Health returned
+200. The 14:24 UTC IndexNow callback returned 503 during startup. The 14:25 and
+14:26 runs succeeded. A post-start container sample showed 365 MiB available
+with zero cgroup memory-limit failures.
+
+The primary version uses the 304 MiB original inspection budget, pre-fork and
+live reserve checks and sanitized failure events. Both favicon files returned
+200 with the expected types and hashes under a Googlebot-Image user agent.
+The canonical homepage declared one 192px PNG and the non-www homepage and icon
+requests redirected to www. The 29 sitemap locations, crawler rules, linked data
+and titles on five pages and published cover bytes matched pre-deployment checks.
+Three article pages also passed canonical, indexing, author and Open Graph checks.
+Search Console requires a one-time homepage inspection and indexing request by
+an authorized operator. Search-result favicon display remains Google's decision.
+
+The administrator signed in after revocation. Two further logout increments
+advanced the counter to 3, with a subsequent successful login. Two 17,503,685-byte
+PNG uploads at 14:33 UTC matched SQL manifest, Blob and HTTP original hashes.
+Cloudflare initially redirected the 320px requests to the originals with error
+9504. Rechecks returned HTTP 200 for both images as 320px WebP and 320px and
+960px AVIF. Azure reported zero application 5xx responses during 14:33–14:36 UTC,
+plan memory of 81–82% and a 363–379 MiB app working set. Sampled available
+memory reached 299 MiB, so admission can still reject uploads during dips.
+
+The 1,154,599-byte article fixture matched its Blob, SQL manifest and public
+original. Its 320px WebP was 36,836 bytes. A saved-reference check found no
+references before cleanup. The fixture row and Blob were removed. Both large
+user PNGs are retained. The shared upload endpoint does not record which UI
+initiated each request. On resumption, SCM still reported the deployment and
+build above, health and readiness returned 200, and the four scheduled runs
+at 14:43–14:46 UTC succeeded. The worker heartbeat was healthy. The primary
+favicon is `https://www.learntm.ge/favicon.png` (image/png), with the browser
+fallback at `/favicon.ico` (image/x-icon). Crawler checks used user-agent
+strings. Google processing and actual Googlebot fetches remain unconfirmed.
+
+### Post-release observations
+
+The administrator reported a brief public 404 during logout. The public
+App Service logout endpoint returned 200 anonymously. An internal Next.js
+Server Component request for the same path returned 404 with the not-found
+component. Next.js can internally fetch a same-origin Server Action redirect.
+This routing mismatch likely explains the flash. An authenticated browser
+trace was unavailable. For a future fix, keep the server-side revocation and
+send the browser through a full-document navigation to App Service logout.
+
+Cover framing uses CSS object-fit cover. At 1440×900 and 390×844 the live
+blog listing used 24:17 and 16:9 respectively. Homepage cards used 16:10 on
+both. All centered the image. Standard heroes use the saved vertical position
+and responsive minimum heights. The measured public preset heroes were
+1440×706 and 390×764 with individual horizontal focal positions. An isolated
+layout using the deployed admin CSS and short text gave a centered 16:9
+upload thumbnail and a separate 286×288 or 308×288 hero preview. The latter
+uses the selected vertical position. Consider viewport-specific previews.
+The original image bytes are preserved. These observations are diagnostic only.
 
 Production SQL applied migration 19, `20261230000000_user_session_version`.
 For fresh Azure provisioning run [session-runtime-grants.sql](../scripts/release/session-runtime-grants.sql)
@@ -16,14 +321,14 @@ membership, protected rows and privacy ledger matched the pre-migration checkpoi
 
 ## Administrator session recovery baseline — 30 December 2026, Asia/Tbilisi
 
-Local recovery preparation only. Production remains on the December 28 release.
+Designated code rollback for the December 30 production release.
 The recovery inputs come from the verified December 28 Linux build context at
 `218965fd73f88eccb8185343ee02f7cadc383a09`. The four changed inputs are
 `src/server/auth.ts`, `src/app/admin/login/actions.ts`, `prisma/schema.prisma`
 and the additive `20261230000000_user_session_version` migration under `apps/web`.
 The recovery version uses the previous 512 MiB original-upload admission rule.
 Rolling back to it can bring back upload 503s under memory pressure. The 304 MiB
-inspection budget and structured diagnostics remain in the primary working tree.
+inspection budget, structured diagnostics and new favicon are in the primary ZIP.
 
 ### Qualified recovery ZIP
 
@@ -47,8 +352,9 @@ allowed the same ZIP to start. Revoked legacy and versioned sessions remained
 invalid. A current authorized session continued to work. The recovery login,
 logout redirect to App Service, new login and denial of all four older sessions
 passed. Primary source also rejected the session revoked during recovery.
-The test database was removed. Live Azure sign-out and production recovery
-remain to be verified during a separately approved release.
+The test database was removed. The production release verified application
+revocation and reauthentication. Independent invalidation of copied App
+Service sessions and a live production rollback remain unverified.
 
 ### Recovery conditions
 
@@ -66,8 +372,8 @@ remain to be verified during a separately approved release.
 
 The migration initializes existing users at generation zero. A previously
 issued session remains valid until its account generation advances or it
-expires. The approved release will still need targeted administrator revocation
-and a fresh authorized sign-in. Never use exposed cookies for verification.
+expires. Preserve the December 30 revocation and all later generation advances.
+Never use exposed cookies for verification.
 
 ## Consolidated release preparation — 26 December 2026, Asia/Tbilisi
 

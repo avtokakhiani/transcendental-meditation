@@ -1,14 +1,14 @@
-import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ConfirmButton } from '@/components/admin/confirm-button';
+import { ArticleTrashAction } from '@/components/admin/article-trash-action';
 import { PostForm } from '@/components/admin/post-form';
 import { prisma } from '@/server/db';
 import { loadArticleEditor } from '@/server/services/article-revisions';
 import { listRecentMedia } from '@/server/services/media';
 import { isPreservedBody } from '@/lib/articles/preserved';
 import { INTRODUCTION_SLUG } from '@/lib/articles/authoring';
-import { deletePostAction } from '../actions';
+import { requireUser } from '@/server/auth';
 
 export default async function EditPostPage({
   params,
@@ -21,6 +21,7 @@ export default async function EditPostPage({
   const data = await loadArticleEditor(prisma, id).catch(() => null);
   if (data === null) notFound();
   const { post } = data;
+  const user = await requireUser();
   const media = await listRecentMedia(prisma);
 
   return (
@@ -38,15 +39,7 @@ export default async function EditPostPage({
               ნახვა
             </Link>
           ) : null}
-          {post.slug !== INTRODUCTION_SLUG && !isPreservedBody(data.input.body) ? <form action={deletePostAction}>
-            <input type="hidden" name="id" value={post.id} />
-            <input type="hidden" name="version" value={post.version} />
-            <input type="hidden" name="legacyToken" value={data.legacyToken} />
-            <ConfirmButton message="წავშალოთ სტატია? ამ მოქმედების დაბრუნება შეუძლებელია.">
-              <Trash2 aria-hidden="true" className="size-4" />
-              წაშლა
-            </ConfirmButton>
-          </form> : null}
+          {user.role === 'admin' ? <ArticleTrashAction post={post} token={data.legacyToken} /> : null}
         </div>
       </div>
       <PostForm key={`${post.version}:${post.updatedAt.toISOString()}`} initial={data.input} context={{ id: post.id, version: post.version,

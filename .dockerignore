@@ -9,6 +9,16 @@
 **/tests
 **/test
 **/docs
+# Docker copies application sources directly. Keep local reviews and consent setup out.
+apps/web/src/app/discovery-review
+apps/web/src/app/admin/(panel)/calendar-test
+apps/web/src/app/api/admin/calendar-test
+apps/web/src/app/api/admin/workspace/start
+apps/web/src/server/workspace-oauth.ts
+apps/web/src/server/google-calendar-*.ts
+apps/web/src/app/book-heading-check
+apps/web/src/app/__book-review
+apps/web/src/**/*-fixture*
 output
 deploy
 release

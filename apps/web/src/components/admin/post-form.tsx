@@ -11,6 +11,7 @@ import { CoverField } from './cover-field';
 import { ArticleHeroControls } from './article-hero-controls';
 import {DiscoveryFields} from './discovery-fields';
 import {SeoPreview} from './seo-preview';
+import { useArticleErrors } from './use-article-errors';
 import { FormMessages } from './form-feedback';
 import { TitleSlugFields } from './title-slug-fields';
 import { cardClass, inputClass, labelClass, primaryButton, secondaryButton } from './ui';
@@ -37,6 +38,7 @@ function ActionButton({ intent, children, disabled, confirmation }: { intent: st
 }
 export function PostForm({ initial = EMPTY, context, media = [], saved }: { initial?: ArticleInput; context?: ArticleEditorContext; media?: MediaOption[]; saved?: boolean }) {
   const [state, action] = useActionState(savePostAction, { error: null });
+  const formRef = useArticleErrors(state);
   const [fields, setFields] = useState(initial);
   const [historical, setHistorical] = useState('');
   const [aliasError,setAliasError] = useState('');
@@ -45,8 +47,8 @@ export function PostForm({ initial = EMPTY, context, media = [], saved }: { init
   const panel = `${cardClass} space-y-4`;
   const summary = 'cursor-pointer font-medium text-plum-800';
   const hint = 'text-xs leading-5 text-plum-600';
-  const field = (name: Exclude<keyof ArticleInput, 'discovery' | 'category' | 'body' | 'coverCrop' | 'layoutKey' | 'coverImageUrl' | 'slug' | 'heroOverlay'>, label: string, multiline = false) => <label className={labelClass}>{label}{multiline ? <textarea name={name} rows={3} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} /> : <input name={name} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} />}</label>;
-  return <form action={action} onSubmit={event=>{const submitter=(event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;if(submitter?.value==='alias'&&(JSON.stringify(fields)!==JSON.stringify(initial)||String(new FormData(event.currentTarget).get('coverImageUrl')??'')!==(initial.coverImageUrl??''))){event.preventDefault();setAliasError('მისამართის დამატებამდე ჯერ შეინახეთ მონახაზის ცვლილებები.');}}} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]" data-article-authoring>
+  const field = (name: Exclude<keyof ArticleInput, 'discovery' | 'category' | 'body' | 'coverCrop' | 'layoutKey' | 'coverImageUrl' | 'slug' | 'heroOverlay' | 'heroFocus'>, label: string, multiline = false) => <label className={labelClass}>{label}{multiline ? <textarea name={name} rows={3} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} /> : <input name={name} className={inputClass} value={fields[name] ?? ''} onChange={e => setFields({ ...fields, [name]: e.target.value })} />}</label>;
+  return <form ref={formRef} noValidate action={action} onSubmit={event=>{const submitter=(event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;if(submitter?.value==='alias'&&(JSON.stringify(fields)!==JSON.stringify(initial)||String(new FormData(event.currentTarget).get('coverImageUrl')??'')!==(initial.coverImageUrl??''))){event.preventDefault();setAliasError('მისამართის დამატებამდე ჯერ შეინახეთ მონახაზის ცვლილებები.');}}} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]" data-article-authoring>
     <div data-article-actions className="fixed bottom-0 left-0 right-0 z-40 border-t border-cream-300 bg-cream-50 px-4 py-3 shadow-sm lg:left-60"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2"><ActionButton intent="save" disabled={context?.diverged}>მონახაზის შენახვა</ActionButton><ActionButton intent="publish" disabled={protectedPage || context?.diverged} confirmation="გამოვაქვეყნოთ სტატიის ეს ვერსია?">გამოქვეყნება</ActionButton>{context?.draftRevisionId?<Link href={`/admin/posts/${context.id}/preview` as never} prefetch={false} target="_blank" className={secondaryButton} title="იხსნება ბოლო შენახული მონახაზი">წინასწარი ნახვა</Link>:<span className="text-xs text-plum-500">წინასწარი ნახვისთვის შეინახეთ მონახაზი.</span>}</div></div>
     <input type="hidden" name="id" value={context?.id ?? ''} /><input type="hidden" name="version" value={context?.version ?? 0} /><input type="hidden" name="legacyToken" value={context?.legacyToken ?? ''} />
     <input type="hidden" name="bodyFormat" value={fields.body.format} /><input type="hidden" name="body" value={fields.body.serialized} />
@@ -78,9 +80,22 @@ export function PostForm({ initial = EMPTY, context, media = [], saved }: { init
         onChange={discovery => setFields(current => ({ ...current, discovery }))}
         onRemoveCategory={() => setFields(current => ({ ...current, category: null }))}
       >
-        {({ taxonomy, indexing, contributors, categoryName }) => <>
+        {({ taxonomy, indexing, contributors }) => <>
           <input type="hidden" name="category" value={fields.category ?? ''} />
-          <section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">მთავარი სურათი</h2><CoverField label="" defaultValue={initial.coverImageUrl ?? ''} onChange={coverImageUrl => setFields(current => ({ ...current, coverImageUrl }))} />{field('coverImageAlt', 'ალტერნატიული ტექსტი')}<label className={labelClass}>მოჭრის პოზიცია<select name="coverCrop" className={inputClass} value={fields.coverCrop} onChange={e => setFields({ ...fields, coverCrop: e.target.value as ArticleInput['coverCrop'] })}><option value="center">ცენტრი</option><option value="top">ზედა ნაწილი</option><option value="bottom">ქვედა ნაწილი</option></select></label>{fields.layoutKey === 'standard-v1' && !migrated ? <ArticleHeroControls values={{ ...fields, category: categoryName }} onChange={heroOverlay => setFields(current => ({ ...current, heroOverlay }))} /> : null}
+          <section className={`${cardClass} space-y-4`}><h2 className="text-lg text-plum-800">მთავარი სურათი</h2>{fields.layoutKey === 'standard-v1' && !migrated
+            ? <ArticleHeroControls values={fields} onChange={patch => setFields(current => ({ ...current, ...patch }))} />
+            : <CoverField label="" defaultValue={fields.coverImageUrl ?? ''} onChange={coverImageUrl => setFields(current => ({ ...current, coverImageUrl }))} selector={url => <img src={url} alt="" className="w-full h-auto" />} />}
+          {field('coverImageAlt', 'ალტერნატიული ტექსტი')}
+          {fields.layoutKey === 'legacy-v1' ? <label className={labelClass}>მოჭრის პოზიცია
+            <select name="coverCrop" className={inputClass} value={fields.coverCrop}
+              onChange={event => setFields({...fields, coverCrop:event.target.value as ArticleInput['coverCrop']})}>
+              <option value="center">ცენტრი</option><option value="top">ზედა ნაწილი</option><option value="bottom">ქვედა ნაწილი</option>
+            </select>
+          </label> : <input type="hidden" name="coverCrop" value={fields.coverCrop} />}
+          {(migrated || fields.layoutKey !== 'standard-v1') && <>
+            {fields.heroFocus && <input type="hidden" name="heroFocus" value={JSON.stringify(fields.heroFocus)} />}
+            {fields.heroOverlay !== undefined && <input type="hidden" name="heroOverlay" value={fields.heroOverlay} />}
+          </>}
           </section>
           <section className={`${cardClass} space-y-4`}>
             {taxonomy}

@@ -31,7 +31,7 @@ const componentSchema = z.strictObject({
   type: z.literal('component'), id, reference: componentReferenceSchema,
   widthPercent: z.number().min(10).max(100).optional(),
   align: z.enum(['left', 'center', 'right']).optional(),
-  summary: z.string().min(1).max(4000), caption: z.string().max(4000).optional(), sourceIds: z.array(id).max(100),
+  summary: z.string().max(4000).default(''), caption: z.string().max(4000).optional(), sourceIds: z.array(id).max(100),
 });
 const citationSchema = z.strictObject({ type: z.literal('citation'), id, sourceId: id, label: z.string().min(1).max(100) });
 export const articleDocumentSchema = z.strictObject({
@@ -40,7 +40,7 @@ export const articleDocumentSchema = z.strictObject({
     proseSchema, figureSchema, componentSchema, citationSchema,
     z.strictObject({ type: z.literal('preserved'), id, preset: z.string().max(100), fields: z.record(z.string(), z.string().max(20000)), visuals: z.array(componentReferenceSchema).max(10), plainTextFields: z.array(id).max(100).optional() }),
     z.strictObject({
-      type: z.literal('research'), id, chartSide: z.enum(['left', 'right']),
+      type: z.literal('research'), id, chartSide: z.enum(['left', 'right']), verticalAlign: z.enum(['top', 'center', 'bottom']).optional(),
       prose: proseSchema, visual: z.discriminatedUnion('type', [figureSchema, componentSchema]),
     }),
   ])).max(500),
@@ -80,7 +80,14 @@ export function validateArticleDocument(input: unknown, registry: ComponentRegis
   const check = (block: ArticleDocument['blocks'][number]) => {
     if (blockIds.has(block.id)) throw new Error('Duplicate block ID');
     blockIds.add(block.id);
-    if (block.type === 'component') block.reference = registry.validate(block.reference);
+    if (block.type === 'component') {
+      try { block.reference = registry.validate(block.reference); }
+      catch (error) {
+        if (!(error instanceof z.ZodError)) throw error;
+        const index = doc.blocks.findIndex(item => item === block || (item.type === 'research' && item.visual === block));
+        throw new z.ZodError(error.issues.map(issue => ({ ...issue, path: ['blocks', index, 'reference', 'props', ...issue.path] })));
+      }
+    }
     if (block.type === 'preserved') {
       const preset = preservedDefinitions[block.preset];
       if (!preset) throw new Error('Unknown preserved layout version');

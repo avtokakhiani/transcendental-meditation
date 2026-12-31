@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { articleHeroOverlay } from '../src/lib/articles/hero';
+import { articleInputSchema, heroFocusSchema } from '../src/lib/articles/authoring';
 import { z } from 'zod';
 import { createComponentRegistry } from '../src/lib/articles/component-registry';
 import { parseArticleDocument, referencedMedia, referencedComponentImages, safeLinkSchema, validateArticleDocument } from '../src/lib/articles/document';
@@ -14,6 +16,31 @@ test('versioned documents preserve legacy prose and validated component data', (
   const input = { ...document(), blocks: [{ type: 'prose', id: 'copy', format: 'markdown', content: 'ქართული **ტექსტი** and English' }, component] };
   assert.deepEqual(parseArticleDocument(JSON.stringify(input), registry), input);
   assert.deepEqual(validateArticleDocument({ version: 1, blocks: [{ type: 'prose', id: 'html', format: 'html', content: '<p>Approved legacy HTML</p>' }], sources: [] }).blocks[0], { type: 'prose', id: 'html', format: 'html', content: '<p>Approved legacy HTML</p>' });
+});
+
+test('hero opacity includes zero and focus coordinates are bounded', () => {
+  for (const value of [0, 16, 32, 85]) {
+    assert.equal(articleInputSchema.shape.heroOverlay.parse(value), value);
+    assert.equal(articleHeroOverlay(value), value);
+  }
+  for (const value of [-1, 86, 0.5]) assert.throws(() => articleInputSchema.shape.heroOverlay.parse(value));
+  assert.equal(articleHeroOverlay(undefined), 32);
+  const focus = { desktop: {x:0,y:100}, mobile: {x:65,y:20} };
+  assert.deepEqual(heroFocusSchema.parse(focus), focus);
+  assert.throws(() => heroFocusSchema.parse({...focus, mobile:{x:-1,y:20}}));
+});
+
+test('research supports optional descriptions and alignment while retaining alt validation', () => {
+  const visual = {type:'component', id:'graph', sourceIds:[], reference:{
+    componentId:'research.svg', componentVersion:1, props:{assetId:'anxiety',alt:'Graph'}
+  }};
+  const research = {type:'research',id:'row',chartSide:'right',visual,prose:{type:'prose',id:'copy',format:'html',content:'Text'}};
+  const parse = (verticalAlign?:string) => validateArticleDocument({version:1,blocks:[{...research,verticalAlign}],sources:[]});
+  for (const align of [undefined,'top','center','bottom']) assert.doesNotThrow(() => parse(align));
+  assert.throws(() => parse('stretch'));
+  visual.reference.props.alt = '';
+  assert.throws(() => parse('center'), (error: unknown) =>
+    error instanceof z.ZodError && error.issues[0]?.path.join('.') === 'blocks.0.reference.props.alt');
 });
 
 test('optional component geometry preserves old documents and rejects unsafe or out-of-range sizing',()=>{

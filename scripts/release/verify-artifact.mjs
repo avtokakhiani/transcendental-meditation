@@ -31,6 +31,10 @@ export function normalizedEntry(name) {
 
 function checkFile(name, data, secrets, findings, inventory) {
   const entry = normalizedEntry(name);
+  if (/^apps\/web\/(?:\.next|public)\//.test(entry)
+    && /\/(?:calendar-test|discovery-review|integration-review|book-heading-check|__book-review|api\/admin\/workspace\/start)(?:\/|$)|[/(.\-_](?:fixtures?|synthetic|qa)[/).\-_]/i.test(entry)) {
+    findings.add('local-only-content');
+  }
   if (entry === workspaceManifest) {
     try { if (JSON.parse(data.toString('utf8')).name !== '@tm/shared') findings.add('unexpected-workspace-manifest'); }
     catch { findings.add('invalid-workspace-manifest'); }

@@ -44,9 +44,12 @@ export async function listRecentMedia(db: PrismaClient, take?: number) {
   const rows = await db.media.findMany({
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     ...(take === undefined ? {} : { take }),
-    select: { id: true, originalName: true, byteSize: true, createdAt: true },
+    select: { id: true, originalName: true, byteSize: true, createdAt: true, imageManifest: true },
   });
-  return rows.map((row) => ({ ...row, url: mediaUrl(row.id) }));
+  return rows.map(({ imageManifest, ...row }) => {
+    const image = parseImageManifest(imageManifest);
+    return { ...row, width: image?.width, height: image?.height, url: mediaUrl(row.id) };
+  });
 }
 
 export async function searchMedia(db: PrismaClient, query?: string, requestedPage?: string) {

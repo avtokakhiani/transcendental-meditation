@@ -4,6 +4,7 @@ import { privacyInitializationReady } from '@/server/privacy-startup';
 import { verifyMediaWorker } from '@/server/media-worker-auth';
 import { runMediaWorker } from '@/server/media-worker';
 import { after } from 'next/server';
+import { measureWorker } from '@/server/operational-metrics';
 
 export const runtime = 'nodejs';
 export const maxDuration = 210;
@@ -17,7 +18,9 @@ export async function POST(request: Request) {
   // next natural invocation retries admission, never a failed/deferred encoder.
   after(async () => {
     try {
-      const result = await runMediaWorker(prisma);
+      const result = await measureWorker('media', () => runMediaWorker(prisma),
+        value => value.state === 'failed' || value.interrupted ? 'failed' : value.state === 'idle' ? 'idle'
+          : ['busy', 'waiting', 'deferred'].includes(value.state) ? 'waiting' : 'ok');
       if (result.state === 'failed' || result.interrupted) console.error('Media rendition processing requires operator attention.');
     } catch { console.error('Media rendition processing requires operator attention.'); }
   });

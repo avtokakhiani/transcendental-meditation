@@ -27,8 +27,8 @@ const conflict = (e: unknown) => !!e && typeof e === 'object' && 'statusCode' in
 export function createAzurePrivacyStore(container: ContainerClient, storeId: string, minimumGeneration = 0) {
   if (!/^[a-f\d-]{36}$/i.test(storeId) || !Number.isSafeInteger(minimumGeneration) || minimumGeneration < 0) throw new Error('Invalid privacy store identity/checkpoint');
   const blob = container.getBlockBlobClient(AZURE_LEDGER);
-  async function assertPrivate() {
-    if ((await container.getProperties()).blobPublicAccess) throw new Error('Privacy state container must remain private');
+  async function assertPrivate(abortSignal?: AbortSignal) {
+    if ((await container.getProperties({ abortSignal })).blobPublicAccess) throw new Error('Privacy state container must remain private');
   }
   async function read() {
     await assertPrivate();
@@ -77,10 +77,11 @@ export function createAzurePrivacyStore(container: ContainerClient, storeId: str
       }
       return { activeErasureEntries: Object.keys((await read()).value.entries).length };
     },
-    async log(record: Record<string, unknown>, now: Date) {
-      await assertPrivate();
+    async log(record: Record<string, unknown>, now: Date, abortSignal?: AbortSignal) {
+      await assertPrivate(abortSignal);
       const name = `logs/learntm-${now.toISOString().slice(0, 10)}/${now.getTime()}-${randomUUID()}.json`;
       await container.getBlockBlobClient(name).uploadData(Buffer.from(JSON.stringify(record)), {
+        abortSignal,
         conditions: { ifNoneMatch: '*' }, blobHTTPHeaders: { blobContentType: 'application/json', blobCacheControl: 'no-store' },
       });
     },
